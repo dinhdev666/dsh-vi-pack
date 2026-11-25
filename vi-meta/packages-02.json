@@ -1,0 +1,233 @@
+{
+  "@deepseek-ai/dsh-cordis-client-runner": {
+    "title": "Trình chạy plugin động trên trình duyệt"
+  },
+  "@deepseek-ai/dsh-cordis-host-runner": {
+    "title": "Trình chạy plugin động trên máy chủ"
+  },
+  "@deepseek-ai/dsh-creation-recommendations": {
+    "title": "Trang cá nhân hoá",
+    "description": "Khi bạn muốn một trang hoặc công cụ nhỏ có thể giữ lại lâu dài, đề xuất bên dưới câu trả lời; sau khi bạn bấm Tạo, trang sẽ được xây dựng ở nền dưới dạng trang plugin mà bạn có thể huỷ, hoàn tác và khôi phục. Một lần tạo mất vài phút và tiêu tốn nhiều token."
+  },
+  "@deepseek-ai/dsh-credentials-local": {
+    "title": "Kho thông tin xác thực cục bộ"
+  },
+  "@deepseek-ai/dsh-cua": {
+    "title": "Dịch vụ Computer Use",
+    "description": "Quản lý quyền truy cập ứng dụng, quyền hạn và việc thực thi công cụ có ghi log cho Computer Use."
+  },
+  "@deepseek-ai/dsh-cua-bundle": {
+    "title": "Computer Use",
+    "description": "Hiện chỉ hỗ trợ macOS; bản Windows đang được phát triển. Nạp Computer Use cho các phiên PTC hiện có và phiên mới. Hãy chuyển sang chế độ PTC và cấp quyền Trợ năng cùng Ghi màn hình để dùng."
+  },
+  "@deepseek-ai/dsh-deepseek-account": {
+    "title": "Tài khoản DeepSeek"
+  },
+  "@deepseek-ai/dsh-deepseek-chat-import": {
+    "title": "Nhập cuộc trò chuyện DeepSeek",
+    "description": "Tải lên tệp ZIP xuất hội thoại từ trang web DeepSeek bằng nút cạnh Phiên mới; mỗi cuộc hội thoại trở thành một phiên trong không gian làm việc bạn chọn."
+  },
+  "@deepseek-ai/dsh-deepseek-llm-api-extensions": {
+    "title": "Tiện ích mở rộng DeepSeek API"
+  },
+  "@deepseek-ai/dsh-deliverable-file-references": {
+    "title": "Tham chiếu tệp bàn giao",
+    "description": "Cung cấp hướng dẫn mô hình chia sẻ về liên kết tệp và sản phẩm bàn giao giữa các môi trường ứng dụng."
+  },
+  "@deepseek-ai/dsh-experimental-api-speech-to-text": {
+    "title": "API chuyển giọng nói thành văn bản",
+    "description": "Cung cấp khả năng chuyển giọng nói thành văn bản cho client trên trình duyệt."
+  },
+  "@deepseek-ai/dsh-experimental-auto-review": {
+    "title": "Xem xét uỷ quyền tự động",
+    "description": "Thêm chế độ truy cập Xem xét tự động: trước mỗi lệnh gọi công cụ, một mô hình đối chiếu với yêu cầu của bạn, chạy các lệnh gọi được phép ngay và giữ các lệnh bị từ chối để bạn phê duyệt."
+  },
+  "@deepseek-ai/dsh-experimental-badge-skill-bundle": {
+    "title": "Kỹ năng huy hiệu DSH",
+    "description": "Cho phép agent thêm huy hiệu “powered by dsh” vào tài liệu, yêu cầu kéo và các sản phẩm khác."
+  },
+  "@deepseek-ai/dsh-experimental-client-ui-cot-translation": {
+    "title": "Dịch máy phần suy luận",
+    "description": "Hiển thị phần suy luận được mở rộng bằng ngôn ngữ khác nhờ dịch máy."
+  },
+  "@deepseek-ai/dsh-experimental-client-ui-forge": {
+    "title": "Bảng yêu cầu thay đổi",
+    "description": "Hiển thị yêu cầu thay đổi của Phiên trong thẻ thanh bên và cho phép bắt đầu Phiên mới trong worktree."
+  },
+  "@deepseek-ai/dsh-experimental-client-ui-stats": {
+    "title": "Xem thống kê",
+    "description": "Hiển thị ngữ cảnh, thời gian, bộ nhớ đệm và chi phí công cụ cho từng lượt và từng bước bên cạnh Chat."
+  },
+  "@deepseek-ai/dsh-experimental-client-ui-voice-input": {
+    "title": "Ghi âm giọng nói",
+    "description": "Ghi âm giọng nói và chèn văn bản có thể chỉnh sửa vào bản nháp hội thoại."
+  },
+  "@deepseek-ai/dsh-experimental-cot-translation-bundle": {
+    "title": "Dịch máy phần suy luận",
+    "description": "Khi agent đang viết, dịch các hàng \"Suy nghĩ\" đã mở rộng sang ngôn ngữ bạn chọn, và nút \"Xem bản gốc\" chuyển lại."
+  },
+  "@deepseek-ai/dsh-experimental-cua-macos": {
+    "title": "Nhà cung cấp Computer Use cho macOS",
+    "description": "Cung cấp ứng dụng và cửa sổ macOS nguyên bản cho dịch vụ Computer Use dùng chung."
+  },
+  "@deepseek-ai/dsh-experimental-forge": {
+    "title": "Yêu cầu thay đổi",
+    "description": "Đăng ký nhà cung cấp mã nguồn và theo dõi trạng thái yêu cầu thay đổi qua một dịch vụ độc lập với nhà cung cấp."
+  },
+  "@deepseek-ai/dsh-experimental-forge-bundle": {
+    "title": "Yêu cầu thay đổi & worktree",
+    "description": "Giữ các pull request GitHub liên kết bên cạnh cuộc hội thoại của bạn: theo dõi kiểm tra và đánh giá, xem diff và gửi phản hồi cho agent. Xem lại thay đổi cục bộ và dùng một worktree riêng để cô lập từng tác vụ. Các tính năng GitHub yêu cầu gh CLI đã cài đặt và đăng nhập trên máy chủ."
+  },
+  "@deepseek-ai/dsh-experimental-forge-github": {
+    "title": "Yêu cầu thay đổi GitHub",
+    "description": "Đọc yêu cầu thay đổi GitHub cho đăng ký forge qua gh CLI trên máy chủ."
+  },
+  "@deepseek-ai/dsh-experimental-forge-session": {
+    "title": "Yêu cầu thay đổi của Phiên",
+    "description": "Liên kết yêu cầu thay đổi với Phiên đã tạo, đẩy hoặc theo dõi chúng, và theo dõi trạng thái."
+  },
+  "@deepseek-ai/dsh-experimental-inspector": {
+    "title": "Trình kiểm tra NodeJS",
+    "description": "Nhấn Ctrl/Cmd+Shift+. để mở Chrome DevTools ở bảng dưới cùng cho phát triển và gỡ lỗi."
+  },
+  "@deepseek-ai/dsh-experimental-inspector-profile": {
+    "title": "Công cụ phát triển",
+    "description": "Dùng để xử lý sự cố: xem những gì DSH đã ghi cho một phiên trong Nhật ký phiên, xem xét thống kê cho từng lượt và bước trong thẻ Thống kê, và gỡ lỗi backend DSH trong Chrome DevTools."
+  },
+  "@deepseek-ai/dsh-experimental-liveshare": {
+    "title": "Chia sẻ Phiên LiveShare",
+    "description": "Chia sẻ Phiên hiện tại với đồng nghiệp, người đó có thể điều khiển trong trình duyệt, chỉnh sửa tệp trong không gian làm việc được cấp khi chia sẻ cho phép ghi, hoặc rẽ nhánh Phiên riêng từ lịch sử hoàn chỉnh."
+  },
+  "@deepseek-ai/dsh-experimental-plugin-market-bundle": {
+    "title": "Chỉ mục plugin tuỳ chỉnh",
+    "description": "Thêm thẻ Khám phá vào Plugin, nơi bạn duyệt và cài đặt plugin từ các chỉ mục plugin bạn thêm vào."
+  },
+  "@deepseek-ai/dsh-experimental-ralph-bundle": {
+    "title": "Vòng lặp Ralph",
+    "description": "Yêu cầu một vòng lặp Ralph với mục tiêu, và agent sẽ bắt đầu một agent mới xử lý nó từng vòng cho đến khi mục tiêu đạt được, có điểm chặn được báo cáo hoặc chạm giới hạn số vòng."
+  },
+  "@deepseek-ai/dsh-experimental-session-inspector": {
+    "title": "Nhật ký phiên",
+    "description": "Bật phân tích dữ liệu thô và tin nhắn trò chuyện đã nhóm của phiên hiện tại ở thanh bên."
+  },
+  "@deepseek-ai/dsh-experimental-session-search": {
+    "title": "Tìm kiếm phiên",
+    "description": "Hỏi về công việc trước đây, ví dụ \"Tuần trước chúng ta đã sửa rò rỉ pool thế nào?\", và agent sẽ tìm kiếm các phiên trước đó trong cùng không gian làm việc để trả lời."
+  },
+  "@deepseek-ai/dsh-experimental-session-titles-bundle": {
+    "title": "Tiêu đề theo hội thoại",
+    "description": "Viết tiêu đề phiên từ tất cả tin nhắn của bạn và cập nhật khi nhiệm vụ chính thay đổi, thay vì chỉ từ tin nhắn đầu tiên."
+  },
+  "@deepseek-ai/dsh-experimental-speech-to-text": {
+    "title": "Nhận dạng giọng nói",
+    "description": "Quản lý việc chuyển giọng nói thành văn bản và chọn dịch vụ nhận dạng."
+  },
+  "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice": {
+    "title": "Nhận dạng SenseVoice cục bộ",
+    "description": "Chuyển bản ghi âm thành văn bản ngay trên máy bằng SenseVoice."
+  },
+  "@deepseek-ai/dsh-experimental-terminal-bundle": {
+    "title": "Terminal thường trực",
+    "description": "Cung cấp cho agent terminal mở thành thẻ thanh bên để bạn xem và tiếp quản khi gõ lệnh. Tiến trình vẫn chạy giữa các lệnh gọi công cụ nên agent có thể chạy máy chủ phát triển hoặc REPL rồi quay lại đọc đầu ra, và đọc cả terminal bạn tự mở."
+  },
+  "@deepseek-ai/dsh-experimental-tool-worktree": {
+    "title": "Worktree Git",
+    "description": "Khi bạn yêu cầu làm việc trên nhánh mới, agent sẽ tạo một worktree Git riêng và tiếp tục ở đó, giữ nguyên checkout hiện tại của bạn."
+  },
+  "@deepseek-ai/dsh-experimental-translator": {
+    "title": "Dịch vụ dịch thuật",
+    "description": "Dịch văn bản và tái sử dụng các bản dịch đã lưu trong phiên."
+  },
+  "@deepseek-ai/dsh-experimental-voice-input-bundle": {
+    "title": "Nhập bằng giọng nói",
+    "description": "Chuyển bản ghi âm thành văn bản ngay trên máy bằng SenseVoice; lần đầu sử dụng cần cài đặt các phụ thuộc."
+  },
+  "@deepseek-ai/dsh-experimental-worktree": {
+    "title": "Dịch vụ worktree",
+    "description": "Tạo worktree Git có tên và thay đổi thư mục làm việc của phiên hiện tại."
+  },
+  "@deepseek-ai/dsh-file-reference-local": {
+    "title": "Tham chiếu tệp cục bộ"
+  },
+  "@deepseek-ai/dsh-fs-local": {
+    "title": "Hệ thống tệp cục bộ",
+    "description": "Truy cập tệp qua hệ thống tệp cục bộ."
+  },
+  "@deepseek-ai/dsh-fs-observation-policy": {
+    "title": "Bảo vệ chỉnh sửa tệp"
+  },
+  "@deepseek-ai/dsh-fs-sandbox": {
+    "title": "Truy cập tệp trong sandbox"
+  },
+  "@deepseek-ai/dsh-goal": {
+    "title": "Dịch vụ mục tiêu phiên"
+  },
+  "@deepseek-ai/dsh-goal-round-driver": {
+    "title": "Tự động tiếp tục mục tiêu"
+  },
+  "@deepseek-ai/dsh-harness-dev-context": {
+    "title": "Ngữ cảnh phát triển Harness",
+    "description": "Cung cấp thư mục mã nguồn Harness và URL Web cho mô hình mà không thay đổi lời nhắc hệ thống."
+  },
+  "@deepseek-ai/dsh-headless": {
+    "title": "Hồ sơ không giao diện",
+    "description": "Chạy một tác vụ trực tiếp với bộ chạy Agent/Session cốt lõi trên dsh-base, không có Host, HTTP hay lớp trình duyệt."
+  },
+  "@deepseek-ai/dsh-hmr": {
+    "title": "Tải lại nóng"
+  },
+  "@deepseek-ai/dsh-host-directory-picker-auto": {
+    "title": "Tự động chọn thư mục"
+  },
+  "@deepseek-ai/dsh-host-directory-picker-browse": {
+    "title": "Duyệt thư mục trong ứng dụng"
+  },
+  "@deepseek-ai/dsh-host-directory-picker-native": {
+    "title": "Chọn thư mục hệ thống"
+  },
+  "@deepseek-ai/dsh-host-frontend-static": {
+    "title": "Máy chủ frontend tĩnh",
+    "description": "Cung cấp trang vào và các tệp tĩnh của ứng dụng Web, từ chối đường dẫn nằm ngoài thư mục và trả về 404 cho tài nguyên thiếu."
+  },
+  "@deepseek-ai/dsh-host-open-in-app": {
+    "title": "Mở bằng ứng dụng ngoài"
+  },
+  "@deepseek-ai/dsh-host-plugin-inventory": {
+    "title": "Danh mục plugin"
+  },
+  "@deepseek-ai/dsh-host-product-telemetry-otel": {
+    "title": "Gửi sự kiện sử dụng sản phẩm"
+  },
+  "@deepseek-ai/dsh-host-webserver": {
+    "title": "Dịch vụ web"
+  },
+  "@deepseek-ai/dsh-jobs-local": {
+    "title": "Tác vụ nền cục bộ"
+  },
+  "@deepseek-ai/dsh-llm": {
+    "title": "Dịch vụ gọi mô hình"
+  },
+  "@deepseek-ai/dsh-llm-deepseek-account": {
+    "title": "Kết nối mô hình qua tài khoản DeepSeek"
+  },
+  "@deepseek-ai/dsh-llm-deepseek-api-key": {
+    "title": "Kết nối mô hình qua khóa API DeepSeek"
+  },
+  "@deepseek-ai/dsh-llm-pi-ai": {
+    "title": "Bộ chuyển đổi mô hình pi-ai"
+  },
+  "@deepseek-ai/dsh-llm-retry": {
+    "title": "Thử lại yêu cầu mô hình"
+  },
+  "@deepseek-ai/dsh-mcp-client": {
+    "title": "Máy khách MCP",
+    "description": "Kết nối đến máy chủ MCP và làm cho công cụ của chúng khả dụng trong Harness."
+  },
+  "@deepseek-ai/dsh-mcp-manager": {
+    "title": "Trình quản lý máy chủ MCP",
+    "description": "Quản lý máy chủ MCP được cấu hình trong Cài đặt hoặc do plugin đăng ký, và báo cáo trạng thái kết nối của chúng."
+  },
+  "@deepseek-ai/dsh-mcp-resources": {
+    "title": "Truy cập tài nguyên MCP"
+  }
+}

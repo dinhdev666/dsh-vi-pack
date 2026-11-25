@@ -1,0 +1,55 @@
+{
+  "name": "@dinhdev666/dsh-vi-pack",
+  "version": "1.2.2",
+  "private": true,
+  "description": "Vietnamese (vi) language pack for the DeepSeek Harness Web GUI — 76 namespaces, installed-package titles and descriptions, and approval prompts, with English fallback.",
+  "keywords": [
+    "deepseek-harness",
+    "deepseek",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "language-pack",
+    "locale",
+    "vietnamese",
+    "i18n",
+    "translation"
+  ],
+  "type": "module",
+  "main": "./plugin/index.js",
+  "scripts": {
+    "build": "node tools/build-client.ts",
+    "test": "node tools/test-client.ts",
+    "validate": "node tools/validate-vi.ts && node tools/validate-meta.ts && node tools/validate-manifest.ts",
+    "audit": "node tools/audit-vi.ts && node tools/audit-consistency.ts",
+    "dataset": "node tools/prepare-dataset.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    ".": "./plugin/index.js",
+    "./client": "./plugin/client.js",
+    "./locale/*.json": "./plugin/locale/*.json",
+    "./icon": "./plugin/icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "package.json",
+    "plugin/index.js",
+    "plugin/client.js",
+    "plugin/cordis.patch.yml",
+    "plugin/locale/*.json",
+    "plugin/icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./plugin/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Vi Pack",
+    "description": "Añade Tiếng Việt (vietnamita) al selector de idioma, traduce la interfaz web con un diccionario vietnamita que recurre al inglés y localiza los títulos y las descripciones de los paquetes instalados."
+  }
+}

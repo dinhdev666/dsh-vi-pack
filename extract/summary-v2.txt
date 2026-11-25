@@ -1,0 +1,883 @@
+entries=608
+EN KEYS=4247
+namespaces=76
+account.notifications|de = 1
+account.notifications|en = 1
+account.notifications|es = 1
+account.notifications|fr = 1
+account.notifications|ja = 1
+account.notifications|pt = 1
+account.notifications|ru = 1
+account.notifications|zh = 1
+actionCards|de = 14
+actionCards|en = 14
+actionCards|es = 14
+actionCards|fr = 14
+actionCards|ja = 14
+actionCards|pt = 14
+actionCards|ru = 14
+actionCards|zh = 14
+agent-team|de = 30
+agent-team|en = 30
+agent-team|es = 30
+agent-team|fr = 30
+agent-team|ja = 30
+agent-team|pt = 30
+agent-team|ru = 30
+agent-team|zh = 30
+approval|de = 7
+approval|en = 7
+approval|es = 7
+approval|fr = 7
+approval|ja = 7
+approval|pt = 7
+approval|ru = 7
+approval|zh = 7
+chat|de = 207
+chat|en = 207
+chat|es = 207
+chat|fr = 207
+chat|ja = 207
+chat|pt = 207
+chat|ru = 207
+chat|zh = 207
+command|de = 28
+command|en = 28
+command|es = 28
+command|fr = 28
+command|ja = 28
+command|pt = 28
+command|ru = 28
+command|zh = 28
+common|de = 41
+common|en = 41
+common|es = 41
+common|fr = 41
+common|ja = 41
+common|pt = 41
+common|ru = 41
+common|zh = 41
+contextMenu|de = 2
+contextMenu|en = 2
+contextMenu|es = 2
+contextMenu|fr = 2
+contextMenu|ja = 2
+contextMenu|pt = 2
+contextMenu|ru = 2
+contextMenu|zh = 2
+conversation|de = 392
+conversation|en = 392
+conversation|es = 392
+conversation|fr = 392
+conversation|ja = 392
+conversation|pt = 392
+conversation|ru = 392
+conversation|zh = 392
+cordis|de = 51
+cordis|en = 51
+cordis|es = 51
+cordis|fr = 51
+cordis|ja = 51
+cordis|pt = 51
+cordis|ru = 51
+cordis|zh = 51
+cotTranslation|de = 32
+cotTranslation|en = 32
+cotTranslation|es = 32
+cotTranslation|fr = 32
+cotTranslation|ja = 32
+cotTranslation|pt = 32
+cotTranslation|ru = 32
+cotTranslation|zh = 32
+creationRecommendations|de = 53
+creationRecommendations|en = 53
+creationRecommendations|es = 53
+creationRecommendations|fr = 53
+creationRecommendations|ja = 53
+creationRecommendations|pt = 53
+creationRecommendations|ru = 53
+creationRecommendations|zh = 53
+cuaPermissions|de = 66
+cuaPermissions|en = 66
+cuaPermissions|es = 66
+cuaPermissions|fr = 66
+cuaPermissions|ja = 66
+cuaPermissions|pt = 66
+cuaPermissions|ru = 66
+cuaPermissions|zh = 66
+deepseekChatImport|de = 31
+deepseekChatImport|en = 31
+deepseekChatImport|es = 31
+deepseekChatImport|fr = 31
+deepseekChatImport|ja = 31
+deepseekChatImport|pt = 31
+deepseekChatImport|ru = 31
+deepseekChatImport|zh = 31
+deliverables|de = 57
+deliverables|en = 57
+deliverables|es = 57
+deliverables|fr = 57
+deliverables|ja = 57
+deliverables|pt = 57
+deliverables|ru = 57
+deliverables|zh = 57
+documentHtml|de = 4
+documentHtml|en = 4
+documentHtml|es = 4
+documentHtml|fr = 4
+documentHtml|ja = 4
+documentHtml|pt = 4
+documentHtml|ru = 4
+documentHtml|zh = 4
+documentMarkdown|de = 4
+documentMarkdown|en = 4
+documentMarkdown|es = 4
+documentMarkdown|fr = 4
+documentMarkdown|ja = 4
+documentMarkdown|pt = 4
+documentMarkdown|ru = 4
+documentMarkdown|zh = 4
+entryCustomization|de = 7
+entryCustomization|en = 7
+entryCustomization|es = 7
+entryCustomization|fr = 7
+entryCustomization|ja = 7
+entryCustomization|pt = 7
+entryCustomization|ru = 7
+entryCustomization|zh = 7
+feedback|de = 20
+feedback|en = 20
+feedback|es = 20
+feedback|fr = 20
+feedback|ja = 20
+feedback|pt = 20
+feedback|ru = 20
+feedback|zh = 20
+fileActions|de = 12
+fileActions|en = 12
+fileActions|es = 12
+fileActions|fr = 12
+fileActions|ja = 12
+fileActions|pt = 12
+fileActions|ru = 12
+fileActions|zh = 12
+fileDrag|de = 1
+fileDrag|en = 1
+fileDrag|es = 1
+fileDrag|fr = 1
+fileDrag|ja = 1
+fileDrag|pt = 1
+fileDrag|ru = 1
+fileDrag|zh = 1
+forgePanel|de = 425
+forgePanel|en = 425
+forgePanel|es = 425
+forgePanel|fr = 425
+forgePanel|ja = 425
+forgePanel|pt = 425
+forgePanel|ru = 425
+forgePanel|zh = 425
+goal|de = 12
+goal|en = 12
+goal|es = 12
+goal|fr = 12
+goal|ja = 12
+goal|pt = 12
+goal|ru = 12
+goal|zh = 12
+inspectorPanel|de = 5
+inspectorPanel|en = 5
+inspectorPanel|es = 5
+inspectorPanel|fr = 5
+inspectorPanel|ja = 5
+inspectorPanel|pt = 5
+inspectorPanel|ru = 5
+inspectorPanel|zh = 5
+job|de = 38
+job|en = 38
+job|es = 38
+job|fr = 38
+job|ja = 38
+job|pt = 38
+job|ru = 38
+job|zh = 38
+liveshare|de = 223
+liveshare|en = 223
+liveshare|es = 223
+liveshare|fr = 223
+liveshare|ja = 223
+liveshare|pt = 223
+liveshare|ru = 223
+liveshare|zh = 223
+messageQuotes|de = 1
+messageQuotes|en = 1
+messageQuotes|es = 1
+messageQuotes|fr = 1
+messageQuotes|ja = 1
+messageQuotes|pt = 1
+messageQuotes|ru = 1
+messageQuotes|zh = 1
+model|de = 23
+model|en = 23
+model|es = 23
+model|fr = 23
+model|ja = 23
+model|pt = 23
+model|ru = 23
+model|zh = 23
+open-in-app|de = 59
+open-in-app|en = 59
+open-in-app|es = 59
+open-in-app|fr = 59
+open-in-app|ja = 59
+open-in-app|pt = 59
+open-in-app|ru = 59
+open-in-app|zh = 59
+permission.access|de = 17
+permission.access|en = 17
+permission.access|es = 17
+permission.access|fr = 17
+permission.access|ja = 17
+permission.access|pt = 17
+permission.access|ru = 17
+permission.access|zh = 17
+plan|de = 16
+plan|en = 16
+plan|es = 16
+plan|fr = 16
+plan|ja = 16
+plan|pt = 16
+plan|ru = 16
+plan|zh = 16
+pluginManager|de = 293
+pluginManager|en = 293
+pluginManager|es = 293
+pluginManager|fr = 293
+pluginManager|ja = 293
+pluginManager|pt = 293
+pluginManager|ru = 293
+pluginManager|zh = 293
+pluginMarket|de = 89
+pluginMarket|en = 89
+pluginMarket|es = 89
+pluginMarket|fr = 89
+pluginMarket|ja = 89
+pluginMarket|pt = 89
+pluginMarket|ru = 89
+pluginMarket|zh = 89
+pluginRecommendations|de = 25
+pluginRecommendations|en = 25
+pluginRecommendations|es = 25
+pluginRecommendations|fr = 25
+pluginRecommendations|ja = 25
+pluginRecommendations|pt = 25
+pluginRecommendations|ru = 25
+pluginRecommendations|zh = 25
+question|de = 31
+question|en = 31
+question|es = 31
+question|fr = 31
+question|ja = 31
+question|pt = 31
+question|ru = 31
+question|zh = 31
+reference|de = 15
+reference|en = 15
+reference|es = 15
+reference|fr = 15
+reference|ja = 15
+reference|pt = 15
+reference|ru = 15
+reference|zh = 15
+schedule.catalog|de = 76
+schedule.catalog|en = 76
+schedule.catalog|es = 76
+schedule.catalog|fr = 76
+schedule.catalog|ja = 76
+schedule.catalog|pt = 76
+schedule.catalog|ru = 76
+schedule.catalog|zh = 76
+schedule.manager|de = 215
+schedule.manager|en = 215
+schedule.manager|es = 215
+schedule.manager|fr = 215
+schedule.manager|ja = 215
+schedule.manager|pt = 215
+schedule.manager|ru = 215
+schedule.manager|zh = 215
+secretMask|de = 2
+secretMask|en = 2
+secretMask|es = 2
+secretMask|fr = 2
+secretMask|ja = 2
+secretMask|pt = 2
+secretMask|ru = 2
+secretMask|zh = 2
+session-inspector|de = 52
+session-inspector|en = 52
+session-inspector|es = 52
+session-inspector|fr = 52
+session-inspector|ja = 52
+session-inspector|pt = 52
+session-inspector|ru = 52
+session-inspector|zh = 52
+session-log-download|de = 14
+session-log-download|en = 14
+session-log-download|es = 14
+session-log-download|fr = 14
+session-log-download|ja = 14
+session-log-download|pt = 14
+session-log-download|ru = 14
+session-log-download|zh = 14
+settings.account|de = 93
+settings.account|en = 93
+settings.account|es = 93
+settings.account|fr = 93
+settings.account|ja = 93
+settings.account|pt = 93
+settings.account|ru = 93
+settings.account|zh = 93
+settings.agentLoop|de = 12
+settings.agentLoop|en = 12
+settings.agentLoop|es = 12
+settings.agentLoop|fr = 12
+settings.agentLoop|ja = 12
+settings.agentLoop|pt = 12
+settings.agentLoop|ru = 12
+settings.agentLoop|zh = 12
+settings.agentPreset|de = 47
+settings.agentPreset|en = 47
+settings.agentPreset|es = 47
+settings.agentPreset|fr = 47
+settings.agentPreset|ja = 47
+settings.agentPreset|pt = 47
+settings.agentPreset|ru = 47
+settings.agentPreset|zh = 47
+settings.locale|de = 1
+settings.locale|en = 1
+settings.locale|es = 1
+settings.locale|fr = 1
+settings.locale|ja = 1
+settings.locale|pt = 1
+settings.locale|ru = 1
+settings.locale|zh = 1
+settings.models|de = 173
+settings.models|en = 173
+settings.models|es = 173
+settings.models|fr = 173
+settings.models|ja = 173
+settings.models|pt = 173
+settings.models|ru = 173
+settings.models|zh = 173
+settings.permission|de = 12
+settings.permission|en = 12
+settings.permission|es = 12
+settings.permission|fr = 12
+settings.permission|ja = 12
+settings.permission|pt = 12
+settings.permission|ru = 12
+settings.permission|zh = 12
+settings.pluginInventory|de = 37
+settings.pluginInventory|en = 37
+settings.pluginInventory|es = 37
+settings.pluginInventory|fr = 37
+settings.pluginInventory|ja = 37
+settings.pluginInventory|pt = 37
+settings.pluginInventory|ru = 37
+settings.pluginInventory|zh = 37
+settings.plugins|de = 5
+settings.plugins|en = 5
+settings.plugins|es = 5
+settings.plugins|fr = 5
+settings.plugins|ja = 5
+settings.plugins|pt = 5
+settings.plugins|ru = 5
+settings.plugins|zh = 5
+settings.sessionLog|de = 4
+settings.sessionLog|en = 4
+settings.sessionLog|es = 4
+settings.sessionLog|fr = 4
+settings.sessionLog|ja = 4
+settings.sessionLog|pt = 4
+settings.sessionLog|ru = 4
+settings.sessionLog|zh = 4
+settings.shell|de = 14
+settings.shell|en = 14
+settings.shell|es = 14
+settings.shell|fr = 14
+settings.shell|ja = 14
+settings.shell|pt = 14
+settings.shell|ru = 14
+settings.shell|zh = 14
+settings.subagent|de = 35
+settings.subagent|en = 35
+settings.subagent|es = 35
+settings.subagent|fr = 35
+settings.subagent|ja = 35
+settings.subagent|pt = 35
+settings.subagent|ru = 35
+settings.subagent|zh = 35
+settings.theme|de = 25
+settings.theme|en = 25
+settings.theme|es = 25
+settings.theme|fr = 25
+settings.theme|ja = 25
+settings.theme|pt = 25
+settings.theme|ru = 25
+settings.theme|zh = 25
+settings.webSearch|de = 44
+settings.webSearch|en = 44
+settings.webSearch|es = 44
+settings.webSearch|fr = 44
+settings.webSearch|ja = 44
+settings.webSearch|pt = 44
+settings.webSearch|ru = 44
+settings.webSearch|zh = 44
+settings|de = 65
+settings|en = 65
+settings|es = 65
+settings|fr = 65
+settings|ja = 65
+settings|pt = 65
+settings|ru = 65
+settings|zh = 65
+shortcuts.layout|de = 1
+shortcuts.layout|en = 1
+shortcuts.layout|es = 1
+shortcuts.layout|fr = 1
+shortcuts.layout|ja = 1
+shortcuts.layout|pt = 1
+shortcuts.layout|ru = 1
+shortcuts.layout|zh = 1
+shortcuts|de = 56
+shortcuts|en = 56
+shortcuts|es = 56
+shortcuts|fr = 56
+shortcuts|ja = 56
+shortcuts|pt = 56
+shortcuts|ru = 56
+shortcuts|zh = 56
+sidebarBrowser|de = 26
+sidebarBrowser|en = 26
+sidebarBrowser|es = 26
+sidebarBrowser|fr = 26
+sidebarBrowser|ja = 26
+sidebarBrowser|pt = 26
+sidebarBrowser|ru = 26
+sidebarBrowser|zh = 26
+sidebarCodePreview|de = 3
+sidebarCodePreview|en = 3
+sidebarCodePreview|es = 3
+sidebarCodePreview|fr = 3
+sidebarCodePreview|ja = 3
+sidebarCodePreview|pt = 3
+sidebarCodePreview|ru = 3
+sidebarCodePreview|zh = 3
+sidebarDocumentPreview|de = 22
+sidebarDocumentPreview|en = 22
+sidebarDocumentPreview|es = 22
+sidebarDocumentPreview|fr = 22
+sidebarDocumentPreview|ja = 22
+sidebarDocumentPreview|pt = 22
+sidebarDocumentPreview|ru = 22
+sidebarDocumentPreview|zh = 22
+sidebarExcel|de = 15
+sidebarExcel|en = 15
+sidebarExcel|es = 15
+sidebarExcel|fr = 15
+sidebarExcel|ja = 15
+sidebarExcel|pt = 15
+sidebarExcel|ru = 15
+sidebarExcel|zh = 15
+sidebarFiles|de = 53
+sidebarFiles|en = 53
+sidebarFiles|es = 53
+sidebarFiles|fr = 53
+sidebarFiles|ja = 53
+sidebarFiles|pt = 53
+sidebarFiles|ru = 53
+sidebarFiles|zh = 53
+sidebarImage|de = 11
+sidebarImage|en = 11
+sidebarImage|es = 11
+sidebarImage|fr = 11
+sidebarImage|ja = 11
+sidebarImage|pt = 11
+sidebarImage|ru = 11
+sidebarImage|zh = 11
+sidebarOffice|de = 15
+sidebarOffice|en = 15
+sidebarOffice|es = 15
+sidebarOffice|fr = 15
+sidebarOffice|ja = 15
+sidebarOffice|pt = 15
+sidebarOffice|ru = 15
+sidebarOffice|zh = 15
+sidebarPdf|de = 15
+sidebarPdf|en = 15
+sidebarPdf|es = 15
+sidebarPdf|fr = 15
+sidebarPdf|ja = 15
+sidebarPdf|pt = 15
+sidebarPdf|ru = 15
+sidebarPdf|zh = 15
+sidebarRight|de = 38
+sidebarRight|en = 38
+sidebarRight|es = 38
+sidebarRight|fr = 38
+sidebarRight|ja = 38
+sidebarRight|pt = 38
+sidebarRight|ru = 38
+sidebarRight|zh = 38
+sidebarTerminal|de = 33
+sidebarTerminal|en = 33
+sidebarTerminal|es = 33
+sidebarTerminal|fr = 33
+sidebarTerminal|ja = 33
+sidebarTerminal|pt = 33
+sidebarTerminal|ru = 33
+sidebarTerminal|zh = 33
+sidebar|de = 10
+sidebar|en = 10
+sidebar|es = 10
+sidebar|fr = 10
+sidebar|ja = 10
+sidebar|pt = 10
+sidebar|ru = 10
+sidebar|zh = 10
+skill|de = 8
+skill|en = 8
+skill|es = 8
+skill|fr = 8
+skill|ja = 8
+skill|pt = 8
+skill|ru = 8
+skill|zh = 8
+slash.menu|de = 9
+slash.menu|en = 9
+slash.menu|es = 9
+slash.menu|fr = 9
+slash.menu|ja = 9
+slash.menu|pt = 9
+slash.menu|ru = 9
+slash.menu|zh = 9
+stats|de = 177
+stats|en = 177
+stats|es = 177
+stats|fr = 177
+stats|ja = 177
+stats|pt = 177
+stats|ru = 177
+stats|zh = 177
+subagent|de = 47
+subagent|en = 47
+subagent|es = 47
+subagent|fr = 47
+subagent|ja = 47
+subagent|pt = 47
+subagent|ru = 47
+subagent|zh = 47
+trajectory|de = 199
+trajectory|en = 199
+trajectory|es = 199
+trajectory|fr = 199
+trajectory|ja = 199
+trajectory|pt = 199
+trajectory|ru = 199
+trajectory|zh = 199
+voice-input|de = 114
+voice-input|en = 114
+voice-input|es = 114
+voice-input|fr = 114
+voice-input|ja = 114
+voice-input|pt = 114
+voice-input|ru = 114
+voice-input|zh = 114
+workflowRun|de = 18
+workflowRun|en = 18
+workflowRun|es = 18
+workflowRun|fr = 18
+workflowRun|ja = 18
+workflowRun|pt = 18
+workflowRun|ru = 18
+workflowRun|zh = 18
+workspace|de = 119
+workspace|en = 119
+workspace|es = 119
+workspace|fr = 119
+workspace|ja = 119
+workspace|pt = 119
+workspace|ru = 119
+workspace|zh = 119
+--- report ---
+cordis: NO locale.register site
+cordis-plugin-group: NO locale.register site
+cordis-plugin-include: NO locale.register site
+cordis-plugin-loader: NO locale.register site
+cordis-plugin-timer: NO locale.register site
+cosmokit: NO locale.register site
+dsh: NO locale.register site
+dsh-acp: NO locale.register site
+dsh-acp-app: NO locale.register site
+dsh-action-cards: NO locale.register site
+dsh-agent: NO locale.register site
+dsh-agent-default-model: NO locale.register site
+dsh-agent-instructions: NO locale.register site
+dsh-agent-loop: NO locale.register site
+dsh-agent-preset: NO locale.register site
+dsh-agent-preset-registry: NO locale.register site
+dsh-agent-team: NO locale.register site
+dsh-agent-tool-presentation: NO locale.register site
+dsh-anonymous-user-id: NO locale.register site
+dsh-api-gateway: NO locale.register site
+dsh-api-job-controller: NO locale.register site
+dsh-api-remote-access: NO locale.register site
+dsh-api-remotes: NO locale.register site
+dsh-api-session-controller: NO locale.register site
+dsh-api-settings-controller: NO locale.register site
+dsh-api-terminal-controller: NO locale.register site
+dsh-api-workspace-controller: NO locale.register site
+dsh-api-workspace-files: NO locale.register site
+dsh-app-boot: NO locale.register site
+dsh-atomic-write: NO locale.register site
+dsh-attachment: NO locale.register site
+dsh-attachment-local: NO locale.register site
+dsh-authorization: NO locale.register site
+dsh-base: NO locale.register site
+dsh-bash-local: NO locale.register site
+dsh-bash-sandbox: NO locale.register site
+dsh-brand: NO locale.register site
+dsh-chunked-list: NO locale.register site
+dsh-client-connection: NO locale.register site
+dsh-client-file-upload: NO locale.register site
+dsh-client-hmr: NO locale.register site
+dsh-client-modules: NO locale.register site
+dsh-client-product-analytics: NO locale.register site
+dsh-client-resources: NO locale.register site
+dsh-client-shortcuts: NO locale.register site
+dsh-client-ui-attachment: NO locale.register site
+dsh-client-ui-brand-official: NO locale.register site
+dsh-client-ui-directory-picker-browse@31443: unresolved identifier locale at 31475
+dsh-client-ui-directory-picker-native: NO locale.register site
+dsh-client-ui-renderer: NO locale.register site
+dsh-client-ui-session: NO locale.register site
+dsh-client-ui-settings: NO locale.register site
+dsh-client-ui-tool: NO locale.register site
+dsh-cmdline: NO locale.register site
+dsh-command-compact: NO locale.register site
+dsh-command-feedback: NO locale.register site
+dsh-command-goal: NO locale.register site
+dsh-commands: NO locale.register site
+dsh-compaction: NO locale.register site
+dsh-compaction-basic: NO locale.register site
+dsh-compaction-image-offload: NO locale.register site
+dsh-compaction-tool-result-pruner: NO locale.register site
+dsh-computer-use: NO locale.register site
+dsh-config-editor: NO locale.register site
+dsh-cordis-client-runner: NO locale.register site
+dsh-cordis-host-runner: NO locale.register site
+dsh-creation-recommendations: NO locale.register site
+dsh-credentials: NO locale.register site
+dsh-credentials-local: NO locale.register site
+dsh-cua-bundle: NO locale.register site
+dsh-deepseek-account: NO locale.register site
+dsh-deepseek-llm-api-extensions: NO locale.register site
+dsh-deliverable-file-references: NO locale.register site
+dsh-deque: NO locale.register site
+dsh-desktop-host: NO locale.register site
+dsh-error: NO locale.register site
+dsh-experimental-api-speech-to-text: NO locale.register site
+dsh-experimental-auto-review: NO locale.register site
+dsh-experimental-badge-skill-bundle: NO locale.register site
+dsh-experimental-cot-translation-bundle: NO locale.register site
+dsh-experimental-cua-macos: NO locale.register site
+dsh-experimental-forge: NO locale.register site
+dsh-experimental-forge-bundle: NO locale.register site
+dsh-experimental-forge-github: NO locale.register site
+dsh-experimental-forge-session: NO locale.register site
+dsh-experimental-inspector-profile: NO locale.register site
+dsh-experimental-liveshare-protocol: NO locale.register site
+dsh-experimental-plugin-market-bundle: NO locale.register site
+dsh-experimental-ralph-bundle: NO locale.register site
+dsh-experimental-session-search: NO locale.register site
+dsh-experimental-session-titles-bundle: NO locale.register site
+dsh-experimental-speech-to-text: NO locale.register site
+dsh-experimental-speech-to-text-sensevoice: NO locale.register site
+dsh-experimental-terminal-bundle: NO locale.register site
+dsh-experimental-tool-worktree: NO locale.register site
+dsh-experimental-translator: NO locale.register site
+dsh-experimental-voice-input-bundle: NO locale.register site
+dsh-experimental-worktree: NO locale.register site
+dsh-file-reference: NO locale.register site
+dsh-file-reference-local: NO locale.register site
+dsh-fs: NO locale.register site
+dsh-fs-local: NO locale.register site
+dsh-fs-observation-policy: NO locale.register site
+dsh-fs-patch: NO locale.register site
+dsh-fs-sandbox: NO locale.register site
+dsh-goal: NO locale.register site
+dsh-goal-round-driver: NO locale.register site
+dsh-harness-dev-context: NO locale.register site
+dsh-headless: NO locale.register site
+dsh-hmr: NO locale.register site
+dsh-home-paths: NO locale.register site
+dsh-host-directory-picker: NO locale.register site
+dsh-host-directory-picker-auto: NO locale.register site
+dsh-host-directory-picker-browse: NO locale.register site
+dsh-host-directory-picker-native: NO locale.register site
+dsh-host-frontend-static: NO locale.register site
+dsh-host-open-in-app: NO locale.register site
+dsh-host-plugin-inventory: NO locale.register site
+dsh-host-product-telemetry-otel: NO locale.register site
+dsh-host-webserver: NO locale.register site
+dsh-http-proxy: NO locale.register site
+dsh-jobs: NO locale.register site
+dsh-jobs-local: NO locale.register site
+dsh-launch-environment: NO locale.register site
+dsh-lazy-require: NO locale.register site
+dsh-llm: NO locale.register site
+dsh-llm-deepseek: NO locale.register site
+dsh-llm-deepseek-account: NO locale.register site
+dsh-llm-deepseek-api-key: NO locale.register site
+dsh-llm-pi-ai: NO locale.register site
+dsh-llm-retry: NO locale.register site
+dsh-mcp-client: NO locale.register site
+dsh-mcp-manager: NO locale.register site
+dsh-mcp-resources: NO locale.register site
+dsh-message-feedback: NO locale.register site
+dsh-native-command: NO locale.register site
+dsh-office-kit: NO locale.register site
+dsh-official-bundles: NO locale.register site
+dsh-otel: NO locale.register site
+dsh-output-retention: NO locale.register site
+dsh-package-manifest: NO locale.register site
+dsh-permission-presets: NO locale.register site
+dsh-persona: NO locale.register site
+dsh-personalized-recommendations: NO locale.register site
+dsh-plan-mode: NO locale.register site
+dsh-plugin-detail: NO locale.register site
+dsh-plugin-manager: NO locale.register site
+dsh-plugin-market: NO locale.register site
+dsh-plugin-market-index: NO locale.register site
+dsh-plugin-package-inventory-deepseek: NO locale.register site
+dsh-plugin-recommendations: NO locale.register site
+dsh-ptc-runtime: NO locale.register site
+dsh-ptc-runtime-node: NO locale.register site
+dsh-pwsh-local: NO locale.register site
+dsh-pwsh-sandbox: NO locale.register site
+dsh-repeat-tool-reminder: NO locale.register site
+dsh-sandbox: NO locale.register site
+dsh-sandbox-local: NO locale.register site
+dsh-sandbox-policy: NO locale.register site
+dsh-sandbox-windows-acl: NO locale.register site
+dsh-schedule: NO locale.register site
+dsh-scope: NO locale.register site
+dsh-sdk-app: NO locale.register site
+dsh-sdk-jsonrpc-server: NO locale.register site
+dsh-sdk-minimal: NO locale.register site
+dsh-sdk-protocol: NO locale.register site
+dsh-session: NO locale.register site
+dsh-session-checkpoint-policy: NO locale.register site
+dsh-session-format: NO locale.register site
+dsh-session-format-catalog: NO locale.register site
+dsh-session-format-v0-to-v1: NO locale.register site
+dsh-session-format-v1-to-v2: NO locale.register site
+dsh-session-format-v2-to-v3: NO locale.register site
+dsh-session-format-v3-to-v4: NO locale.register site
+dsh-session-log-deepseek: NO locale.register site
+dsh-session-persistence: NO locale.register site
+dsh-session-persistence-jsonl: NO locale.register site
+dsh-session-projection: NO locale.register site
+dsh-session-projection-cache: NO locale.register site
+dsh-session-query: NO locale.register site
+dsh-session-query-sqlite: NO locale.register site
+dsh-session-reference: NO locale.register site
+dsh-session-stats: NO locale.register site
+dsh-session-telemetry: NO locale.register site
+dsh-session-telemetry-otel: NO locale.register site
+dsh-session-title: NO locale.register site
+dsh-session-title-all-prompts-llm: NO locale.register site
+dsh-session-title-first-prompt-llm: NO locale.register site
+dsh-session-title-llm: NO locale.register site
+dsh-session-turn-outline: NO locale.register site
+dsh-settings: NO locale.register site
+dsh-shell: NO locale.register site
+dsh-shell-env: NO locale.register site
+dsh-skill: NO locale.register site
+dsh-skill-badge: NO locale.register site
+dsh-skill-filesystem: NO locale.register site
+dsh-skill-office: NO locale.register site
+dsh-spill: NO locale.register site
+dsh-spill-local: NO locale.register site
+dsh-spill-policy: NO locale.register site
+dsh-storage: NO locale.register site
+dsh-storage-domain: NO locale.register site
+dsh-storage-json: NO locale.register site
+dsh-subagent: NO locale.register site
+dsh-subagent-fork-in-process: NO locale.register site
+dsh-subagent-spawn-in-process: NO locale.register site
+dsh-subprocess: NO locale.register site
+dsh-subprocess-local: NO locale.register site
+dsh-system-prompt: NO locale.register site
+dsh-terminal: NO locale.register site
+dsh-terminal-bash: NO locale.register site
+dsh-terminal-panel: NO locale.register site
+dsh-time-context: NO locale.register site
+dsh-timeout: NO locale.register site
+dsh-tmux-context: NO locale.register site
+dsh-token-meter: NO locale.register site
+dsh-tool-agent-team: NO locale.register site
+dsh-tool-ask-user: NO locale.register site
+dsh-tool-bash: NO locale.register site
+dsh-tool-bash-persistent: NO locale.register site
+dsh-tool-call-timeout-policy: NO locale.register site
+dsh-tool-cordis: NO locale.register site
+dsh-tool-executor-native: NO locale.register site
+dsh-tool-executor-ptc: NO locale.register site
+dsh-tool-fs: NO locale.register site
+dsh-tool-fs-search: NO locale.register site
+dsh-tool-goal: NO locale.register site
+dsh-tool-jobs: NO locale.register site
+dsh-tool-office: NO locale.register site
+dsh-tool-present: NO locale.register site
+dsh-tool-pwsh: NO locale.register site
+dsh-tool-pwsh-persistent: NO locale.register site
+dsh-tool-ralph: NO locale.register site
+dsh-tool-schedule: NO locale.register site
+dsh-tool-session-query: NO locale.register site
+dsh-tool-skill: NO locale.register site
+dsh-tool-str-replace-editor: NO locale.register site
+dsh-tool-subagent: NO locale.register site
+dsh-tool-subagent-control: NO locale.register site
+dsh-tool-terminal: NO locale.register site
+dsh-tool-todo: NO locale.register site
+dsh-tool-web: NO locale.register site
+dsh-tool-workflow: NO locale.register site
+dsh-tool-working-directory: NO locale.register site
+dsh-tool-workspace-dependencies: NO locale.register site
+dsh-tools: NO locale.register site
+dsh-typert-loader: NO locale.register site
+dsh-typert-protocol: NO locale.register site
+dsh-typert-registry: NO locale.register site
+dsh-user-approval: NO locale.register site
+dsh-user-questions: NO locale.register site
+dsh-util-code-language: NO locale.register site
+dsh-util-crypto: NO locale.register site
+dsh-util-ripgrep: NO locale.register site
+dsh-util-time: NO locale.register site
+dsh-util-values: NO locale.register site
+dsh-util-workspace-path: NO locale.register site
+dsh-web: NO locale.register site
+dsh-web-app: NO locale.register site
+dsh-web-deepseek-api: NO locale.register site
+dsh-web-fetch-http: NO locale.register site
+dsh-web-search-deepseek: NO locale.register site
+dsh-win32-process: NO locale.register site
+dsh-workflow: NO locale.register site
+dsh-workflow-ptc: NO locale.register site
+dsh-working-directory: NO locale.register site
+dsh-workspace: NO locale.register site
+dsh-workspace-changes: NO locale.register site
+libreoffice-kit: NO locale.register site
+node-addon-system: NO locale.register site
+schemastery: NO locale.register site
