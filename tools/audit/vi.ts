@@ -1,8 +1,8 @@
 // Quality audit over translated packs: leftover English, glossary drift, spacing artifacts.
 import fs from 'node:fs'
-import { loadManifest, readJson, repoPath } from './lib/repo.ts'
-import type { ManifestEntry } from './lib/repo.ts'
-import { stripPlaceholders } from './lib/text.ts'
+import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestEntry } from '../lib/repo.ts'
+import { stripPlaceholders } from '../lib/text.ts'
 
 // The four finding buckets the audit prints, in print order. A type alias (not an interface) so
 // `Object.entries` below keeps the string[] value type.
@@ -45,10 +45,10 @@ let checked: number = 0
 
 for (const entry of targets) {
   // Every manifest row carries its pack file name, which `ManifestEntry` leaves optional.
-  const viPath = repoPath('vi-packs', entry.file!)
+  const viPath = packsPath(entry.file!)
   if (!fs.existsSync(viPath)) continue
   // The English source is generated from the upstream dictionaries, so every value is a string.
-  const en = readJson<Record<string, string>>(repoPath('extract/en', entry.file!))
+  const en = readJson<Record<string, string>>(extractPath('en', entry.file!))
   const vi = readJson<Record<string, unknown>>(viPath)
   for (const [key, value] of Object.entries(vi)) {
     if (typeof value !== 'string') continue

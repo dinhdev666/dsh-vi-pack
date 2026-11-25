@@ -126,7 +126,7 @@ Keep `OK` as `OK`, keep `JSON`, `HTML`, `1017` style tokens unchanged.
 1. Read your assigned source files under `extract/en/`.
 2. Write the matching Vietnamese file under `vi-packs/`.
 3. Validate your files from the repository root (every path in this guide is relative to it):
-   `node tools/validate-vi.ts <ns1> <ns2> ...`
+   `node tools/validate/vi.ts <ns1> <ns2> ...`
    Fix every reported error before reporting done.
 4. Touch only your assigned files. Never edit `extract/`, other teammates' packs,
    `tools/`, `plugin/`, or the task board of other batches.
@@ -143,9 +143,9 @@ and the browser bundle resolves it through `locale.resolveText` while `vi` is th
 
 | | |
 |---|---|
-| Source of truth | `extract/meta.json`, regenerated with `node tools/extract-meta.ts` from the installed build |
+| Source of truth | `extract/meta.json`, regenerated with `node tools/extract/packages.ts` from the installed build |
 | Output | `vi-meta/packages-*.json`, keyed by package name, with `title` and, when the package has one, `description` |
-| Check | `node tools/validate-meta.ts` (add `--partial` while a batch is still being written) |
+| Check | `node tools/validate/meta.ts` (add `--partial` while a batch is still being written) |
 
 Rules that differ from namespaces:
 
@@ -172,9 +172,9 @@ supply its own wording.
 
 | | |
 |---|---|
-| Source of truth | `extract/host-text.json`, regenerated with `node tools/extract-host-text.ts` from the installed build |
+| Source of truth | `extract/host-text.json`, regenerated with `node tools/extract/host-text.ts` from the installed build |
 | Output | `vi-meta/host-text.json`, keyed by the English wording |
-| Check | `node tools/validate-meta.ts` |
+| Check | `node tools/validate/meta.ts` |
 
 Rules that differ from namespaces:
 

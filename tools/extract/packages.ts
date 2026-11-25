@@ -1,14 +1,14 @@
 // Extract package display metadata (title / description) from the installed DeepSeek Harness
 // build into extract/meta.json. Read-only generator: never hand-edit its output.
 //
-// Unlike extract-dicts.ts, this script parses app.asar itself, because it walks every shipped
+// Unlike tools/extract/dicts.ts, this script parses app.asar itself, because it walks every shipped
 // package's locale files instead of reading a mounted archive path. Plain `node` runs it.
 // Set DSH_APP_ASAR to the installed app.asar when DSH lives somewhere else.
 import fs from 'node:fs'
-import { extractPath, writeJson } from './lib/repo.ts'
-import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from './lib/asar.ts'
-import { readBinding } from './lib/bundle-text.ts'
-import type { Value } from './lib/bundle-text.ts'
+import { extractPath, writeJson } from '../lib/repo.ts'
+import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from '../lib/asar.ts'
+import { readBinding } from '../lib/bundle-text.ts'
+import type { Value } from '../lib/bundle-text.ts'
 
 const OUT: string = extractPath()
 const appAsar = requireAppAsar()

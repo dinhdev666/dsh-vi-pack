@@ -37,19 +37,19 @@ Gói có hai giao diện cài đặt, và DSH đọc giao diện mà đích cài
 | `https://github.com/dinhdev666/dsh-vi-pack` | `package.json` ở gốc kho | Cài toàn bộ kho; manifest gốc khai báo `dsh.bundle` trỏ tới `plugin/cordis.patch.yml` và xuất các tệp của thư mục này |
 | `https://github.com/dinhdev666/dsh-vi-pack#path:/plugin` | `plugin/package.json` | Chỉ cài thư mục này, nên lượt tải nhỏ hơn |
 
-Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả và `dsh.client` phải đồng bộ; `node tools/validate-manifest.ts` sẽ thất bại khi chúng lệch.
+Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả và `dsh.client` phải đồng bộ; `node tools/validate/manifest.ts` sẽ thất bại khi chúng lệch.
 
 Mỗi manifest cũng cần một điểm vào module ở gốc của nó (`main`, hoặc `index.js` bên cạnh manifest). Loader giải quyết module gói theo cách CommonJS (gốc gói, rồi `index.js`), nên manifest gốc chỉ có `exports` sẽ cài được nhưng kích hoạt thất bại với `failed to import: ... /index.js`.
 
 Nguồn của gói là TypeScript, nằm ở `src/` của kho: `src/client.ts` (nửa browser), `src/index.ts` (nửa
 Host) và `src/types.d.ts` (khai báo kiểu dùng chung). `tsc` biên dịch `src/` ra `.tmp/dist/`, rồi
-`tools/build-client.ts` ghép dữ liệu dịch vào và ghi ra ba tệp trong thư mục này: `client.js`,
+`tools/build/client.ts` ghép dữ liệu dịch vào và ghi ra ba tệp trong thư mục này: `client.js`,
 `client.data.<revision>.js` và `index.js`. Vì vậy
 `plugin/index.js`, `plugin/client.js` và chunk dữ liệu là **JavaScript build ra**, không phải
 TypeScript: Loader của
 Host nạp trực tiếp entry của bundle (nên `index.js` giữ `export`), còn `@deepseek-ai/dsh-client-modules`
 ghép `client.js` vào một classic script chung (nên `client.js` không được có `import`/`export` ở top
-level) và chỉ nạp chunk có tên dạng `client.<tên>.js`. `build-client.ts` và `test-client.ts` đều kiểm
+level) và chỉ nạp chunk có tên dạng `client.<tên>.js`. `tools/build/client.ts` và `tools/test/client.ts` đều kiểm
 tra các điều kiện đó.
 
 ## Tạo lại
@@ -59,11 +59,11 @@ dịch; **không chỉnh tay**.
 
 ```bash
 npm install                       # một lần: typescript + @types/node (devDependencies)
-node tools/validate-meta.ts       # độ phủ tiêu đề/mô tả gói và văn bản Host trong vi-meta/
-node tools/validate-vi.ts         # kiểm tra khớp khóa, placeholder, CJK, định dạng
-node tools/validate-manifest.ts   # package.json ở gốc và plugin/package.json vẫn mô tả một gói
-node tools/build-client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi ba artifact
-node tools/test-client.ts         # giả lập dịch vụ locale của Client và chạy entry, chunk và phần Host
+node tools/validate/meta.ts       # độ phủ tiêu đề/mô tả gói và văn bản Host trong vi-meta/
+node tools/validate/vi.ts         # kiểm tra khớp khóa, placeholder, CJK, định dạng
+node tools/validate/manifest.ts   # package.json ở gốc và plugin/package.json vẫn mô tả một gói
+node tools/build/client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi ba artifact
+node tools/test/client.ts         # giả lập dịch vụ locale của Client và chạy entry, chunk và phần Host
 ```
 
 Quy tắc bản dịch và bảng thuật ngữ nằm trong [`GUIDE.md`](../GUIDE.md).

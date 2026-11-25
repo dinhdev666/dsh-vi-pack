@@ -4,8 +4,8 @@
 // elsewhere (portable install, custom drive, non-standard app bundle).
 import fs from 'node:fs'
 import path from 'node:path'
-import { extractPath } from './lib/repo.ts'
-import { requireAppAsar } from './lib/asar.ts'
+import { extractPath } from '../lib/repo.ts'
+import { requireAppAsar } from '../lib/asar.ts'
 
 /** A plain object the parser builds: every key maps to another parsed value. */
 export interface ParsedObject {

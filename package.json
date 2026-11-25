@@ -18,11 +18,11 @@
   "type": "module",
   "main": "./plugin/index.js",
   "scripts": {
-    "build": "node tools/build-client.ts",
-    "test": "node tools/test-client.ts",
-    "validate": "node tools/validate-vi.ts && node tools/validate-meta.ts && node tools/validate-manifest.ts",
-    "audit": "node tools/audit-vi.ts && node tools/audit-consistency.ts",
-    "dataset": "node tools/prepare-dataset.ts",
+    "build": "node tools/build/client.ts",
+    "test": "node tools/test/client.ts",
+    "validate": "node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts",
+    "audit": "node tools/audit/vi.ts && node tools/audit/consistency.ts",
+    "dataset": "node tools/extract/dataset.ts",
     "typecheck": "tsc --noEmit"
   },
   "exports": {

@@ -1,7 +1,7 @@
 // Build per-namespace English source files plus validation facts from dicts-v2.json.
 import fs from 'node:fs'
-import { readJson, repoPath, writeJson } from './lib/repo.ts'
-import { placeholderKey } from './lib/text.ts'
+import { extractPath, readJson, writeJson } from '../lib/repo.ts'
+import { placeholderKey } from '../lib/text.ts'
 
 /** One row of `extract/dicts-v2.json`: one locale dictionary of one namespace. */
 export interface DictRow {
@@ -32,7 +32,7 @@ export interface NsManifestRow {
   placeholderKeys: number
 }
 
-const dicts = readJson<DictRow[]>(repoPath('extract/dicts-v2.json'))
+const dicts = readJson<DictRow[]>(extractPath('dicts-v2.json'))
 
 const byNs = new Map<string, NsSlot>()
 for (const entry of dicts) {
@@ -41,7 +41,7 @@ for (const entry of dicts) {
   slot[entry.locale] = entry.dict
 }
 
-const enDir = repoPath('extract/en')
+const enDir = extractPath('en')
 fs.mkdirSync(enDir, { recursive: true })
 
 const issues: string[] = []
@@ -68,7 +68,7 @@ for (const [ns, slot] of [...byNs].sort((a: [string, NsSlot], b: [string, NsSlot
       if (a !== b) issues.push(`${ns}/${k}: placeholder mismatch en=[${a}] zh=[${b}]`)
     }
   }
-  writeJson(repoPath('extract/en', fileNs + '.json'), slot.en)
+  writeJson(extractPath('en', fileNs + '.json'), slot.en)
   const lengths = enKeys.map((k) => slot.en![k].length)
   manifest.push({
     ns,
@@ -82,7 +82,7 @@ for (const [ns, slot] of [...byNs].sort((a: [string, NsSlot], b: [string, NsSlot
   })
 }
 
-writeJson(repoPath('extract/manifest.json'), manifest)
-fs.writeFileSync(repoPath('extract/validation.txt'), issues.join('\n') || 'no issues', 'utf8')
+writeJson(extractPath('manifest.json'), manifest)
+fs.writeFileSync(extractPath('validation.txt'), issues.join('\n') || 'no issues', 'utf8')
 const totalKeys = manifest.reduce((sum: number, m: NsManifestRow): number => sum + m.keys, 0)
 console.log('namespaces=' + manifest.length + ' keys=' + totalKeys + ' issues=' + issues.length)

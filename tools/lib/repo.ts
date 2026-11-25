@@ -15,9 +15,18 @@ export interface ManifestEntry {
   placeholderKeys?: number
 }
 
+/**
+ * A manifest row that carries the English source file name.
+ *
+ * Every generated row has one, while `ManifestEntry` keeps `file` optional because the extraction
+ * scripts build rows before they know the name; the consumers that read a pack per namespace narrow
+ * the type with this alias instead of repeating the intersection.
+ */
+export type ManifestFileEntry = ManifestEntry & { file: string }
+
 // Repository root, resolved from this module so the checkout can live anywhere and the tools
 // run from any working directory.
-export const BASE: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const BASE: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 // Absolute path of a repository-relative path.
 export const repoPath = (...parts: string[]): string => path.join(BASE, ...parts)
@@ -30,22 +39,22 @@ export const writeJson = (file: string, value: unknown): void =>
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', 'utf8')
 
 // The directory that holds the generated upstream snapshot consumed by every script.
-export const EXTRACT_DIR = 'extract'
+const EXTRACT_DIR = 'extract'
 
 // Absolute path inside the generated upstream snapshot directory.
 export const extractPath = (...parts: string[]): string => repoPath(EXTRACT_DIR, ...parts)
 
 // The directory that holds the hand-written Vietnamese translation packs.
-export const PACKS_DIR = 'vi-packs'
+const PACKS_DIR = 'vi-packs'
 
 // Absolute path inside the translation packs directory.
 export const packsPath = (...parts: string[]): string => repoPath(PACKS_DIR, ...parts)
 
 // The directory that holds the hand-written Host/package overlay text.
-export const META_DIR = 'vi-meta'
+const META_DIR = 'vi-meta'
 
 // Absolute path inside the overlay directory.
 export const metaPath = (...parts: string[]): string => repoPath(META_DIR, ...parts)
 
-// The namespace manifest that extract-dicts.ts / prepare-dataset.ts maintain under extract/.
+// The namespace manifest that tools/extract/dicts.ts / tools/extract/dataset.ts maintain under extract/.
 export const loadManifest = (): ManifestEntry[] => readJson<ManifestEntry[]>(extractPath('manifest.json'))

@@ -5,9 +5,9 @@
 // drift between them installs a different bundle than the one the repository documents.
 import fs from 'node:fs'
 import path from 'node:path'
-import { BUNDLE_DIR, BUNDLE_MANIFEST, ROOT_MANIFEST, readBundleManifest, readRootManifest } from './lib/bundle.ts'
-import type { Manifest } from './lib/bundle.ts'
-import { repoPath } from './lib/repo.ts'
+import { BUNDLE_DIR, BUNDLE_MANIFEST, ROOT_MANIFEST, readBundleManifest, readRootManifest } from '../lib/bundle.ts'
+import type { Manifest } from '../lib/bundle.ts'
+import { repoPath } from '../lib/repo.ts'
 
 const problems: string[] = []
 const root: Manifest = readRootManifest()
@@ -94,8 +94,8 @@ for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.js
 }
 
 if (problems.length) {
-  console.error(`validate-manifest: ${problems.length} problem(s)`)
+  console.error(`validate/manifest: ${problems.length} problem(s)`)
   for (const problem of problems) console.error('  ' + problem)
   process.exit(1)
 }
-console.log(`validate-manifest: OK (${root.name}@${root.version}, ${BUNDLE_DIR}/ bundle directory)`)
+console.log(`validate/manifest: OK (${root.name}@${root.version}, ${BUNDLE_DIR}/ bundle directory)`)

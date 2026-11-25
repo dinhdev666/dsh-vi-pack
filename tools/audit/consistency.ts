@@ -2,8 +2,8 @@
 // English strings that received more than one distinct Vietnamese rendering.
 // Catches drift such as "Truy cập đầy đủ" vs "Toàn quyền truy cập" for "Full access".
 import fs from 'node:fs'
-import { loadManifest, readJson, repoPath } from './lib/repo.ts'
-import type { ManifestEntry } from './lib/repo.ts'
+import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestEntry } from '../lib/repo.ts'
 
 /** One namespace value, flattened to its dotted key. */
 interface FlatEntry {
@@ -16,7 +16,6 @@ interface FlatEntry {
 interface InconsistentGroup {
   english: string
   entries: FlatEntry[]
-  distinct: Set<string>
 }
 
 const only: string[] = process.argv.slice(2).map((a) => a.replace(/\.json$/, ''))
@@ -38,8 +37,8 @@ const flatten = (obj: unknown, prefix: string = '', out: Record<string, unknown>
 const byEn = new Map<string, FlatEntry[]>()
 for (const entry of targets) {
   // Every manifest row carries its pack file name, which `ManifestEntry` leaves optional.
-  const en = readJson(repoPath('extract/en', entry.file!))
-  const viPath = repoPath('vi-packs', entry.file!)
+  const en = readJson(extractPath('en', entry.file!))
+  const viPath = packsPath(entry.file!)
   if (!fs.existsSync(viPath)) continue
   const vi = readJson(viPath)
   const enFlat = flatten(en)
@@ -56,7 +55,7 @@ for (const entry of targets) {
 const groups: InconsistentGroup[] = []
 for (const [english, entries] of byEn) {
   const distinct = new Set(entries.map((e) => e.vi))
-  if (distinct.size > 1) groups.push({ english, entries, distinct })
+  if (distinct.size > 1) groups.push({ english, entries })
 }
 
 console.log(`audited ${targets.length} namespace(s), ${byEn.size} distinct English strings`)

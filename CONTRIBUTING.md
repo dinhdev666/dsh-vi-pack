@@ -10,14 +10,14 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
 - Read [`AGENTS.md`](AGENTS.md) — it explains which files are generated, which are hand-written, and
   the documentation language policy.
 - You need **Node.js 22.18+** (any 24.x/26.x release) to run the tools. The tools are TypeScript and
-  Node executes them directly through native type stripping, so `node tools/validate-vi.ts` works in a
+  Node executes them directly through native type stripping, so `node tools/validate/vi.ts` works in a
   fresh checkout.
 - The bundle is the exception: run `npm install` once (it installs the `typescript` and `@types/node`
-  devDependencies), then `node tools/build-client.ts` compiles `src/*.ts` and regenerates
+  devDependencies), then `node tools/build/client.ts` compiles `src/*.ts` and regenerates
   `plugin/client.js`, the `plugin/client.data.<revision>.js` chunk it loads, and `plugin/index.js`.
 - Typecheck the whole repository with `npm run typecheck` (`tsc --noEmit` over `tools/` and `src/`).
 - Re-extracting upstream strings additionally needs a local DSH installation, because the
-  `tools/extract-*.ts` scripts read their data directly out of the DSH `app.asar`.
+  `tools/extract/*.ts` scripts read their data directly out of the DSH `app.asar`.
 
 ## The six kinds of files
 
@@ -38,7 +38,7 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
 3. Validate the namespaces you touched:
 
    ```bash
-   node tools/validate-vi.ts chat
+   node tools/validate/vi.ts chat
    ```
 
    Errors must be fixed. Warnings (key order, line counts, length) are advisory — fix the ones your
@@ -46,17 +46,17 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
 4. Run the quality audit and read the findings for your namespace:
 
    ```bash
-   node tools/audit-vi.ts chat
+   node tools/audit/vi.ts chat
    ```
 
 5. Regenerate the bundle and smoke-test it:
 
    ```bash
-   node tools/build-client.ts
-   node tools/test-client.ts
+   node tools/build/client.ts
+   node tools/test/client.ts
    ```
 
-Both must succeed before you send a change. `build-client.ts` refuses to build when a namespace is
+Both must succeed before you send a change. `tools/build/client.ts` refuses to build when a namespace is
 missing, a key is missing or extra, a value is empty, or placeholders differ from English.
 
 ## Translating package titles and descriptions
@@ -73,12 +73,12 @@ They live in `vi-meta/packages-*.json`, mirroring `extract/meta.json`:
 3. Validate, regenerate, and test:
 
    ```bash
-   node tools/validate-meta.ts
-   node tools/build-client.ts
-   node tools/test-client.ts
+   node tools/validate/meta.ts
+   node tools/build/client.ts
+   node tools/test/client.ts
    ```
 
-`validate-meta.ts` fails when a shipped package has no translation, when an entry names a package
+`tools/validate/meta.ts` fails when a shipped package has no translation, when an entry names a package
 that no longer exists, and when two packages that share one English title carry different Vietnamese
 text — the browser overlay keys translations by the English wording. `--partial` reports coverage
 without failing, which is useful while translating a batch.
@@ -91,14 +91,14 @@ escalation ("Allow this operation with danger-full-access permissions: …") or 
 in `vi-meta/host-text.json`, keyed by the English wording and mirrored against
 `extract/host-text.json`:
 
-1. Re-run `node tools/extract-host-text.ts` to refresh `extract/host-text.json` from the installed
+1. Re-run `node tools/extract/host-text.ts` to refresh `extract/host-text.json` from the installed
    build, and diff it before adding entries.
 2. One key per English wording, `{mode}`, `{justification}`, `{reason}` placeholders unchanged; the
    translated frame may reorder them, but the placeholder names must match.
 3. Permission modes and reviewer reasons are kept verbatim — translate the frame, not the value.
 
-`validate-meta.ts` and `build-client.ts` run the same coverage checks on this file as on the
-package lists, and `test-client.ts` exercises the matcher (exact wording, then template).
+`tools/validate/meta.ts` and `tools/build/client.ts` run the same coverage checks on this file as on the
+package lists, and `tools/test/client.ts` exercises the matcher (exact wording, then template).
 
 ### Non-negotiables
 
@@ -119,17 +119,17 @@ Namespaces come from the upstream dictionary extraction, not from this repositor
 new namespace:
 
 ```bash
-node tools/extract-dicts.ts      # re-read locale data from the installed DSH build
-node tools/prepare-dataset.ts    # rebuild extract/en/*.json + extract/manifest.json
+node tools/extract/dicts.ts      # re-read locale data from the installed DSH build
+node tools/extract/dataset.ts    # rebuild extract/en/*.json + extract/manifest.json
 ```
 
 Then create `vi-packs/<file>.json` with the same keys in the same order, translate, and run the full
 check:
 
 ```bash
-node tools/validate-vi.ts
-node tools/build-client.ts
-node tools/test-client.ts
+node tools/validate/vi.ts
+node tools/build/client.ts
+node tools/test/client.ts
 ```
 
 If the namespace or key count changed, update the numbers quoted in `README.md` and
@@ -137,9 +137,9 @@ If the namespace or key count changed, update the numbers quoted in `README.md` 
 
 ## Tooling changes
 
-`tools/` is TypeScript (`.ts`) that Node runs straight from source through native type stripping, so
+`tools/**/*.ts`) that Node runs straight from source through native type stripping, so
 the tools themselves need no build step and no runtime dependency. The bundle is different: `src/*.ts`
-is compiled by `tsc` (a devDependency) and composed into `plugin/` by `build-client.ts`. Add a
+is compiled by `tsc` (a devDependency) and composed into `plugin/` by `tools/build/client.ts`. Add a
 dependency only when the task clearly needs it, and say so in the change.
 
 - Type-only syntax: `tsconfig.json` sets `erasableSyntaxOnly`, so no `enum`, no `namespace`, no
@@ -153,27 +153,27 @@ dependency only when the task clearly needs it, and say so in the change.
   `plugin/client.js` into one classic script (so it must have no top-level `import`/`export`). The
   translation chunk `plugin/client.data.<revision>.js` is a classic script as well: it registers a
   factory under the entry's id and its own `client.<name>.js` file name, and the browser half loads
-  it with `require.async` before registering a dictionary. `build-client.ts` and `test-client.ts` both
+  it with `require.async` before registering a dictionary. `tools/build/client.ts` and `tools/test/client.ts` both
   assert these shapes.
 - `tsconfig.build.json` is the emit config (`src/` → `.tmp/dist/`); `tsconfig.json` is the typecheck
   config for `tools/` and `src/`. `.tmp/` and `node_modules/` are git-ignored; the `plugin/` artifacts
   are committed.
 
-- `extract-dicts.ts` — parse locale dictionaries out of the installed DSH client bundles (needs the
+- `tools/extract/dicts.ts` — parse locale dictionaries out of the installed DSH client bundles (needs the
   Electron-as-node interpreter to open `app.asar`).
-- `extract-meta.ts` — read package titles/descriptions from the same `app.asar` into `extract/meta.json`
+- `tools/extract/packages.ts` — read package titles/descriptions from the same `app.asar` into `extract/meta.json`
   (it also reads the official on-demand catalog, whose bundles are not installed yet but do appear in
   the Plugin Manager).
-- `extract-host-text.ts` — read the approval prompts the Host localizes into `extract/host-text.json`.
-- `prepare-dataset.ts` — split `dicts-v2.json` into per-namespace English sources plus the manifest.
-- `build-client.ts` — compile `src/` with `tsc` and generate `plugin/client.js`, the
+- `tools/extract/host-text.ts` — read the approval prompts the Host localizes into `extract/host-text.json`.
+- `tools/extract/dataset.ts` — split `dicts-v2.json` into per-namespace English sources plus the manifest.
+- `tools/build/client.ts` — compile `src/` with `tsc` and generate `plugin/client.js`, the
   `plugin/client.data.<revision>.js` chunk, and `plugin/index.js` from `vi-packs/` and `vi-meta/`.
-- `validate-vi.ts` — strict structural validation of the dictionaries.
-- `validate-meta.ts` — strict coverage validation of the package titles/descriptions and Host copy.
-- `validate-manifest.ts` — check that both bundle manifests describe one bundle.
-- `audit-vi.ts` — advisory quality audit (leftover English, glossary drift, spacing).
-- `audit-consistency.ts` — advisory audit of one English source rendered differently across namespaces.
-- `test-client.ts` — load the generated artifacts (the client half and its chunk in `node:vm`, the Host
+- `tools/validate/vi.ts` — strict structural validation of the dictionaries.
+- `tools/validate/meta.ts` — strict coverage validation of the package titles/descriptions and Host copy.
+- `tools/validate/manifest.ts` — check that both bundle manifests describe one bundle.
+- `tools/audit/vi.ts` — advisory quality audit (leftover English, glossary drift, spacing).
+- `tools/audit/consistency.ts` — advisory audit of one English source rendered differently across namespaces.
+- `tools/test/client.ts` — load the generated artifacts (the client half and its chunk in `node:vm`, the Host
   half as a module) against a stub locale service, including the English fallback when the chunk is
   unavailable.
 
@@ -206,14 +206,14 @@ update the affected prose in the same change.
 - Call out anything you had to interpret: ambiguous English source, a string that must stay English,
   or a term you would like to change repo-wide.
 - Never edit `plugin/client.js`, `plugin/client.data.*.js` or `plugin/index.js` by hand. If the diff
-  contains hand edits to any of them, regenerate them with `node tools/build-client.ts` instead.
+  contains hand edits to any of them, regenerate them with `node tools/build/client.ts` instead.
 
 ### Review checklist
 
-- [ ] `node tools/validate-vi.ts` reports `OK`.
-- [ ] `node tools/validate-meta.ts` reports `OK` when package text changed.
-- [ ] `node tools/build-client.ts` and `node tools/test-client.ts` succeed.
-- [ ] No new findings from `node tools/audit-vi.ts`.
+- [ ] `node tools/validate/vi.ts` reports `OK`.
+- [ ] `node tools/validate/meta.ts` reports `OK` when package text changed.
+- [ ] `node tools/build/client.ts` and `node tools/test/client.ts` succeed.
+- [ ] No new findings from `node tools/audit/vi.ts`.
 - [ ] Glossary terms match `GUIDE.md`; no new terminology variants.
 - [ ] Placeholders, Markdown markers, line breaks, and key order unchanged.
 - [ ] Quoted counts and commands in the docs still match the repository.

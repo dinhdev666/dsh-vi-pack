@@ -1,9 +1,9 @@
 // Validate Vietnamese packs against the English source dictionaries.
-// Usage: node tools/validate-vi.ts [namespace ...]
+// Usage: node tools/validate/vi.ts [namespace ...]
 import fs from 'node:fs'
-import { loadManifest, readJson, repoPath } from './lib/repo.ts'
-import type { ManifestEntry } from './lib/repo.ts'
-import { CJK_VI, placeholderKey, stripPlaceholders } from './lib/text.ts'
+import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestEntry } from '../lib/repo.ts'
+import { CJK_VI, placeholderKey, stripPlaceholders } from '../lib/text.ts'
 
 const manifest: ManifestEntry[] = loadManifest()
 const byNs = new Map<string, ManifestEntry>(manifest.map((m) => [m.ns, m] as const))
@@ -51,8 +51,8 @@ const stats: { files: number; keys: number } = { files: 0, keys: 0 }
 for (const target of targets) {
   const ns = target.ns
   const file = target.file || ns + '.json'
-  const enPath = repoPath('extract/en', file)
-  const viPath = repoPath('vi-packs', file)
+  const enPath = extractPath('en', file)
+  const viPath = packsPath(file)
   if (!fs.existsSync(enPath)) {
     errors.push(`${ns}: no English source ${file}`)
     continue

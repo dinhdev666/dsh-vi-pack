@@ -34,7 +34,7 @@ export function requireAppAsar(): string {
 }
 
 // The installed app.asar, or undefined when DSH_APP_ASAR and the default install paths all miss.
-export function resolveAppAsar(): string | undefined {
+function resolveAppAsar(): string | undefined {
   if (process.env.DSH_APP_ASAR) return path.resolve(process.env.DSH_APP_ASAR)
   const defaults: string[] =
     process.platform === 'win32'

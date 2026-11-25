@@ -5,13 +5,9 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
-import { BUNDLE_DIR } from './lib/bundle.ts'
-import { loadManifest, readJson, repoPath } from './lib/repo.ts'
-import type { ManifestEntry } from './lib/repo.ts'
-
-// Every manifest row names the English source file it was built from, while the shared
-// `ManifestEntry` keeps `file` optional; the smoke test counts that file's keys per namespace.
-type ManifestFileEntry = ManifestEntry & { file: string }
+import { BUNDLE_DIR } from '../lib/bundle.ts'
+import { extractPath, loadManifest, readJson, repoPath } from '../lib/repo.ts'
+import type { ManifestFileEntry } from '../lib/repo.ts'
 
 const source: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'client.js'), 'utf8')
 const hostSource: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'index.js'), 'utf8')
@@ -19,7 +15,7 @@ const manifest = loadManifest() as ManifestFileEntry[]
 const expectedKeys = new Map<string, number>(
   manifest.map((m): [string, number] => [
     m.ns,
-    Object.keys(readJson<Record<string, unknown>>(repoPath('extract/en', m.file))).length,
+    Object.keys(readJson<Record<string, unknown>>(extractPath('en', m.file))).length,
   ]),
 )
 
@@ -123,17 +119,19 @@ assertOk(
   `client.js names the chunk ${chunkName}`,
 )
 
-/** A require that rejects every request; the chunk factory itself never calls it. */
-const rejectRequire: ClientRequire = Object.assign(
-  (request: string): unknown => {
-    throw new Error(`unexpected require(${JSON.stringify(request)})`)
-  },
-  {
-    async: async (request: string): Promise<unknown> => {
-      throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
+/** A module-table require whose synchronous call refuses every request. */
+const createRequire = (load: (request: string) => Promise<unknown>): ClientRequire =>
+  Object.assign(
+    (request: string): unknown => {
+      throw new Error(`unexpected require(${JSON.stringify(request)})`)
     },
-  },
-)
+    { async: load },
+  )
+
+/** The chunk factory itself never calls require; a call is a build-time drift the test must catch. */
+const rejectRequire: ClientRequire = createRequire(async (request: string): Promise<unknown> => {
+  throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
+})
 
 console.log('chunk registration')
 let chunkRegistration: ModuleDefinition | undefined
@@ -171,17 +169,10 @@ assertOk(warnings.length === 0, 'client.js registers without warnings')
 
 // The module table hands the factory a require whose `async` operation loads the package-local
 // chunk; anything else is a build-time drift the smoke test must catch.
-const requireStub: ClientRequire = Object.assign(
-  (request: string): unknown => {
-    throw new Error(`unexpected require(${JSON.stringify(request)})`)
-  },
-  {
-    async: async (request: string): Promise<unknown> => {
-      if (request !== './' + chunkName) throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
-      return data
-    },
-  },
-)
+const requireStub: ClientRequire = createRequire(async (request: string): Promise<unknown> => {
+  if (request !== './' + chunkName) throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
+  return data
+})
 
 const exports: BundleExports = loaded!.factory(requireStub)
 
@@ -293,16 +284,9 @@ let fallbackLoaded: ModuleDefinition | undefined
 const fallbackWarnings = runScript(source, 'client.js', (definition) => {
   fallbackLoaded = definition
 })
-const failingRequire: ClientRequire = Object.assign(
-  (request: string): unknown => {
-    throw new Error(`unexpected require(${JSON.stringify(request)})`)
-  },
-  {
-    async: async (request: string): Promise<unknown> => {
-      throw new Error(`chunk ${request} is unavailable`)
-    },
-  },
-)
+const failingRequire: ClientRequire = createRequire(async (request: string): Promise<unknown> => {
+  throw new Error(`chunk ${request} is unavailable`)
+})
 let fallbackError: unknown
 try {
   await fallbackLoaded!.factory(failingRequire).apply(fallback.ctx)

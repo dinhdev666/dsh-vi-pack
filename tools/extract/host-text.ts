@@ -7,14 +7,14 @@
 // pack has to supply its own wording. This script snapshots the English wording of every such map
 // so the pack can be checked against it.
 //
-// Package display text (titles and descriptions) is not part of this snapshot: `extract-meta.ts`
+// Package display text (titles and descriptions) is not part of this snapshot: `tools/extract/packages.ts`
 // owns it, because the browser bundle already resolves that text through the package overlay.
 //
 // Plain `node` runs it (it reads app.asar itself). Set DSH_APP_ASAR when DSH lives somewhere else.
-import fs from 'node:fs'
-import { extractPath, writeJson } from './lib/repo.ts'
-import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from './lib/asar.ts'
-import { languageMaps } from './lib/bundle-text.ts'
+import { extractPath, writeJson } from '../lib/repo.ts'
+import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from '../lib/asar.ts'
+import { languageMaps } from '../lib/bundle-text.ts'
+import type { HostTextEntry } from '../lib/meta.ts'
 
 const appAsar = requireAppAsar()
 
@@ -22,16 +22,6 @@ const { nodeAt, readFile } = openAsarArchive(appAsar)
 
 /** Host copy that reaches the GUI as a reason: approval prompts and refusals. */
 const REASON_PROPERTY: RegExp = /reason/i
-
-/** One Host text entry: where it came from and the English template the pack translates. */
-export interface HostTextEntry {
-  pkg: string
-  file: string
-  property: string
-  template: string
-  params: string[]
-  computable: boolean
-}
 
 /** The `en` value of a language map; a template map also carries its interpolation params. */
 export type EnglishValue = { value: string; params?: string[] }

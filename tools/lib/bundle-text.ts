@@ -9,10 +9,10 @@
 // Plain `node:` builtins only; nothing runs at import time.
 
 /** A language map carries a handful of languages, never a whole dictionary. */
-export const MAX_LANGUAGES = 5
+const MAX_LANGUAGES = 5
 
 /** One lexical token of a bundle: strings and templates carry their decoded text. */
-export type Token =
+type Token =
   | { type: 'string'; value: string }
   | { type: 'template'; value: string; params: string[] }
   | { type: 'ident'; value: string }
@@ -30,7 +30,7 @@ export type Value =
   | { end: number; kind: 'other' }
 
 /** One object literal read out of a bundle: its entries and the token index just past it. */
-export interface ObjectValue {
+interface ObjectValue {
   end: number
   kind: 'object'
   entries: [string, Value][]
@@ -80,7 +80,7 @@ const PUNCT = new Set<string>([
  * @param text - bundle source
  * @returns token list; strings have `value`, templates have `value` and `params`
  */
-export function tokenize(text: string): Token[] {
+function tokenize(text: string): Token[] {
   const tokens: Token[] = []
   let i = 0
   while (i < text.length) {
@@ -272,7 +272,7 @@ function readTemplate(text: string, start: number): { value: string; params: str
  *
  * @returns opening token index → closing token index
  */
-export function matchBrackets(tokens: Token[]): Map<number, number> {
+function matchBrackets(tokens: Token[]): Map<number, number> {
   const stack: number[] = []
   const matches = new Map<number, number>()
   for (let i = 0; i < tokens.length; i++) {
@@ -288,7 +288,7 @@ export function matchBrackets(tokens: Token[]): Map<number, number> {
 }
 
 /** Skip one balanced value in a single step. */
-function jump(tokens: Token[], i: number, matches: Map<number, number>): Value {
+function jump(i: number, matches: Map<number, number>): Value {
   const close = matches.get(i)
   return { end: close === undefined ? i + 1 : close + 1, kind: 'other' }
 }
@@ -308,9 +308,9 @@ function readValue(tokens: Token[], i: number, matches: Map<number, number>, lim
   if (!token || i >= limit) return { end: i, kind: 'other' }
   if (token.type === 'string') return { end: i + 1, kind: 'string', value: token.value }
   if (token.type === 'template') return { end: i + 1, kind: 'template', value: token.value, params: token.params }
-  if (token.type === 'punct' && token.value === '{') return deep ? readObject(tokens, i, matches, limit, { deep: true }) : jump(tokens, i, matches)
-  if (token.type === 'punct' && token.value === '[') return deep ? readArray(tokens, i, matches, limit, { deep: true }) : jump(tokens, i, matches)
-  if (token.type === 'punct') return jump(tokens, i, matches)
+  if (token.type === 'punct' && token.value === '{') return deep ? readObject(tokens, i, matches, limit, { deep: true }) : jump(i, matches)
+  if (token.type === 'punct' && token.value === '[') return deep ? readArray(tokens, i, matches, limit, { deep: true }) : jump(i, matches)
+  if (token.type === 'punct') return jump(i, matches)
   // Any other expression runs to the next separator at this level; nested brackets are skipped in
   // one step through the bracket matcher, so a long function body costs a single jump.
   let j = i
