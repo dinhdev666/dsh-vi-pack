@@ -23,13 +23,18 @@ five different kinds of files, and each has a different edit policy:
    either family: package titles, descriptions and approval reasons are Host data built from the
    packages' own locale files, so the bundle ships the translations and resolves them through the
    documented `locale.resolveText` entry point.
-4. **`plugin/` — the shippable DSH bundle.** `client.js` is **generated** from `vi-packs/` and
-   `vi-meta/` by `tools/build-client.ts`; the rest (`package.json`, `cordis.patch.yml`, `index.js`,
-   `locale/*.json`, `icon.svg`) is hand-maintained but rarely changes. `plugin/locale/` carries the
+4. **`plugin/` — the shippable DSH bundle.** `client.js` and `index.js` are **generated** from
+   `src/*.ts` plus `vi-packs/` and `vi-meta/` by `tools/build-client.ts`; the rest (`package.json`,
+   `cordis.patch.yml`, `locale/*.json`, `icon.svg`) is hand-maintained but rarely changes.
+   `plugin/locale/` carries the
    bundle's own display text, one file per language id DSH supports (`de`, `en`, `es`, `fr`, `ja`,
    `pt`, `ru`, `zh`) plus `vi`; the Host reads every `locale/*.json` as a language map, so every file
    keeps `meta.title` at `DSH Vi Pack` and translates only `meta.description`.
-5. **`package.json` (repository root) — the install face of a plain Git URL.** A Git install packages
+5. **`src/` — the TypeScript source of the bundle.** `client.ts` is the browser half and `index.ts`
+   the Host half; `types.d.ts` holds the global declarations both use. This is the only place bundle
+   behaviour is written. `tools/build-client.ts` compiles `src/` with `tsc` into `.tmp/dist/`, then
+   writes the two artifacts in `plugin/`.
+6. **`package.json` (repository root) — the install face of a plain Git URL.** A Git install packages
    the repository root, so this manifest declares `dsh.bundle` (pointing at
    `plugin/cordis.patch.yml`) and re-exports the bundle files under `plugin/`. `plugin/package.json`
    remains the install face of the subdirectory spec
@@ -62,8 +67,9 @@ unless explicitly asked.
 
 ## Golden rules
 
-- **Never hand-edit `plugin/client.js`.** It is generated. Edit `vi-packs/*.json`,
-  `vi-meta/packages-*.json` or `vi-meta/host-text.json`, then run `node tools/build-client.ts`.
+- **Never hand-edit `plugin/client.js` or `plugin/index.js`.** Both are generated from `src/*.ts`
+  plus `vi-packs/*.json` and `vi-meta/*.json` by `node tools/build-client.ts`. Bundle behaviour
+  belongs in `src/`; translation wording belongs in `vi-packs/` and `vi-meta/`.
 - **Two manifests, one bundle.** The repository-root `package.json` and `plugin/package.json` describe
   the same package: keep their name, version, description, keywords, and `dsh.client` identical, and
   the root one pointing into `plugin/`. Each manifest needs a module entry at its own root (`main`, or
@@ -83,9 +89,10 @@ unless explicitly asked.
 - **Keep technical tokens verbatim** and follow the glossary in `GUIDE.md`. Terminology is settled
   repo-wide: change a term only by sweeping every pack, not one file.
 - **JSON hygiene:** UTF-8, 2-space indentation, exactly one trailing newline, no trailing spaces.
-- **No tooling churn.** Do not reformat unrelated packs, do not add dependencies, do not rename
-  scripts or restructure `tools/` as a side effect of another task. Shared code that two scripts
-  need belongs in `tools/lib/`, not copied into each of them.
+- **No tooling churn.** Do not reformat unrelated packs, do not rename scripts or restructure
+  `tools/` as a side effect of another task. Shared code that two scripts need belongs in
+  `tools/lib/`, not copied into each of them. Adding a dependency is allowed when the task needs it
+  (the build needs `typescript` and `@types/node`, both devDependencies), but say so in the change.
 
 ## Commands
 
@@ -94,11 +101,14 @@ so an absolute script path also works from any working directory. The shared hel
 build on live in `tools/lib/` (see `tools/lib/README.md`).
 
 The tools are **TypeScript** (`.ts`). Node 22.18+ (any 24.x/26.x release) runs them straight from
-source through native type stripping, so there is no build step and no dependency to install.
-`tsconfig.json` describes the same sources for editors and for an optional `npx tsc --noEmit`
-typecheck (`npm run typecheck`, which needs a local TypeScript plus `@types/node`).
+source through native type stripping, so the tools themselves need no build step. The bundle is the
+exception: `src/*.ts` is compiled by `tsc` (a devDependency, installed with `npm install`) into
+`.tmp/dist/`, and `tools/build-client.ts` composes the two artifacts in `plugin/` from that output.
+`tsconfig.json` typechecks `tools/` and `src/` together (`npm run typecheck`), while
+`tsconfig.build.json` is the emit config the build uses.
 
 ```bash
+npm install                                  # once: typescript + @types/node (devDependencies)
 node tools/validate-vi.ts                    # strict check: parity, placeholders, CJK, whitespace
 node tools/validate-vi.ts <ns> [...]         # scope to specific namespaces
 node tools/validate-meta.ts                  # strict check: package titles/descriptions coverage
@@ -106,12 +116,13 @@ node tools/validate-meta.ts --partial        # same checks, missing entries repo
 node tools/validate-manifest.ts              # strict check: the two bundle manifests describe one bundle
 node tools/audit-vi.ts                       # soft check: leftover English, glossary drift, spacing
 node tools/audit-consistency.ts              # soft check: same English source, differing Vietnamese wording across namespaces
-node tools/build-client.ts                   # regenerate plugin/client.js from vi-packs/ + vi-meta/
-node tools/test-client.ts                    # smoke-test the bundle against a stubbed locale service
+node tools/build-client.ts                   # compile src/ and regenerate plugin/client.js + plugin/index.js
+node tools/test-client.ts                    # smoke-test both artifacts against a stubbed locale service
 node tools/extract-dicts.ts                  # re-extract locales from the installed DSH build
 node tools/extract-meta.ts                   # re-extract package titles/descriptions into extract/meta.json
 node tools/extract-host-text.ts              # re-extract Host reason texts into extract/host-text.json
 node tools/prepare-dataset.ts                # rebuild extract/en/*.json + manifest.json
+npm run typecheck                            # tsc --noEmit over tools/ and src/
 ```
 
 `extract-dicts.ts` reads JSON straight out of `app.asar`, and `extract-meta.ts` and
@@ -174,14 +185,22 @@ A change is complete only when all of the following hold:
   run from any working directory; do not reintroduce hard-coded roots. The one external path is the
   installed DSH build read by `extract-dicts.ts`: `tools/lib/asar.ts` auto-detects the default
   Windows/macOS install and accepts `DSH_APP_ASAR` (path to the installed `app.asar`) otherwise.
-- **`node_modules` is absent** and the project has no dependencies; the tools use only `node:`
-  builtins. Keep it that way unless the user approves an extra dependency. `tools/lib/asar.ts`
-  carries its own small `app.asar` reader for exactly that reason.
-- **TypeScript stays dependency-free.** `tsconfig.json` sets `erasableSyntaxOnly` and
-  `verbatimModuleSyntax`: no `enum`, no `namespace`, no parameter properties, type-only imports as
-  `import type`, and every relative import names the real `.ts` file. `plugin/index.js` and the
-  generated `plugin/client.js` stay plain JavaScript — the Host Loader imports the bundle entry
-  directly and the browser runs the client half, so neither may rely on type stripping.
+- **The bundle is compiled, the tools are not.** `src/*.ts` is TypeScript that `tsc` compiles to
+  `.tmp/dist/`; `tools/build-client.ts` then writes `plugin/client.js` and `plugin/index.js`. The
+  artifacts are the shipped files, so they must stay plain JavaScript: the Host Loader imports
+  `plugin/index.js` directly (it needs its `export`), and `@deepseek-ai/dsh-client-modules`
+  concatenates `plugin/client.js` into one classic script (a top-level `import`/`export` there is a
+  syntax error). `build-client.ts` asserts both shapes, and `test-client.ts` asserts them again on
+  the written artifacts.
+- **Keep the source type-strippable and module-free where it matters.** `tsconfig.json` sets
+  `erasableSyntaxOnly` and `verbatimModuleSyntax`: no `enum`, no `namespace`, no parameter
+  properties, type-only imports as `import type`, and every relative import names the real `.ts`
+  file. `src/types.d.ts` is a **global** declaration file (no top-level `import`/`export`) so
+  `src/client.ts` needs no import at all — a type-only import would still make TypeScript treat the
+  file as a module and emit `export {}`, which the classic-script check rejects.
+- **Dependencies are allowed but minimal.** `typescript` and `@types/node` are devDependencies the
+  build needs; `tools/lib/asar.ts` still carries its own small `app.asar` reader, so the tools
+  themselves run on `node:` builtins alone. Adding another dependency needs a reason in the change.
 - **Package and Host text is matched by its English wording, not by package name or key.**
   `build-client.ts` turns both `vi-meta/` families into English → Vietnamese maps, so an upstream
   wording change silently disables the translation until `extract-meta.ts` (or

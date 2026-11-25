@@ -10,21 +10,24 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
 - Read [`AGENTS.md`](AGENTS.md) — it explains which files are generated, which are hand-written, and
   the documentation language policy.
 - You need **Node.js 22.18+** (any 24.x/26.x release) to run the tools. The tools are TypeScript and
-  Node executes them directly through native type stripping: there is no build step and no dependency
-  to install, so `node tools/validate-vi.ts` works in a fresh checkout.
-- Optional typecheck: `npx tsc --noEmit` (or `npm run typecheck`) uses `tsconfig.json` and needs a
-  local TypeScript plus `@types/node`; the repository itself ships no dependencies.
+  Node executes them directly through native type stripping, so `node tools/validate-vi.ts` works in a
+  fresh checkout.
+- The bundle is the exception: run `npm install` once (it installs the `typescript` and `@types/node`
+  devDependencies), then `node tools/build-client.ts` compiles `src/*.ts` and regenerates
+  `plugin/client.js` plus `plugin/index.js`.
+- Typecheck the whole repository with `npm run typecheck` (`tsc --noEmit` over `tools/` and `src/`).
 - Re-extracting upstream strings additionally needs a local DSH installation, because the
   `tools/extract-*.ts` scripts read their data directly out of the DSH `app.asar`.
 
-## The five kinds of files
+## The six kinds of files
 
 | Path | Policy |
 |---|---|
 | `extract/` | Generated snapshot of upstream DSH locale data. Do not edit. (`extract/reference/` holds read-only dumps of the upstream client bundles for maintainers — see its own `README.md`.) |
 | `vi-packs/` | The translation output. **This is where namespace translation contributions go.** |
 | `vi-meta/` | Overlay text for the plugin list and the approval card: package titles/descriptions (keyed by package name) and Host approval prompts (keyed by their English wording). Hand-written. |
-| `plugin/` | The installable bundle. `client.js` is generated; other files are hand-maintained. |
+| `src/` | The TypeScript source of the bundle: `client.ts` (browser half), `index.ts` (Host half), `types.d.ts` (global declarations). **This is where bundle behaviour changes go.** |
+| `plugin/` | The installable bundle. `client.js` and `index.js` are generated; the rest is hand-maintained. |
 | `package.json` | The bundle manifest at the repository root, used when someone installs the plain Git URL. Keep it identical in name, version, and description to `plugin/package.json`. |
 
 ## Translating or fixing strings
@@ -134,15 +137,24 @@ If the namespace or key count changed, update the numbers quoted in `README.md` 
 
 ## Tooling changes
 
-`tools/` is TypeScript (`.ts`) with no dependencies: Node strips the types at run time, so there is
-no build step. Keep it that way unless a dependency is clearly justified and discussed first.
+`tools/` is TypeScript (`.ts`) that Node runs straight from source through native type stripping, so
+the tools themselves need no build step and no runtime dependency. The bundle is different: `src/*.ts`
+is compiled by `tsc` (a devDependency) and composed into `plugin/` by `build-client.ts`. Add a
+dependency only when the task clearly needs it, and say so in the change.
 
 - Type-only syntax: `tsconfig.json` sets `erasableSyntaxOnly`, so no `enum`, no `namespace`, no
   parameter properties. Relative imports name the real file (`./lib/repo.ts`), and type-only imports
   use `import type`.
-- `plugin/index.js` and the generated `plugin/client.js` stay plain JavaScript: the Host Loader
-  imports the bundle entry directly and the browser runs the client half, so neither may depend on
-  type stripping.
+- `src/types.d.ts` is a **global** declaration file (no top-level `import`/`export`). That is what lets
+  `src/client.ts` compile with no import at all — a type-only import would still make TypeScript emit
+  `export {}` and break the classic-script requirement below.
+- The two artifacts in `plugin/` stay plain JavaScript: the Host Loader imports `plugin/index.js`
+  directly (so it keeps its `export`), and `@deepseek-ai/dsh-client-modules` concatenates
+  `plugin/client.js` into one classic script (so it must have no top-level `import`/`export`).
+  `build-client.ts` and `test-client.ts` both assert this.
+- `tsconfig.build.json` is the emit config (`src/` → `.tmp/dist/`); `tsconfig.json` is the typecheck
+  config for `tools/` and `src/`. `.tmp/` and `node_modules/` are git-ignored; the `plugin/` artifacts
+  are committed.
 
 - `extract-dicts.ts` — parse locale dictionaries out of the installed DSH client bundles (needs the
   Electron-as-node interpreter to open `app.asar`).
@@ -151,13 +163,15 @@ no build step. Keep it that way unless a dependency is clearly justified and dis
   the Plugin Manager).
 - `extract-host-text.ts` — read the approval prompts the Host localizes into `extract/host-text.json`.
 - `prepare-dataset.ts` — split `dicts-v2.json` into per-namespace English sources plus the manifest.
-- `build-client.ts` — generate `plugin/client.js` from `vi-packs/` and `vi-meta/`.
+- `build-client.ts` — compile `src/` with `tsc` and generate `plugin/client.js` + `plugin/index.js`
+  from `vi-packs/` and `vi-meta/`.
 - `validate-vi.ts` — strict structural validation of the dictionaries.
 - `validate-meta.ts` — strict coverage validation of the package titles/descriptions and Host copy.
 - `validate-manifest.ts` — check that both bundle manifests describe one bundle.
 - `audit-vi.ts` — advisory quality audit (leftover English, glossary drift, spacing).
 - `audit-consistency.ts` — advisory audit of one English source rendered differently across namespaces.
-- `test-client.ts` — load the generated bundle in `node:vm` against a stub locale service.
+- `test-client.ts` — load both generated artifacts (the client half in `node:vm`, the Host half as a
+  module) against a stub locale service.
 
 `tools/lib/` holds what more than one script needs, so nothing is copy-pasted between them:
 `repo.ts` (repository root, JSON I/O, the manifest), `text.ts` (placeholder helpers, the CJK
@@ -187,8 +201,8 @@ update the affected prose in the same change.
   (`OK` or the remaining warnings).
 - Call out anything you had to interpret: ambiguous English source, a string that must stay English,
   or a term you would like to change repo-wide.
-- Never edit `plugin/client.js` by hand. If the diff contains hand edits to it, regenerate the file
-  instead.
+- Never edit `plugin/client.js` or `plugin/index.js` by hand. If the diff contains hand edits to
+  either, regenerate them with `node tools/build-client.ts` instead.
 
 ### Review checklist
 
@@ -199,7 +213,7 @@ update the affected prose in the same change.
 - [ ] Glossary terms match `GUIDE.md`; no new terminology variants.
 - [ ] Placeholders, Markdown markers, line breaks, and key order unchanged.
 - [ ] Quoted counts and commands in the docs still match the repository.
-- [ ] `npx tsc --noEmit` reports no errors when TypeScript is available.
+- [ ] `npm run typecheck` reports no errors when TypeScript is installed.
 
 ## Respectful collaboration
 

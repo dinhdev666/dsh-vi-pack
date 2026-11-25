@@ -12,7 +12,7 @@ Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việ
 |---|---|
 | `package.json` | Manifest gói (`dsh.bundle.patch`, `dsh.client`); cũng là giao diện cài đặt của spec thư mục con (`<repository-url>#path:/plugin`) |
 | `cordis.patch.yml` | Bản vá loader chèn mục `dsh-vi-pack` |
-| `index.js` | Phần Host (không làm gì) |
+| `index.js` | Phần Host (không làm gì), **sinh tự động** từ `src/index.ts` |
 | `client.js` | Gói trình duyệt được sinh ra: mọi từ điển Tiếng Việt cùng lớp phủ văn bản gói và văn bản Host |
 | `locale/<ngôn-ngữ>.json` | Tiêu đề/mô tả hiển thị trong danh sách plugin: một tệp cho mỗi ngôn ngữ DSH hỗ trợ (`de`, `en`, `es`, `fr`, `ja`, `pt`, `ru`, `zh`) cùng `vi`; `title` của mọi tệp là `DSH Vi Pack` |
 | `icon.svg` | Biểu tượng gốc của gói |
@@ -30,18 +30,25 @@ Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả và `d
 
 Mỗi manifest cũng cần một điểm vào module ở gốc của nó (`main`, hoặc `index.js` bên cạnh manifest). Loader giải quyết module gói theo cách CommonJS (gốc gói, rồi `index.js`), nên manifest gốc chỉ có `exports` sẽ cài được nhưng kích hoạt thất bại với `failed to import: ... /index.js`.
 
-`plugin/index.js` và `plugin/client.js` là **JavaScript**, không phải TypeScript: Loader của Host nạp trực tiếp entry của bundle, còn browser chạy nửa client, nên hai tệp này không được phụ thuộc vào type stripping. Các script trong `tools/` mới là TypeScript.
+Nguồn của gói là TypeScript, nằm ở `src/` của kho: `src/client.ts` (nửa browser), `src/index.ts` (nửa
+Host) và `src/types.d.ts` (khai báo kiểu dùng chung). `tsc` biên dịch `src/` ra `.tmp/dist/`, rồi
+`tools/build-client.ts` ghép dữ liệu dịch vào và ghi ra hai tệp trong thư mục này. Vì vậy
+`plugin/index.js` và `plugin/client.js` là **JavaScript build ra**, không phải TypeScript: Loader của
+Host nạp trực tiếp entry của bundle (nên `index.js` giữ `export`), còn `@deepseek-ai/dsh-client-modules`
+ghép `client.js` vào một classic script chung (nên `client.js` không được có `import`/`export` ở top
+level). `build-client.ts` và `test-client.ts` đều kiểm tra hai điều kiện đó.
 
 ## Tạo lại
 
-`client.js` được sinh ra từ các nguồn bản dịch; **không chỉnh tay**.
+`client.js` và `index.js` được sinh ra từ `src/*.ts` cùng các nguồn bản dịch; **không chỉnh tay**.
 
 ```bash
+npm install                       # một lần: typescript + @types/node (devDependencies)
 node tools/validate-meta.ts       # độ phủ tiêu đề/mô tả gói và văn bản Host trong vi-meta/
 node tools/validate-vi.ts         # kiểm tra khớp khóa, placeholder, CJK, định dạng
 node tools/validate-manifest.ts   # package.json ở gốc và plugin/package.json vẫn mô tả một gói
-node tools/build-client.ts        # đọc vi-packs/*.json và vi-meta/*.json, ghi plugin/client.js
-node tools/test-client.ts         # giả lập dịch vụ locale của Client và chạy gói
+node tools/build-client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi hai artifact
+node tools/test-client.ts         # giả lập dịch vụ locale của Client và chạy cả hai artifact
 ```
 
 Quy tắc bản dịch và bảng thuật ngữ nằm trong [`GUIDE.md`](../GUIDE.md).

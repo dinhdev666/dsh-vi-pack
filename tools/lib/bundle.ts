@@ -1,5 +1,5 @@
-// Shared description of the shippable bundle: the directory that holds the generated client half
-// and the hand-maintained bundle files, plus the two manifests that describe it.
+// Shared description of the shippable bundle: the directory that holds the generated artifacts,
+// the hand-maintained bundle files, and the two manifests that describe it.
 import { readJson, repoPath } from './repo.ts'
 
 /** One bundle manifest: the install face of the package, as `package.json` records it. */
@@ -19,8 +19,11 @@ export interface Manifest {
   [key: string]: unknown
 }
 
-// The bundle directory inside the repository; the generated client half is written here.
+// The bundle directory inside the repository; the generated artifacts are written here.
 export const BUNDLE_DIR = 'plugin'
+
+// The TypeScript source of the bundle, compiled by `tsc` before the artifacts are composed.
+export const SRC_DIR = 'src'
 
 // The manifest at the repository root: the install face of a plain Git URL, because a Git install
 // packages the repository root. Its exports and its bundle patch point into the bundle directory.

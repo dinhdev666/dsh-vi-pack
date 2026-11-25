@@ -14,5 +14,5 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true
   },
-  "include": ["tools/**/*.ts"]
+  "include": ["tools/**/*.ts", "src/**/*.ts"]
 }

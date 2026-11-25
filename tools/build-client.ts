@@ -1,8 +1,14 @@
-// Generate the browser bundle at plugin/client.js from vi-packs/*.json and vi-meta/*.json.
+// Generate the browser bundle at plugin/client.js and the Host entry at plugin/index.js from the
+// TypeScript sources in src/ plus the translation data in vi-packs/*.json and vi-meta/*.json.
+//
+// The sources are compiled with the stock `tsc` (tsconfig.build.json) into .tmp/dist, then this
+// script prepends the translation data to the compiled browser half and writes both artifacts.
 // Fails unless every manifest namespace has a translation with matching keys and placeholders,
 // and unless every shipped package title/description has a Vietnamese translation.
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
-import { BUNDLE_DIR } from './lib/bundle.ts'
+import path from 'node:path'
+import { BUNDLE_DIR, SRC_DIR } from './lib/bundle.ts'
 import { listMetaParts, loadHostTextSource, loadMetaSource, readHostTextPart, readMetaPart } from './lib/meta.ts'
 import type { MetaPart } from './lib/meta.ts'
 import { loadManifest, readJson, repoPath } from './lib/repo.ts'
@@ -24,6 +30,32 @@ export interface MetaTranslation {
 // Every manifest row names the English source file it was built from, while the shared
 // `ManifestEntry` keeps `file` optional; the build reads that file for every namespace.
 type ManifestFileEntry = ManifestEntry & { file: string }
+
+// Where `tsc` writes the compiled sources, and the two artifacts this script produces. `.tmp/` is
+// ignored by git, so the compiled sources never reach the repository; the artifacts do.
+const BUILD_DIR = '.tmp/dist'
+const CLIENT_SOURCE = path.join(BUILD_DIR, 'client.js')
+const HOST_SOURCE = path.join(BUILD_DIR, 'index.js')
+
+/** The module id the browser half registers with; the bundle patch and the manifest name decide it. */
+const MODULE_ID = '@dinhdev666/dsh-vi-pack'
+
+// Compile src/ with the stock compiler. `stdio: 'inherit'` keeps tsc's own diagnostics visible, so a
+// type error reads exactly as it would from `npm run build`.
+if (!fs.existsSync(repoPath(SRC_DIR, 'client.ts')) || !fs.existsSync(repoPath(SRC_DIR, 'index.ts'))) {
+  console.error(`build-client: ${SRC_DIR}/client.ts and ${SRC_DIR}/index.ts are the bundle source — both are required`)
+  process.exit(1)
+}
+const tsc = repoPath('node_modules', 'typescript', 'bin', 'tsc')
+if (!fs.existsSync(tsc)) {
+  console.error('build-client: TypeScript is not installed — run `npm install` first')
+  process.exit(1)
+}
+const compiled = spawnSync(process.execPath, [tsc, '-p', repoPath('tsconfig.build.json')], { stdio: 'inherit' })
+if (compiled.status !== 0) {
+  console.error('build-client: tsc failed')
+  process.exit(compiled.status ?? 1)
+}
 
 const manifest = loadManifest() as ManifestFileEntry[]
 const metaSource = loadMetaSource()
@@ -143,147 +175,47 @@ if (allProblems.length) {
   process.exit(1)
 }
 
-const body: string = sections
-  .map(({ ns, dict }: Section): string => {
-    const lines = Object.keys(dict).map((key) => `        ${JSON.stringify(key)}: ${JSON.stringify(dict[key])}`)
-    return `      // ${ns} (${Object.keys(dict).length} keys)\n      ${JSON.stringify(ns)}: {\n${lines.join(',\n')}\n      }`
-  })
-  .join(',\n')
+// The compiled browser half, with the translation data bound ahead of it. The data is emitted as
+// JSON so the artifact needs no `require` and stays a classic script.
+const compiledClient: string = fs.readFileSync(repoPath(CLIENT_SOURCE), 'utf8')
+const compiledHost: string = fs.readFileSync(repoPath(HOST_SOURCE), 'utf8')
+const bundleData: string = `const BUNDLE_DATA = ${JSON.stringify(
+  {
+    DICTIONARIES: Object.fromEntries(sections.map(({ ns, dict }) => [ns, dict])),
+    HOST_TEXT: hostText,
+    META_TITLES: metaTitles,
+    META_DESCRIPTIONS: metaDescriptions,
+  },
+  null,
+  2,
+)};\n`
 
-// Browser-side matcher for Host copy. Kept as a raw string so the emitted code keeps its regular
-// expressions and placeholder tokens exactly as written; no template interpolation happens here.
-const HOST_TEXT_CODE: string = String.raw`    /**
-     * Build the matcher for one Host text template.
-     *
-     * The English original decides where a placeholder sits; the Vietnamese text may reorder them,
-     * so the pattern only captures the values and the translation re-inserts them.
-     */
-    function hostTextPattern(template) {
-      const token = /\{[A-Za-z_$][\w$]*\}/;
-      let source = '^';
-      let rest = template;
-      for (;;) {
-        const at = rest.search(token);
-        if (at < 0) {
-          source += escapeHostText(rest);
-          break;
-        }
-        source += escapeHostText(rest.slice(0, at));
-        const name = rest.slice(at).match(token)[0].slice(1, -1);
-        const after = rest.slice(at + name.length + 2);
-        source += after.length ? '(?<' + name + '>.*?)' : '(?<' + name + '>.*)';
-        rest = after;
-      }
-      return new RegExp(source + '$', 's');
-    }
-    /** Escape the literal parts of a template so they match verbatim. */
-    function escapeHostText(text) {
-      return text.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
-    }
-    /** Host templates, matched after the exact wording misses. */
-    const HOST_TEXT_TEMPLATES = Object.entries(HOST_TEXT)
-      .filter(([source]) => /\{[A-Za-z_$][\w$]*\}/.test(source))
-      .map(([source, text]) => ({ pattern: hostTextPattern(source), text }));
-    /**
-     * Translate Host copy that reaches the GUI through locale.resolveText.
-     *
-     * Such copy is a Host-built language map with no \`vi\` key, so the overlay supplies the
-     * Vietnamese wording instead of a dictionary.
-     *
-     * @param text - the Host language map
-     * @returns the Vietnamese wording, or undefined when the pack does not cover it
-     */
-    function localizeHostText(text) {
-      const english = text.en;
-      if (Object.hasOwn(HOST_TEXT, english)) return HOST_TEXT[english];
-      for (const template of HOST_TEXT_TEMPLATES) {
-        const match = template.pattern.exec(english);
-        if (!match) continue;
-        return template.text.replace(/\{([A-Za-z_$][\w$]*)\}/g, (whole, name) => match.groups?.[name] ?? whole);
-      }
-      return undefined;
-    }
-`
-
-const metaBody = (object: Record<string, string>): string => {
-  const lines = Object.keys(object).map(
-    (key) => `      ${JSON.stringify(key)}: ${JSON.stringify(object[key])}`,
-  )
-  return lines.join(',\n')
+// The Host half is a module the Loader imports directly, so it keeps its `export`; the browser half
+// is concatenated into one classic script by the Client module system, so a top-level `import` or
+// `export` there would be a syntax error. Both invariants are asserted here rather than left to the
+// browser, and the smoke test asserts them again against the written artifact.
+if (/^\s*(?:import|export)\s/m.test(compiledClient)) {
+  console.error('build-client: src/client.ts compiled to a module — the browser half must stay a classic script')
+  process.exit(1)
+}
+if (!/^\s*export\s/m.test(compiledHost)) {
+  console.error('build-client: src/index.ts compiled without an export — the Host entry must stay a module')
+  process.exit(1)
+}
+if (!compiledClient.includes(MODULE_ID)) {
+  console.error(`build-client: src/client.ts does not register ${JSON.stringify(MODULE_ID)}`)
+  process.exit(1)
 }
 
-const source: string = `window.__ModuleLoader__.load({
-  id: '@dinhdev666/dsh-vi-pack',
-  factory: (require) => {
-    var module = { exports: {} };
-    var exports = module.exports;
-    /** Vietnamese language-pack definition; English is the fallback for missing keys. */
-    const LANGUAGE = Object.freeze({ id: 'vi', label: 'Tiếng Việt', fallback: 'en' });
-    /** Vietnamese dictionaries, one object per locale namespace. */
-    const DICTIONARIES = {
-${body}
-    };
-    /** Vietnamese Host copy keyed by the English original, for approval prompts the GUI shows. */
-    const HOST_TEXT = {
-${metaBody(hostText)}
-    };
-${HOST_TEXT_CODE}    /** Vietnamese package titles keyed by the English original, for installed-plugin lists. */
-    const META_TITLES = {
-${metaBody(metaTitles)}
-    };
-    /** Vietnamese package descriptions keyed by the English original. */
-    const META_DESCRIPTIONS = {
-${metaBody(metaDescriptions)}
-    };
-    /**
-     * Supply the missing \`vi\` key for installed-package display text.
-     *
-     * Package titles and descriptions are Host data built from each package's own locale files,
-     * so a language pack cannot reach them through a namespace. The documented entry point for
-     * that text is \`locale.resolveText\`; this wrapper extends it while the pack is loaded and
-     * restores it on dispose. Maps that already carry \`vi\`, and every other language, pass through.
-     */
-    function localizePackageText(ctx) {
-      const locale = ctx.locale;
-      const original = locale.resolveText;
-      if (typeof original !== 'function' || typeof locale.getLocale !== 'function') return () => {};
-      const resolve = (text) => original.call(locale, text);
-      locale.resolveText = function (text) {
-        if (text === null || typeof text !== 'object' || typeof text.en !== 'string') return resolve(text);
-        if (typeof text.vi === 'string' || locale.getLocale().active !== LANGUAGE.id) return resolve(text);
-        if (Object.hasOwn(META_TITLES, text.en)) return META_TITLES[text.en];
-        if (Object.hasOwn(META_DESCRIPTIONS, text.en)) return META_DESCRIPTIONS[text.en];
-        const host = localizeHostText(text);
-        if (host !== undefined) return host;
-        return resolve(text);
-      };
-      return () => {
-        locale.resolveText = original;
-      };
-    }
-    function apply(ctx) {
-      ctx.effect(() => ctx.locale.addLanguage(LANGUAGE), 'dsh-vi-pack: language');
-      for (const ns of Object.keys(DICTIONARIES)) {
-        ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, DICTIONARIES[ns]), 'dsh-vi-pack: ' + ns);
-      }
-      ctx.effect(() => localizePackageText(ctx), 'dsh-vi-pack: package text');
-    }
-    exports.LANGUAGE = LANGUAGE;
-    exports.DICTIONARIES = DICTIONARIES;
-    exports.META_TITLES = META_TITLES;
-    exports.META_DESCRIPTIONS = META_DESCRIPTIONS;
-    exports.HOST_TEXT = HOST_TEXT;
-    exports.inject = ['locale'];
-    exports.apply = apply;
-    return module.exports;
-  },
-});
-`
+const clientArtifact = `// Generated by tools/build-client.ts from src/client.ts, vi-packs/ and vi-meta/ — do not edit.\n${bundleData}\n${compiledClient}`
+const hostArtifact = `// Generated by tools/build-client.ts from src/index.ts — do not edit.\n${compiledHost}`
 
-fs.writeFileSync(repoPath(BUNDLE_DIR, 'client.js'), source, 'utf8')
+fs.writeFileSync(repoPath(BUNDLE_DIR, 'client.js'), clientArtifact, 'utf8')
+fs.writeFileSync(repoPath(BUNDLE_DIR, 'index.js'), hostArtifact, 'utf8')
 console.log(
   `build-client: ${sections.length} namespaces, ${keyTotal} keys, ` +
     `${Object.keys(metaTitles).length} package titles, ${Object.keys(metaDescriptions).length} descriptions, ` +
     `${Object.keys(hostText).length} host texts, ` +
-    `${(Buffer.byteLength(source) / 1024).toFixed(1)} KiB`,
+    `${(Buffer.byteLength(clientArtifact) / 1024).toFixed(1)} KiB client, ` +
+    `${(Buffer.byteLength(hostArtifact) / 1024).toFixed(1)} KiB host`,
 )

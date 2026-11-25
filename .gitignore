@@ -1,8 +1,9 @@
-# Scratch space: icon drafts, render helpers, ad-hoc probes.
+# Scratch space: icon drafts, render helpers, ad-hoc probes, and the compiled sources
+# `tsc` writes before tools/build-client.ts composes the artifacts in plugin/.
 # Not part of the pipeline — keep it out of the repository.
 .tmp/
 
-# Dependencies (this project has none; the tools use node: builtins only).
+# Dependencies: the build needs TypeScript and the Node type definitions.
 node_modules/
 
 # Logs
