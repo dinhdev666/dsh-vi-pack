@@ -25,8 +25,8 @@ mà Harness phát hành.
 | `extract/reference/` | Bản dump bundle gốc của DSH để tham chiếu khi bảo trì (`README.md` của thư mục này giải thích nguồn gốc); không sinh tự động, không script nào đọc |
 | `vi-packs/` | **Bản dịch tiếng Việt** — 76 tệp JSON cùng tên, cùng thứ tự khóa với `extract/en/` |
 | `vi-meta/` | **Bản dịch phần chữ Host không đi qua namespace** — `packages-*.json` (tên/mô tả gói, khóa theo tên gói, đối chiếu `extract/meta.json`) và `host-text.json` (lời nhắc phê duyệt, khóa theo câu tiếng Anh, đối chiếu `extract/host-text.json`) |
-| `plugin/` | Plugin đóng gói để cài vào DSH: `client.js` và `index.js` (sinh tự động), `cordis.patch.yml`, `locale/*.json`, `icon.svg` |
-| `src/` | **Nguồn TypeScript của bundle** — `client.ts` (nửa browser), `index.ts` (nửa Host), `types.d.ts` (khai báo kiểu dùng chung); `tsc` biên dịch ra `.tmp/dist/` rồi `build-client.ts` ghi hai artifact vào `plugin/` |
+| `plugin/` | Plugin đóng gói để cài vào DSH: `client.js`, `client.data.<revision>.js` (chunk dữ liệu dịch) và `index.js` (sinh tự động), `cordis.patch.yml`, `locale/*.json`, `icon.svg` |
+| `src/` | **Nguồn TypeScript của bundle** — `client.ts` (nửa browser), `index.ts` (nửa Host), `types.d.ts` (khai báo kiểu dùng chung); `tsc` biên dịch ra `.tmp/dist/` rồi `build-client.ts` ghi ba artifact vào `plugin/` |
 | `package.json` | Manifest cài đặt ở **gọc repository** — mặt cài đặt của địa chỉ Git thuần: khai báo `dsh.bundle` trỏ vào `plugin/cordis.patch.yml` và `exports` trỏ vào `plugin/`; giữ đồng bộ tên, version, mô tả với `plugin/package.json` |
 | `tools/` | Toàn bộ pipeline: trích xuất, dựng dataset, build, kiểm tra, audit, test |
 | `tools/lib/` | Helper dùng chung của `tools/`: gốc repo và đọc/ghi JSON (`repo.ts`), regex placeholder & CJK (`text.ts`), dữ liệu `vi-meta` (`meta.ts`), đọc `app.asar` (`asar.ts`), thư mục bundle và hai manifest (`bundle.ts`), đọc bản đồ ngôn ngữ trong bundle JavaScript (`bundle-text.ts`) |
@@ -109,7 +109,7 @@ DSH đã cài (app.asar)
   └─ tools/extract-host-text.ts ──► extract/host-text.json                     │
        └─ [dịch tay] ──► vi-meta/host-text.json                                 │
   src/client.ts, src/index.ts ──(tsc)──► .tmp/dist/                            │
-                                                                                ├─ tools/build-client.ts ──► plugin/client.js
+                                                                                ├─ tools/build-client.ts ──► plugin/client.js + plugin/client.data.<revision>.js
                                                                                 │   └─ plugin/index.js
                                                                                 └─ tools/validate-*.ts / audit-vi.ts / test-client.ts
 ```
@@ -126,7 +126,8 @@ node tools/extract-host-text.ts  # đọc lời nhắc phê duyệt vào extract
 Các script trong `tools/` viết bằng **TypeScript** và chạy trực tiếp bằng Node 22.18+ (bản 24.x/26.x)
 nhờ cơ chế type stripping: bản thân tool không cần bước build.
 Riêng bundle thì có build: `src/*.ts` là nguồn TypeScript của gói, được `tsc` biên dịch ra `.tmp/dist/`
-rồi `tools/build-client.ts` ghép dữ liệu dịch vào để ghi ra `plugin/client.js` và `plugin/index.js`.
+rồi `tools/build-client.ts` ghép dữ liệu dịch vào để ghi ra `plugin/client.js`,
+`plugin/client.data.<revision>.js` (chunk dữ liệu) và `plugin/index.js`.
 Chạy `npm install` một lần để có `typescript` và `@types/node` (devDependencies).
 `tsconfig.json` typecheck cả `tools/` và `src/` (`npm run typecheck`); `tsconfig.build.json` là cấu hình
 phát artifact của bundle.
@@ -140,16 +141,17 @@ node tools/validate-meta.ts                     # toàn bộ 271 tiêu đề, 83
 node tools/validate-meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
 node tools/audit-vi.ts                          # soát tiếng Anh sót, glossary, khoảng trắng
 node tools/audit-consistency.ts                 # soát cùng một câu tiếng Anh nhưng dịch khác nhau giữa các namespace
-node tools/build-client.ts                      # biên dịch src/ và sinh lại plugin/client.js + plugin/index.js
-node tools/test-client.ts                       # smoke test hai artifact với locale service giả lập
+node tools/build-client.ts                      # biên dịch src/ và sinh lại plugin/client.js + plugin/client.data.*.js + plugin/index.js
+node tools/test-client.ts                       # smoke test các artifact (entry, chunk, nửa host) với locale service giả lập
 npm run typecheck                               # tsc --noEmit cho tools/ và src/
 ```
 
 `build-client.ts` từ chối build khi thiếu namespace, thiếu/thừa khóa, giá trị rỗng, placeholder lệch
 so với bản tiếng Anh, hoặc khi một gói đang có trong DSH chưa có tên/mô tả tiếng Việt.
-`test-client.ts` nạp `plugin/client.js` trong `node:vm` và `plugin/index.js` như một module, kiểm tra
-hình dạng artifact (nửa client là classic script, nửa host là module, không còn TypeScript), số
-namespace, số khóa từng namespace, ngôn ngữ dự phòng, lớp phủ tên/mô tả gói và việc dọn dẹp effect.
+`test-client.ts` nạp `plugin/client.js` và chunk `plugin/client.data.<revision>.js` trong `node:vm` và
+`plugin/index.js` như một module, kiểm tra hình dạng artifact (nửa client là classic script, nửa host là
+module, không còn TypeScript), số namespace, số khóa từng namespace, ngôn ngữ dự phòng, lớp phủ tên/mô tả
+gói, việc dọn dẹp effect, và trường hợp chunk không nạp được thì lùi về tiếng Anh.
 
 ## Chất lượng bản dịch
 
@@ -170,13 +172,19 @@ Trạng thái hiện tại: đối chiếu với **DSH 0.2.2-rc.5** — 76/76 na
 
 ## Ghi chú
 
-- Không sửa tay `plugin/client.js` và `plugin/index.js` — cả hai đều sinh từ `src/*.ts` cùng
-  `vi-packs/*.json` và `vi-meta/*.json` qua `build-client.ts`. Hành vi bundle viết ở `src/`, chữ dịch
-  viết ở `vi-packs/` và `vi-meta/`.
-- Hai artifact vẫn là **JavaScript** vì đó là thứ DSH nạp: Loader của Host import trực tiếp
+- Không sửa tay `plugin/client.js`, `plugin/client.data.*.js` và `plugin/index.js` — cả ba đều sinh từ
+  `src/*.ts` cùng `vi-packs/*.json` và `vi-meta/*.json` qua `build-client.ts`. Hành vi bundle viết ở
+  `src/`, chữ dịch viết ở `vi-packs/` và `vi-meta/`.
+- Ba artifact vẫn là **JavaScript** vì đó là thứ DSH nạp: Loader của Host import trực tiếp
   `plugin/index.js` (giữ `export`), còn `@deepseek-ai/dsh-client-modules` ghép `plugin/client.js` vào
   một classic script chung (không được có `import`/`export` ở top level). `build-client.ts` và
-  `test-client.ts` đều kiểm tra hai điều kiện này.
+  `test-client.ts` đều kiểm tra các điều kiện này.
+- Dữ liệu dịch nằm trong **chunk riêng** `plugin/client.data.<revision>.js` chứ không nằm trong
+  `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 76 namespace và được nạp qua
+  `require.async` khi bundle khởi động. Tên chunk mang **revision nội dung** (SHA-1 rút gọn của JSON)
+  nên đổi dữ liệu là đổi tên file, tránh việc trình duyệt dùng lại bản cũ trong cache; build tự xoá
+  revision trước đó. Nếu chunk không nạp được, gói vẫn chạy: ngôn ngữ `vi` vẫn được đăng ký và mọi
+  khóa hiển thị tiếng Anh (kèm một cảnh báo trong console).
 - Tên và mô tả gói được tra theo **đúng chuỗi tiếng Anh** mà Host trả về, không theo tên gói: khi DSH
   đổi câu chữ gốc, chạy lại `extract-meta.ts` rồi cập nhật `vi-meta/` (validator sẽ báo gói thiếu).
 - Bundle client chỉ nạp một lần khi mở trang, nên sau mỗi lần build lại hãy tải lại GUI (Ctrl/Cmd+R)

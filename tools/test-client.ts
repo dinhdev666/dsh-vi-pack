@@ -1,6 +1,7 @@
-// Smoke-test the generated plugin/client.js and plugin/index.js against a stub of the Client locale
-// service. The artifacts are generated, so this asserts their shape (a classic script for the
-// browser half, a module for the Host half, no TypeScript left) before exercising the behaviour.
+// Smoke-test the generated plugin/client.js, its package-local translation chunk, and plugin/index.js
+// against a stub of the Client locale service. The artifacts are generated, so this asserts their
+// shape (a classic script for the browser halves, a module for the Host half, no TypeScript left)
+// before exercising the behaviour, including the English fallback when the chunk cannot be loaded.
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
@@ -22,7 +23,15 @@ const expectedKeys = new Map<string, number>(
   ]),
 )
 
-const registered: string[] = []
+// The translation data is a package-local chunk whose file name carries its content revision, so
+// exactly one must be present and the entry must name that exact file.
+const chunkNames: string[] = fs
+  .readdirSync(repoPath(BUNDLE_DIR))
+  .filter((name) => /^client\.data\.[0-9a-f]{12}\.js$/.test(name))
+  .sort()
+const chunkName: string = chunkNames[0] ?? ''
+const chunkSource: string = chunkNames.length === 1 ? fs.readFileSync(repoPath(BUNDLE_DIR, chunkName), 'utf8') : ''
+
 const failed: string[] = []
 const assertOk = (condition: boolean, message: string): void => {
   if (condition) console.log('  ok  ' + message)
@@ -30,6 +39,71 @@ const assertOk = (condition: boolean, message: string): void => {
     failed.push(message)
     console.log('  ERR ' + message)
   }
+}
+
+/** Minimal Client locale service: language catalog with an English built-in, namespaced dicts, effects. */
+function createLocaleStub(): {
+  locale: LocaleService
+  ctx: ClientContext
+  catalog: Map<string, CatalogLanguage>
+  dicts: Map<string, Map<string, NamespaceDict>>
+  registered: string[]
+  effects: LocaleEffect[]
+  state: { active: string }
+} {
+  const catalog = new Map<string, CatalogLanguage>([['en', { id: 'en', label: 'English', fallback: undefined }]])
+  const dicts = new Map<string, Map<string, NamespaceDict>>()
+  const registered: string[] = []
+  const effects: LocaleEffect[] = []
+  const state = { active: 'en' }
+  const locale: LocaleService = {
+    getLocale() {
+      return { active: state.active, locales: [...catalog.values()], revision: 0 }
+    },
+    resolveText(text) {
+      if (typeof text === 'string') return text
+      // Same fallback walk as the real service: vi first, then the English original.
+      return text[state.active] ?? text.en
+    },
+    addLanguage(language) {
+      if (!/^[A-Za-z]{2,8}$/.test(language.id)) throw new Error(`bad id ${language.id}`)
+      if (typeof language.label !== 'string' || language.label.trim() === '') throw new Error('empty label')
+      if (!catalog.has(language.fallback!)) throw new Error(`fallback ${language.fallback} not registered`)
+      if (catalog.has(language.id)) throw new Error(`duplicate language ${language.id}`)
+      catalog.set(language.id, language)
+      if (state.active === 'en') state.active = language.id
+      return () => catalog.delete(language.id)
+    },
+    register(ns, id, dict) {
+      if (!/^[A-Za-z]{2,8}$/.test(id)) throw new Error(`bad locale ${id}`)
+      if (!dicts.has(ns)) dicts.set(ns, new Map())
+      const byLocale = dicts.get(ns)!
+      if (byLocale.has(id)) throw new Error(`duplicate ${ns}/${id}`)
+      byLocale.set(id, dict)
+      registered.push(ns)
+      return () => byLocale.delete(id)
+    },
+  }
+  const ctx: ClientContext = {
+    locale,
+    effect(fn) {
+      const dispose = fn()
+      effects.push({ label: 'smoke test', dispose })
+      return dispose
+    },
+  }
+  return { locale, ctx, catalog, dicts, registered, effects, state }
+}
+
+/** Run one classic-script artifact in a fresh context, collecting `console.warn` calls. */
+function runScript(code: string, filename: string, load: (definition: ModuleDefinition) => void): unknown[][] {
+  const warnings: unknown[][] = []
+  const sandbox = {
+    window: { __ModuleLoader__: { load } },
+    console: { warn: (...args: unknown[]) => warnings.push(args) },
+  }
+  vm.runInNewContext(code, sandbox, { filename })
+  return warnings
 }
 
 console.log('artifact shape')
@@ -42,71 +116,74 @@ assertOk(/^\s*export\s/m.test(hostSource), 'index.js is a module (has a top-leve
 assertOk(!/^\s*(?:interface|type)\s+[A-Za-z_$]/m.test(source), 'client.js carries no TypeScript declarations')
 assertOk(!/^\s*(?:interface|type)\s+[A-Za-z_$]/m.test(hostSource), 'index.js carries no TypeScript declarations')
 assertOk(!/:\s*(?:string|number|boolean|void|unknown)\b/.test(source), 'client.js carries no type annotations')
+assertOk(chunkNames.length === 1, `exactly one translation chunk (${chunkNames.join(', ') || 'none'})`)
+assertOk(chunkSource !== '' && !/^\s*(?:import|export)\s/m.test(chunkSource), 'the chunk is a classic script')
+assertOk(
+  source.includes(`const DATA_CHUNK = ${JSON.stringify('./' + chunkName)};`),
+  `client.js names the chunk ${chunkName}`,
+)
 
-// Minimal Client locale service: language catalog with an English built-in, namespaced dicts, effects.
-const catalog = new Map<string, CatalogLanguage>([['en', { id: 'en', label: 'English', fallback: undefined }]])
-const dicts = new Map<string, Map<string, NamespaceDict>>()
-const effects: LocaleEffect[] = []
-let active: string = 'en'
-const locale: LocaleService = {
-  getLocale() {
-    return { active, locales: [...catalog.values()], revision: 0 }
+/** A require that rejects every request; the chunk factory itself never calls it. */
+const rejectRequire: ClientRequire = Object.assign(
+  (request: string): unknown => {
+    throw new Error(`unexpected require(${JSON.stringify(request)})`)
   },
-  resolveText(text) {
-    if (typeof text === 'string') return text
-    // Same fallback walk as the real service: vi first, then the English original.
-    return text[active] ?? text.en
-  },
-  addLanguage(language) {
-    if (!/^[A-Za-z]{2,8}$/.test(language.id)) throw new Error(`bad id ${language.id}`)
-    if (typeof language.label !== 'string' || language.label.trim() === '') throw new Error('empty label')
-    if (!catalog.has(language.fallback!)) throw new Error(`fallback ${language.fallback} not registered`)
-    if (catalog.has(language.id)) throw new Error(`duplicate language ${language.id}`)
-    catalog.set(language.id, language)
-    if (active === 'en') active = language.id
-    return () => catalog.delete(language.id)
-  },
-  register(ns, id, dict) {
-    if (!/^[A-Za-z]{2,8}$/.test(id)) throw new Error(`bad locale ${id}`)
-    if (!dicts.has(ns)) dicts.set(ns, new Map())
-    const byLocale = dicts.get(ns)!
-    if (byLocale.has(id)) throw new Error(`duplicate ${ns}/${id}`)
-    byLocale.set(id, dict)
-    registered.push(ns)
-    return () => byLocale.delete(id)
-  },
-}
-
-const ctx: ClientContext = {
-  locale,
-  effect(fn) {
-    const dispose = fn()
-    effects.push({ label: 'smoke test', dispose })
-    return dispose
-  },
-}
-
-let loaded: ModuleDefinition | undefined
-const sandbox = {
-  window: {
-    __ModuleLoader__: {
-      load(definition: ModuleDefinition): void {
-        if (loaded) throw new Error('more than one load() call')
-        loaded = definition
-      },
+  {
+    async: async (request: string): Promise<unknown> => {
+      throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
     },
   },
+)
+
+console.log('chunk registration')
+let chunkRegistration: ModuleDefinition | undefined
+if (chunkSource !== '') {
+  const warnings = runScript(chunkSource, chunkName, (definition) => {
+    if (chunkRegistration) throw new Error('more than one load() call')
+    chunkRegistration = definition
+  })
+  assertOk(chunkRegistration !== undefined, 'the chunk calls __ModuleLoader__.load once')
+  assertOk(chunkRegistration!.id === '@dinhdev666/dsh-vi-pack', `chunk id is ${chunkRegistration!.id}`)
+  assertOk(typeof chunkRegistration!.factory === 'function', 'chunk factory is a function')
+  assertOk(warnings.length === 0, 'the chunk registers without warnings')
 }
-vm.runInNewContext(source, sandbox, { filename: 'client.js' })
+const data: BundleData = chunkRegistration?.factory(rejectRequire) ?? {
+  DICTIONARIES: {},
+  HOST_TEXT: {},
+  META_TITLES: {},
+  META_DESCRIPTIONS: {},
+}
+
+const stub = createLocaleStub()
+const { locale, ctx, catalog, dicts, registered: built, effects } = stub
+
+let loaded: ModuleDefinition | undefined
+const warnings = runScript(source, 'client.js', (definition) => {
+  if (loaded) throw new Error('more than one load() call')
+  loaded = definition
+})
 
 console.log('module registration')
 assertOk(loaded !== undefined, 'client.js calls __ModuleLoader__.load once')
 assertOk(loaded!.id === '@dinhdev666/dsh-vi-pack', `bundle id is ${loaded!.id}`)
 assertOk(typeof loaded!.factory === 'function', 'factory is a function')
+assertOk(warnings.length === 0, 'client.js registers without warnings')
 
-const exports: BundleExports = loaded!.factory((request: string): unknown => {
-  throw new Error(`unexpected require(${JSON.stringify(request)})`)
-})
+// The module table hands the factory a require whose `async` operation loads the package-local
+// chunk; anything else is a build-time drift the smoke test must catch.
+const requireStub: ClientRequire = Object.assign(
+  (request: string): unknown => {
+    throw new Error(`unexpected require(${JSON.stringify(request)})`)
+  },
+  {
+    async: async (request: string): Promise<unknown> => {
+      if (request !== './' + chunkName) throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
+      return data
+    },
+  },
+)
+
+const exports: BundleExports = loaded!.factory(requireStub)
 
 console.log('module face')
 assertOk(Array.isArray(exports.inject) && exports.inject.includes('locale'), 'inject includes locale')
@@ -115,18 +192,19 @@ assertOk(exports.LANGUAGE?.id === 'vi', 'language id is vi')
 assertOk(exports.LANGUAGE?.label === 'Tiếng Việt', 'language label is Tiếng Việt')
 assertOk(exports.LANGUAGE?.fallback === 'en', 'language fallback is en')
 
-const built = Object.keys(exports.DICTIONARIES)
-const expectedTotal = built.reduce((sum: number, ns: string): number => sum + Object.keys(exports.DICTIONARIES[ns]).length, 0)
+const builtNamespaces = Object.keys(data.DICTIONARIES)
+const expectedTotal = builtNamespaces.reduce((sum: number, ns: string): number => sum + Object.keys(data.DICTIONARIES[ns]).length, 0)
 
-exports.apply(ctx)
+await exports.apply(ctx)
 
 console.log('registration effects')
 assertOk(catalog.has('vi'), 'locale service received the vi language')
 assertOk(catalog.get('vi')!.fallback === 'en', 'vi falls back to en')
-assertOk(active === 'vi', 'vi becomes the active locale in the stub')
-assertOk(registered.length === built.length, `registered ${registered.length}/${built.length} namespaces`)
-assertOk(new Set(registered).size === registered.length, 'no namespace registered twice')
-assertOk(effects.length === built.length + 2, `created ${effects.length} effects`)
+assertOk(stub.state.active === 'vi', 'vi becomes the active locale in the stub')
+assertOk(built.length === builtNamespaces.length, `registered ${built.length}/${builtNamespaces.length} namespaces`)
+assertOk(new Set(built).size === built.length, 'no namespace registered twice')
+assertOk(effects.length === builtNamespaces.length + 2, `created ${effects.length} effects`)
+assertOk(Object.keys(exports.DICTIONARIES).length === builtNamespaces.length, 'the module face carries the loaded dictionaries')
 
 console.log('package text')
 const metaTitles = exports.META_TITLES
@@ -148,9 +226,9 @@ assertOk(
 assertOk(locale.resolveText({ en: 'An unknown package title' }) === 'An unknown package title', 'unknown map text passes through')
 assertOk(locale.resolveText('plain string') === 'plain string', 'plain strings stay verbatim')
 assertOk(locale.resolveText({ en: firstTitle, vi: 'Bản dịch sẵn' }) === 'Bản dịch sẵn', 'a shipped vi key wins over the overlay')
-active = 'en'
+stub.state.active = 'en'
 assertOk(locale.resolveText({ en: firstTitle }) === firstTitle, 'English locale ignores the overlay')
-active = 'vi'
+stub.state.active = 'vi'
 
 console.log('host text')
 const hostText = exports.HOST_TEXT
@@ -169,9 +247,7 @@ assertOk(
   'a host template keeps the reason wording',
 )
 assertOk(
-  locale.resolveText({
-    en: 'Allow this operation with danger-full-access permissions: run (npm test) & exit [0] now.',
-  }) ===
+  locale.resolveText({ en: 'Allow this operation with danger-full-access permissions: run (npm test) & exit [0] now.' }) ===
     'Cho phép thao tác này với quyền danger-full-access: run (npm test) & exit [0] now.',
   'a sandbox prompt survives permission mode and justification',
 )
@@ -187,7 +263,7 @@ assertOk(
 
 let keyTotal = 0
 const badNamespaces: string[] = []
-for (const ns of registered) {
+for (const ns of built) {
   const dict = dicts.get(ns)!.get('vi')!
   const expected = expectedKeys.get(ns)
   keyTotal += Object.keys(dict).length
@@ -207,7 +283,38 @@ assertOk(
   locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
   'host text overlay removed after disposal',
 )
-assertOk(dicts.size === registered.length, 'namespace maps retained, locale entries removed')
+assertOk(dicts.size === built.length, 'namespace maps retained, locale entries removed')
+
+// A chunk that cannot be loaded must not take the language pack down: the entry still registers the
+// language, every key falls back to English, and the failure is reported once.
+console.log('chunk fallback')
+const fallback = createLocaleStub()
+let fallbackLoaded: ModuleDefinition | undefined
+const fallbackWarnings = runScript(source, 'client.js', (definition) => {
+  fallbackLoaded = definition
+})
+const failingRequire: ClientRequire = Object.assign(
+  (request: string): unknown => {
+    throw new Error(`unexpected require(${JSON.stringify(request)})`)
+  },
+  {
+    async: async (request: string): Promise<unknown> => {
+      throw new Error(`chunk ${request} is unavailable`)
+    },
+  },
+)
+let fallbackError: unknown
+try {
+  await fallbackLoaded!.factory(failingRequire).apply(fallback.ctx)
+} catch (error) {
+  fallbackError = error
+}
+assertOk(fallbackError === undefined, 'apply resolves when the chunk is unavailable')
+assertOk(fallback.catalog.has('vi'), 'the language is still registered')
+assertOk(fallback.registered.length === 0, 'no dictionary is registered without the chunk')
+assertOk(fallback.effects.length === 1, 'only the language effect is created')
+assertOk(fallbackWarnings.length === 1, 'the failure is reported once')
+assertOk(fallback.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.', 'text falls back to English')
 
 // The Host half is a module with one no-op export; importing it proves the artifact loads as ESM.
 console.log('host half')

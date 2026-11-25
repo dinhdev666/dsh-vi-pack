@@ -1,15 +1,22 @@
 /**
  * Browser half of the Vietnamese language pack — the source of the generated `plugin/client.js`.
  *
- * `tools/build-client.ts` compiles this file with `tsc`, prepends the translation data it reads from
- * `vi-packs/` and `vi-meta/`, and writes the result to `plugin/client.js`. The artifact is therefore
- * generated in full: never edit `plugin/client.js`, edit this file and rebuild.
+ * `tools/build-client.ts` compiles this file with `tsc`, prepends the name of the translation chunk
+ * it reads from `vi-packs/` and `vi-meta/`, and writes the result to `plugin/client.js`. The
+ * artifact is therefore generated in full: never edit `plugin/client.js`, edit this file and rebuild.
  *
  * The emitted bundle must stay a CLASSIC SCRIPT: `@deepseek-ai/dsh-client-modules` serves every
  * plugin client bundle as one concatenated script, so a top-level `import` or `export` would not be
  * a module boundary — it would be a syntax error in the middle of the combined bundle. This file
  * therefore has no import at all, and the smoke test asserts the artifact has no top-level
  * `import`/`export` left.
+ *
+ * The translation data is NOT in this file. The build writes it to a package-local chunk beside the
+ * entry (`client.data.<revision>.js`, the name this file receives as `DATA_CHUNK`) and this half
+ * loads it through the module table's asynchronous chunk operation before it registers anything.
+ * That keeps the entry small, lets the browser cache the data by its content revision, and leaves
+ * the pack usable when the chunk cannot be fetched: the language is still registered, every key
+ * falls back to English, and the failure is reported once on the console.
  *
  * The bundle imports no DeepSeek Harness package: a profile-installed bundle cannot resolve
  * `@deepseek-ai/*`. The locale service arrives through the Cordis context `apply` receives, and the
@@ -21,12 +28,9 @@
 /** The Client module loader the generated bundle registers with. */
 declare const window: { __ModuleLoader__: { load(definition: ModuleDefinition): void } }
 
-/** The translation data the build prepends to the generated bundle. */
-declare const BUNDLE_DATA: BundleData
+/** Package-local chunk the build writes beside the entry, as a `./client.<name>.js` specifier. */
+declare const DATA_CHUNK: string
 
-const { DICTIONARIES, HOST_TEXT, META_TITLES, META_DESCRIPTIONS } = BUNDLE_DATA
-
-/** Module id the Client module system keys this bundle by; the build checks it against the manifest. */
 const MODULE_ID: string = '@dinhdev666/dsh-vi-pack'
 
 /** Vietnamese language-pack definition; English is the fallback for missing keys. */
@@ -39,6 +43,38 @@ const INJECT: string[] = ['locale']
 interface HostTemplate {
   pattern: RegExp
   text: string
+}
+
+/**
+ * Translation data, bound once the chunk arrives.
+ *
+ * The module body runs before any asynchronous work, so these start empty and `apply` fills them
+ * before it registers a dictionary or installs the package-text overlay.
+ */
+let DICTIONARIES: Record<string, NamespaceDict> = {}
+let HOST_TEXT: Record<string, string> = {}
+let META_TITLES: Record<string, string> = {}
+let META_DESCRIPTIONS: Record<string, string> = {}
+let HOST_TEXT_TEMPLATES: HostTemplate[] = []
+
+/**
+ * Load the translation chunk through the module table.
+ *
+ * A missing, unregistered or failing chunk is not fatal: the pack then registers only the language
+ * and every key resolves through the English fallback.
+ *
+ * @param require - the module-table require the factory received
+ * @returns the translation data, or undefined when the chunk could not be loaded
+ */
+async function loadBundleData(require: ClientRequire): Promise<BundleData | undefined> {
+  try {
+    const data: unknown = await require.async(DATA_CHUNK)
+    if (data === null || typeof data !== 'object') return undefined
+    return data as BundleData
+  } catch (error) {
+    console.warn(`dsh-vi-pack: could not load ${DATA_CHUNK}; falling back to English`, error)
+    return undefined
+  }
 }
 
 /**
@@ -71,10 +107,16 @@ function escapeHostText(text: string): string {
   return text.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')
 }
 
-/** Host templates, matched after the exact wording misses. */
-const HOST_TEXT_TEMPLATES: HostTemplate[] = Object.entries(HOST_TEXT)
-  .filter(([source]) => /\{[A-Za-z_$][\w$]*\}/.test(source))
-  .map(([source, text]) => ({ pattern: hostTextPattern(source), text }))
+/**
+ * Compile the Host text templates from the loaded data.
+ *
+ * @returns one matcher per template that carries a placeholder
+ */
+function buildHostTextTemplates(): HostTemplate[] {
+  return Object.entries(HOST_TEXT)
+    .filter(([source]) => /\{[A-Za-z_$][\w$]*\}/.test(source))
+    .map(([source, text]) => ({ pattern: hostTextPattern(source), text }))
+}
 
 /**
  * Translate Host copy that reaches the GUI through locale.resolveText.
@@ -129,29 +171,44 @@ function localizePackageText(ctx: ClientContext): () => void {
 /**
  * Assemble the module definition the Client module system loads.
  *
- * @returns the module definition, whose `apply` registers the language, every namespace dictionary
- *   and the package/Host text overlay on the locale service
+ * @returns the module definition, whose `apply` loads the translation chunk and registers the
+ *   language, every namespace dictionary and the package/Host text overlay on the locale service
  */
 function createModule(): ModuleDefinition {
-  /** Register the language, every namespace dictionary and the package/Host text overlay. */
-  function apply(ctx: ClientContext): void {
-    ctx.effect(() => ctx.locale.addLanguage(LANGUAGE), 'dsh-vi-pack: language')
-    for (const ns of Object.keys(DICTIONARIES)) {
-      ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, DICTIONARIES[ns]), 'dsh-vi-pack: ' + ns)
-    }
-    ctx.effect(() => localizePackageText(ctx), 'dsh-vi-pack: package text')
-  }
+  return {
+    id: MODULE_ID,
+    factory: (require: ClientRequire): BundleExports => {
+      /** Register the language, then the dictionaries and the overlay once the chunk has arrived. */
+      async function apply(ctx: ClientContext): Promise<void> {
+        ctx.effect(() => ctx.locale.addLanguage(LANGUAGE), 'dsh-vi-pack: language')
+        const data = await loadBundleData(require)
+        // The fiber may have been disposed while the chunk was in flight; registering then would
+        // attach effects to a dead scope.
+        if (data === undefined || ctx.fiber?.uid === null) return
+        DICTIONARIES = data.DICTIONARIES
+        HOST_TEXT = data.HOST_TEXT
+        META_TITLES = data.META_TITLES
+        META_DESCRIPTIONS = data.META_DESCRIPTIONS
+        HOST_TEXT_TEMPLATES = buildHostTextTemplates()
+        for (const ns of Object.keys(DICTIONARIES)) {
+          ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, DICTIONARIES[ns]), 'dsh-vi-pack: ' + ns)
+        }
+        ctx.effect(() => localizePackageText(ctx), 'dsh-vi-pack: package text')
+        Object.assign(api, data)
+      }
 
-  const api: BundleExports = {
-    LANGUAGE,
-    DICTIONARIES,
-    HOST_TEXT,
-    META_TITLES,
-    META_DESCRIPTIONS,
-    inject: INJECT,
-    apply,
+      const api: BundleExports = {
+        LANGUAGE,
+        DICTIONARIES,
+        HOST_TEXT,
+        META_TITLES,
+        META_DESCRIPTIONS,
+        inject: INJECT,
+        apply,
+      }
+      return api
+    },
   }
-  return { id: MODULE_ID, factory: () => api }
 }
 
 window.__ModuleLoader__.load(createModule())

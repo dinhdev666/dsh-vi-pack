@@ -33,6 +33,8 @@ interface LocaleService {
 interface ClientContext {
   locale: LocaleService
   effect(fn: () => () => void, label: string): () => void
+  /** Cordis fiber identity; `uid` is `null` once the owning fiber has been disposed. */
+  fiber?: { uid: number | null }
 }
 
 /** The language-pack definition the bundle registers. */
@@ -54,13 +56,24 @@ interface BundleData {
 interface BundleExports extends BundleData {
   LANGUAGE: Language
   inject: string[]
-  apply: (ctx: ClientContext) => void
+  apply: (ctx: ClientContext) => void | Promise<void>
+}
+
+/**
+ * The module-table require a bundle factory receives.
+ *
+ * The synchronous call resolves a registered module; `async` loads one package-local chunk
+ * (`./client.<name>.js`) that the build wrote beside the bundle entry.
+ */
+interface ClientRequire {
+  (request: string): unknown
+  async(request: string): Promise<unknown>
 }
 
 /** The module definition the generated bundle hands to `window.__ModuleLoader__.load`. */
 interface ModuleDefinition {
   id: string
-  factory: (require: (request: string) => unknown) => BundleExports
+  factory: (require: ClientRequire) => BundleExports
 }
 
 /** One effect the bundle created, with the label it was created under. */

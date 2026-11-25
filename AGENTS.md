@@ -23,9 +23,14 @@ five different kinds of files, and each has a different edit policy:
    either family: package titles, descriptions and approval reasons are Host data built from the
    packages' own locale files, so the bundle ships the translations and resolves them through the
    documented `locale.resolveText` entry point.
-4. **`plugin/` — the shippable DSH bundle.** `client.js` and `index.js` are **generated** from
-   `src/*.ts` plus `vi-packs/` and `vi-meta/` by `tools/build-client.ts`; the rest (`package.json`,
+4. **`plugin/` — the shippable DSH bundle.** `client.js`, `client.data.<revision>.js` and `index.js`
+   are **generated** from `src/*.ts` plus `vi-packs/` and `vi-meta/` by `tools/build-client.ts`; the
+   rest (`package.json`,
    `cordis.patch.yml`, `locale/*.json`, `icon.svg`) is hand-maintained but rarely changes.
+   The translation data is not in `client.js`: the build writes it to the package-local chunk whose
+   name carries its content revision, and the browser half loads that chunk through
+   `require.async` before it registers a dictionary. A chunk that cannot be loaded leaves the pack
+   usable — the language is registered and every key falls back to English.
    `plugin/locale/` carries the
    bundle's own display text, one file per language id DSH supports (`de`, `en`, `es`, `fr`, `ja`,
    `pt`, `ru`, `zh`) plus `vi`; the Host reads every `locale/*.json` as a language map, so every file
@@ -33,7 +38,7 @@ five different kinds of files, and each has a different edit policy:
 5. **`src/` — the TypeScript source of the bundle.** `client.ts` is the browser half and `index.ts`
    the Host half; `types.d.ts` holds the global declarations both use. This is the only place bundle
    behaviour is written. `tools/build-client.ts` compiles `src/` with `tsc` into `.tmp/dist/`, then
-   writes the two artifacts in `plugin/`.
+   writes the three artifacts in `plugin/`.
 6. **`package.json` (repository root) — the install face of a plain Git URL.** A Git install packages
    the repository root, so this manifest declares `dsh.bundle` (pointing at
    `plugin/cordis.patch.yml`) and re-exports the bundle files under `plugin/`. `plugin/package.json`
@@ -67,9 +72,10 @@ unless explicitly asked.
 
 ## Golden rules
 
-- **Never hand-edit `plugin/client.js` or `plugin/index.js`.** Both are generated from `src/*.ts`
-  plus `vi-packs/*.json` and `vi-meta/*.json` by `node tools/build-client.ts`. Bundle behaviour
-  belongs in `src/`; translation wording belongs in `vi-packs/` and `vi-meta/`.
+- **Never hand-edit `plugin/client.js`, `plugin/client.data.*.js` or `plugin/index.js`.** All are
+  generated from `src/*.ts` plus `vi-packs/*.json` and `vi-meta/*.json` by
+  `node tools/build-client.ts`. Bundle behaviour belongs in `src/`; translation wording belongs in
+  `vi-packs/` and `vi-meta/`.
 - **Two manifests, one bundle.** The repository-root `package.json` and `plugin/package.json` describe
   the same package: keep their name, version, description, keywords, and `dsh.client` identical, and
   the root one pointing into `plugin/`. Each manifest needs a module entry at its own root (`main`, or
@@ -103,7 +109,7 @@ build on live in `tools/lib/` (see `tools/lib/README.md`).
 The tools are **TypeScript** (`.ts`). Node 22.18+ (any 24.x/26.x release) runs them straight from
 source through native type stripping, so the tools themselves need no build step. The bundle is the
 exception: `src/*.ts` is compiled by `tsc` (a devDependency, installed with `npm install`) into
-`.tmp/dist/`, and `tools/build-client.ts` composes the two artifacts in `plugin/` from that output.
+`.tmp/dist/`, and `tools/build-client.ts` composes the three artifacts in `plugin/` from that output.
 `tsconfig.json` typechecks `tools/` and `src/` together (`npm run typecheck`), while
 `tsconfig.build.json` is the emit config the build uses.
 
@@ -116,8 +122,8 @@ node tools/validate-meta.ts --partial        # same checks, missing entries repo
 node tools/validate-manifest.ts              # strict check: the two bundle manifests describe one bundle
 node tools/audit-vi.ts                       # soft check: leftover English, glossary drift, spacing
 node tools/audit-consistency.ts              # soft check: same English source, differing Vietnamese wording across namespaces
-node tools/build-client.ts                   # compile src/ and regenerate plugin/client.js + plugin/index.js
-node tools/test-client.ts                    # smoke-test both artifacts against a stubbed locale service
+node tools/build-client.ts                   # compile src/ and regenerate plugin/client.js + plugin/client.data.*.js + plugin/index.js
+node tools/test-client.ts                    # smoke-test the artifacts (entry, chunk, Host half) against a stubbed locale service
 node tools/extract-dicts.ts                  # re-extract locales from the installed DSH build
 node tools/extract-meta.ts                   # re-extract package titles/descriptions into extract/meta.json
 node tools/extract-host-text.ts              # re-extract Host reason texts into extract/host-text.json
@@ -171,8 +177,8 @@ A change is complete only when all of the following hold:
 2. `node tools/validate-meta.ts` prints `OK` (every shipped package title/description and every
    Host reason template covered).
 3. `node tools/validate-manifest.ts` prints `OK` (both bundle manifests describe one bundle).
-4. `node tools/build-client.ts` succeeds; `plugin/client.js` matches the current `vi-packs/` and
-   `vi-meta/`.
+4. `node tools/build-client.ts` succeeds; `plugin/client.js` and the `plugin/client.data.*.js` chunk
+   it names match the current `vi-packs/` and `vi-meta/`.
 5. `node tools/test-client.ts` prints `OK`.
 6. `node tools/audit-vi.ts` and `node tools/audit-consistency.ts` raise no *new* findings versus
    the previous state; fix what your change introduced, leave pre-existing findings alone unless asked.
@@ -186,12 +192,22 @@ A change is complete only when all of the following hold:
   installed DSH build read by `extract-dicts.ts`: `tools/lib/asar.ts` auto-detects the default
   Windows/macOS install and accepts `DSH_APP_ASAR` (path to the installed `app.asar`) otherwise.
 - **The bundle is compiled, the tools are not.** `src/*.ts` is TypeScript that `tsc` compiles to
-  `.tmp/dist/`; `tools/build-client.ts` then writes `plugin/client.js` and `plugin/index.js`. The
-  artifacts are the shipped files, so they must stay plain JavaScript: the Host Loader imports
-  `plugin/index.js` directly (it needs its `export`), and `@deepseek-ai/dsh-client-modules`
-  concatenates `plugin/client.js` into one classic script (a top-level `import`/`export` there is a
-  syntax error). `build-client.ts` asserts both shapes, and `test-client.ts` asserts them again on
-  the written artifacts.
+  `.tmp/dist/`; `tools/build-client.ts` then writes `plugin/client.js`,
+  `plugin/client.data.<revision>.js` and `plugin/index.js`. The artifacts are the shipped files, so
+  they must stay plain JavaScript: the Host Loader imports `plugin/index.js` directly (it needs its
+  `export`), and `@deepseek-ai/dsh-client-modules` concatenates `plugin/client.js` into one classic
+  script (a top-level `import`/`export` there is a syntax error). The chunk is a classic script too:
+  it registers a factory through the same browser global, and the module system only accepts the
+  `client.<name>.js` shape. `build-client.ts` asserts all three shapes, and `test-client.ts` asserts
+  them again on the written artifacts.
+- **The translation chunk is content-addressed and loaded lazily.** Its file name carries the SHA-1
+  revision of the JSON it holds, so a data-only change renames it and no browser can be served a
+  stale copy from the immutable cache; the build deletes the previous revision. `client.js` names the
+  current file in `DATA_CHUNK` and loads it with `require.async` inside `apply`, which is therefore
+  asynchronous: the language is registered first, and a chunk that fails to load leaves the pack on
+  the English fallback with one console warning. Do not inline the data back into `client.js`, and do
+  not rename the chunk to a fixed file name — both decisions are what keep the pack small and the
+  cache correct.
 - **Keep the source type-strippable and module-free where it matters.** `tsconfig.json` sets
   `erasableSyntaxOnly` and `verbatimModuleSyntax`: no `enum`, no `namespace`, no parameter
   properties, type-only imports as `import type`, and every relative import names the real `.ts`

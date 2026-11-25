@@ -2,8 +2,18 @@
 
 Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việt hoá Web GUI bằng từ điển Tiếng Việt cho tất cả 76 namespace locale mà Harness phát hành (4.247 khóa, đối chiếu DSH 0.2.2-rc.5), cùng 271 tiêu đề và 83 mô tả gói hiển thị trong danh sách plugin, và 3 lời nhắc phê duyệt mà Host gửi kèm yêu cầu quyền.
 
-- **Gói client:** `client.js` đăng ký `vi` qua `ctx.locale.addLanguage`, sau đó đăng ký một từ điển cho mỗi namespace bằng `ctx.locale.register(ns, 'vi', dict)`, rồi bọc `ctx.locale.resolveText` để tiêu đề/mô tả gói đã cài và lời nhắc phê duyệt của Host được hiển thị bằng Tiếng Việt khi `vi` đang hoạt động. Các từ điển locale không bao phủ phần văn bản này: Host dựng nó từ `locale/en.json` của từng gói (hoặc từ yêu cầu quyền), nên gói ngôn ngữ mang bản dịch theo và khớp dựa trên văn bản tiếng Anh gốc. Lời nhắc phê duyệt có nội suy giá trị (chế độ quyền sandbox, lý do, v.v.) được khớp theo khuôn mẫu để giữ nguyên giá trị động trong khi dịch phần khung.
-- **Dự phòng:** `en`. Mọi khóa hoặc văn bản gói chưa được gói ngôn ngữ bao phủ sẽ giải thành tiếng Anh, nên giao diện không bao giờ hiển thị khóa thô.
+- **Gói client:** `client.js` đăng ký `vi` qua `ctx.locale.addLanguage`, nạp chunk dữ liệu
+  `client.data.<revision>.js` bằng `require.async`, sau đó đăng ký một từ điển cho mỗi namespace bằng
+  `ctx.locale.register(ns, 'vi', dict)`, rồi bọc `ctx.locale.resolveText` để tiêu đề/mô tả gói đã cài
+  và lời nhắc phê duyệt của Host được hiển thị bằng Tiếng Việt khi `vi` đang hoạt động. Các từ điển
+  locale không bao phủ phần văn bản này: Host dựng nó từ `locale/en.json` của từng gói (hoặc từ yêu cầu
+  quyền), nên gói ngôn ngữ mang bản dịch theo và khớp dựa trên văn bản tiếng Anh gốc. Lời nhắc phê duyệt
+  có nội suy giá trị (chế độ quyền sandbox, lý do, v.v.) được khớp theo khuôn mẫu để giữ nguyên giá trị
+  động trong khi dịch phần khung.
+- **Dự phòng:** `en`. Mọi khóa hoặc văn bản gói chưa được gói ngôn ngữ bao phủ sẽ giải thành tiếng Anh,
+  nên giao diện không bao giờ hiển thị khóa thô. Nếu chunk dữ liệu không nạp được, gói vẫn khởi động:
+  ngôn ngữ `vi` vẫn được đăng ký, không từ điển nào được thêm và mọi khóa rơi về tiếng Anh (kèm một
+  cảnh báo trong console).
 - **Phần Host:** `index.js` cố ý để trống; toàn bộ hành vi nằm ở phía trình duyệt.
 
 ## Bố cục
@@ -13,7 +23,8 @@ Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việ
 | `package.json` | Manifest gói (`dsh.bundle.patch`, `dsh.client`); cũng là giao diện cài đặt của spec thư mục con (`<repository-url>#path:/plugin`) |
 | `cordis.patch.yml` | Bản vá loader chèn mục `dsh-vi-pack` |
 | `index.js` | Phần Host (không làm gì), **sinh tự động** từ `src/index.ts` |
-| `client.js` | Gói trình duyệt được sinh ra: mọi từ điển Tiếng Việt cùng lớp phủ văn bản gói và văn bản Host |
+| `client.js` | Gói trình duyệt được sinh ra: mã nguồn bundle, nạp chunk dữ liệu rồi đăng ký `vi` |
+| `client.data.<revision>.js` | Chunk dữ liệu dịch (**sinh tự động**): toàn bộ từ điển Tiếng Việt, tên/mô tả gói và văn bản Host; tên tệp mang revision nội dung nên đổi dữ liệu là đổi tên |
 | `locale/<ngôn-ngữ>.json` | Tiêu đề/mô tả hiển thị trong danh sách plugin: một tệp cho mỗi ngôn ngữ DSH hỗ trợ (`de`, `en`, `es`, `fr`, `ja`, `pt`, `ru`, `zh`) cùng `vi`; `title` của mọi tệp là `DSH Vi Pack` |
 | `icon.svg` | Biểu tượng gốc của gói |
 
@@ -32,23 +43,27 @@ Mỗi manifest cũng cần một điểm vào module ở gốc của nó (`main`
 
 Nguồn của gói là TypeScript, nằm ở `src/` của kho: `src/client.ts` (nửa browser), `src/index.ts` (nửa
 Host) và `src/types.d.ts` (khai báo kiểu dùng chung). `tsc` biên dịch `src/` ra `.tmp/dist/`, rồi
-`tools/build-client.ts` ghép dữ liệu dịch vào và ghi ra hai tệp trong thư mục này. Vì vậy
-`plugin/index.js` và `plugin/client.js` là **JavaScript build ra**, không phải TypeScript: Loader của
+`tools/build-client.ts` ghép dữ liệu dịch vào và ghi ra ba tệp trong thư mục này: `client.js`,
+`client.data.<revision>.js` và `index.js`. Vì vậy
+`plugin/index.js`, `plugin/client.js` và chunk dữ liệu là **JavaScript build ra**, không phải
+TypeScript: Loader của
 Host nạp trực tiếp entry của bundle (nên `index.js` giữ `export`), còn `@deepseek-ai/dsh-client-modules`
 ghép `client.js` vào một classic script chung (nên `client.js` không được có `import`/`export` ở top
-level). `build-client.ts` và `test-client.ts` đều kiểm tra hai điều kiện đó.
+level) và chỉ nạp chunk có tên dạng `client.<tên>.js`. `build-client.ts` và `test-client.ts` đều kiểm
+tra các điều kiện đó.
 
 ## Tạo lại
 
-`client.js` và `index.js` được sinh ra từ `src/*.ts` cùng các nguồn bản dịch; **không chỉnh tay**.
+`client.js`, `client.data.<revision>.js` và `index.js` được sinh ra từ `src/*.ts` cùng các nguồn bản
+dịch; **không chỉnh tay**.
 
 ```bash
 npm install                       # một lần: typescript + @types/node (devDependencies)
 node tools/validate-meta.ts       # độ phủ tiêu đề/mô tả gói và văn bản Host trong vi-meta/
 node tools/validate-vi.ts         # kiểm tra khớp khóa, placeholder, CJK, định dạng
 node tools/validate-manifest.ts   # package.json ở gốc và plugin/package.json vẫn mô tả một gói
-node tools/build-client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi hai artifact
-node tools/test-client.ts         # giả lập dịch vụ locale của Client và chạy cả hai artifact
+node tools/build-client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi ba artifact
+node tools/test-client.ts         # giả lập dịch vụ locale của Client và chạy entry, chunk và phần Host
 ```
 
 Quy tắc bản dịch và bảng thuật ngữ nằm trong [`GUIDE.md`](../GUIDE.md).

@@ -31,6 +31,6 @@ desktop.ini
 *.tmp
 *.bak
 
-# NOTE: extract/ and plugin/client.js are generated but committed on purpose.
-# extract/ is the upstream reference the validators check against, and
-# plugin/client.js is the shipped bundle. Never ignore them.
+# NOTE: extract/ and the plugin/ artifacts (client.js, client.data.*.js, index.js) are
+# generated but committed on purpose. extract/ is the upstream reference the validators
+# check against, and plugin/ is the shipped bundle. Never ignore them.
