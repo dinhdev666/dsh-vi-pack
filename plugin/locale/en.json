@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH Vi Pack",
-    "description": "Adds Tiếng Việt to the language selector, translates the Web GUI with a Vietnamese dictionary that falls back to English, and localizes installed-package titles and descriptions."
+    "description": "Adds Tiếng Việt to the language selector, translates the DSH interface with a Vietnamese dictionary that falls back to English, and localizes installed-package titles and descriptions."
   }
 }

@@ -1,6 +1,6 @@
 // Shared reader for the language maps that sit inside the installed build's JavaScript bundles.
 //
-// The extraction scripts scan DSH bundles for literals the Web GUI resolves through
+// The extraction scripts scan DSH bundles for literals the DSH interface resolves through
 // `ctx.locale.resolveText`: package display text and Host copy such as approval prompts. Reading
 // those literals needs a tokenizer that survives minified source — comments, strings, template
 // literals, regexes and balanced brackets — which is why it lives in one shared module instead of

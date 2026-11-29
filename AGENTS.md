@@ -5,7 +5,7 @@ anything, then read [`GUIDE.md`](GUIDE.md) for translation rules.
 
 ## What this repository is
 
-A Vietnamese (`vi`) locale pack for the **DeepSeek Harness (DSH)** Web GUI. The repository holds
+A Vietnamese (`vi`) locale pack for the **DeepSeek Harness (DSH)**. The repository holds
 six different kinds of files, and each has a different edit policy:
 
 1. **`extract/` — generated, read-only.** Locale dictionaries pulled out of an installed DSH build

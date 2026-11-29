@@ -1,6 +1,6 @@
 # Vietnamese language pack — translation guide
 
-You are translating the DeepSeek Harness (DSH) Web GUI from English into Vietnamese.
+You are translating the DeepSeek Harness (DSH) from English into Vietnamese.
 Source of truth: `extract/en/<namespace>.json` (one JSON object per locale namespace).
 Output: `vi-packs/<namespace>.json` — exactly the same keys, values translated.
 Package titles and descriptions are a separate file family: `extract/meta.json` → `vi-meta/packages-*.json`

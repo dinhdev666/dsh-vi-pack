@@ -1,6 +1,6 @@
 # DSH Vi Pack
 
-Gói ngôn ngữ tiếng Việt cho giao diện web **DeepSeek Harness (DSH)**: thêm `Tiếng Việt (vi)` vào
+Gói ngôn ngữ tiếng Việt cho **DeepSeek Harness (DSH)**: thêm `Tiếng Việt (vi)` vào
 **Settings → General → Language** và dịch giao diện bằng bộ từ điển phủ toàn bộ namespace locale
 mà Harness phát hành.
 
@@ -39,7 +39,7 @@ mà Harness phát hành.
 
 ### Qua Plugin Manager (khuyên dùng)
 
-Trong giao diện web DSH, mở **Plugins → Add plugin** và dán địa chỉ repository:
+Trong giao diện DSH, mở **Plugins → Add plugin** và dán địa chỉ repository:
 
 ```
 https://github.com/dinhdev666/dsh-vi-pack

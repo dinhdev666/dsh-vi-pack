@@ -1,7 +1,7 @@
 // Extract Host-provided language maps from the installed DSH build into extract/host-text.json.
 // Read-only generator: never hand-edit its output.
 //
-// The Web GUI localizes its own copy through locale namespaces, but a few strings are Host data
+// The DSH interface localizes its own copy through locale namespaces, but a few strings are Host data
 // that reaches the GUI through `ctx.locale.resolveText` — for example the approval prompt a
 // sandbox escalation or an auto review raises. Those maps ship `en` and `zh` only, so a language
 // pack has to supply its own wording. This script snapshots the English wording of every such map
