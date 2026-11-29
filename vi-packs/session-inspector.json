@@ -1,6 +1,6 @@
 {
   "tab.title": "Nhật ký phiên",
-  "tab.description": "Phân tích nhật ký thô và tin nhắn trò chuyện đã nhóm cho phiên hiện tại trong thanh bên.",
+  "tab.description": "Phân tích nhật ký thô và các nhóm tin nhắn trò chuyện cho phiên hiện tại trong thanh bên.",
   "view.presentation": "Cách hiển thị",
   "view.sessionLog": "Nhật ký thô",
   "view.chatNode": "Nhóm trò chuyện",

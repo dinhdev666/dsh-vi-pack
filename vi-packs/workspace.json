@@ -37,7 +37,7 @@
   "search.results.aria": "Kết quả tìm kiếm",
   "search.pending": "Đang tìm trong lịch sử phiên…",
   "search.noMatches": "Không có phiên phù hợp",
-  "search.hasMore": "Đang hiện {n} kết quả đầu. Hãy thu hẹp tìm kiếm.",
+  "search.hasMore": "Chỉ hiện {n} kết quả đầu. Hãy thu hẹp tìm kiếm.",
   "menu.addWorkspace": "Thêm không gian làm việc…",
   "picker.loading": "Đang tải không gian làm việc…",
   "conflict.named": "Đã có không gian làm việc tên “{name}”.",

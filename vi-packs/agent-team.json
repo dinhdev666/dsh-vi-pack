@@ -13,7 +13,7 @@
   "mode.description": "Phối hợp công việc và tiến độ giữa các agent bằng bảng tác vụ nhóm để có kết quả tốt hơn với tác vụ phức tạp, đổi lại chi phí token cao hơn.",
   "mode.failed": "Không xác nhận được cài đặt làm việc nhóm agent đã lưu. Hãy thử lại: {message}",
   "disable.title": "Tắt làm việc nhóm agent?",
-  "disable.description": "Tắt làm việc nhóm agent khi đang trò chuyện sẽ dừng việc dùng công cụ tác vụ nhóm và hướng dẫn phối hợp nhóm.",
+  "disable.description": "Tắt làm việc nhóm agent khi đang trò chuyện sẽ ngừng dùng công cụ tác vụ nhóm và hướng dẫn phối hợp nhóm.",
   "disable.warning": "Tắt tính năng này có thể ảnh hưởng đến việc tái sử dụng bộ nhớ đệm, làm tăng mức dùng token và chi phí về sau, đồng thời ảnh hưởng đến phối hợp trong tác vụ hiện tại.",
   "disable.cancel": "Hủy",
   "disable.confirm": "Tắt",

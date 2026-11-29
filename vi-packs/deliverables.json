@@ -54,6 +54,6 @@
   "diff.created": "Được tạo trong lượt này",
   "diff.deleted": "Đã xóa trong lượt này",
   "diff.unchanged": "Hai bên có các dòng giống nhau",
-  "diff.coarse": "So sánh dòng quá thời gian; hiển thị dưới dạng thay thế toàn tệp",
+  "diff.coarse": "So sánh dòng đã hết thời gian chờ; hiển thị dưới dạng thay thế toàn tệp",
   "diff.truncated": "Đang hiển thị {count} dòng đầu"
 }

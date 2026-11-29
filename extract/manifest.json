@@ -150,6 +150,16 @@
     "placeholderKeys": 14
   },
   {
+    "ns": "directory-browser",
+    "pkg": "dsh-client-ui-directory-picker-browse",
+    "file": "directory-browser.json",
+    "keys": 13,
+    "maxLength": 54,
+    "longestKey": "browser.truncated",
+    "multiLineKeys": 0,
+    "placeholderKeys": 1
+  },
+  {
     "ns": "documentHtml",
     "pkg": "dsh-client-ui-sidebar-documentpreview",
     "file": "documentHtml.json",

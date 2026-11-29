@@ -42,14 +42,14 @@
   "restart-required": "Thay đổi đã được lưu. Khởi động lại DSH để áp dụng.",
   "overridden": "Một cấu hình khác ghi đè lên thay đổi này.",
   "cancelled": "Đã hủy",
-  "applicationFailed": "Thay đổi cuối cùng không được áp dụng. Kiểm tra Plugins.",
+  "applicationFailed": "Thay đổi cuối cùng không được áp dụng. Kiểm tra trang Plugin.",
   "applicationCancelled": "Thay đổi cuối cùng đã bị hủy.",
   "transport": "Không thể xác nhận kết quả. Kết nối lại và kiểm tra thẻ trước khi thử lại.",
   "unknown": "Khuyến nghị này không còn khả dụng.",
-  "unavailable": "Hành động này không khả dụng. Kiểm tra plugin trong Plugins.",
+  "unavailable": "Hành động này không khả dụng. Kiểm tra plugin trong trang Plugin.",
   "access-denied": "Kết nối này không thể thay đổi plugin.",
   "not-live-root": "Mở cuộc trò chuyện gốc để sử dụng thẻ này.",
-  "closing": "Plugin tạo đang dừng. Thử lại sau khi nó tải lại.",
+  "closing": "Plugin tạo đang dừng. Thử lại sau khi plugin tải lại.",
   "read-only": "Phiên này chỉ đọc. Chuyển đổi preset quyền để tạo trang.",
   "source-missing": "Các tệp trang đã biến mất. Yêu cầu một đề xuất mới."
 }

@@ -23,7 +23,7 @@
   "reset-saved": "Đã khôi phục phím tắt mặc định",
   "close-confirmation": "Đóng hộp xác nhận",
   "reset-failed": "Không thể khôi phục mặc định. Phím tắt của bạn không thay đổi. Vui lòng thử lại.",
-  "review": "Tôi đã xem cấu hình mới nhất",
+  "review": "Tôi đã xem lại cấu hình mới nhất",
   "stale": "Cấu hình phím tắt hoặc các lệnh khả dụng đã thay đổi. Hãy xem lại các liên kết mới nhất trước khi lưu.",
   "write-failed": "Không thể lưu. Phím tắt trước đó và bản nháp hiện tại của bạn được giữ nguyên. Vui lòng thử lại.",
   "not-ready": "Phím tắt chưa sẵn sàng. Vui lòng thử lại.",

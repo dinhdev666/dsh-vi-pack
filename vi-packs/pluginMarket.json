@@ -81,10 +81,10 @@
   "installTrust": "Plugin chạy trên máy này với quyền của bạn. Hãy chắc chắn bạn tin cậy nguồn gốc của plugin này.",
   "detailTitle": "Chi tiết",
   "detailLoading": "Đang đọc chi tiết",
-  "detailTooLarge": "Chi tiết hoặc kho của chúng vượt quá giới hạn kích thước và không được tải.",
+  "detailTooLarge": "Chi tiết hoặc kho lưu trữ của chúng vượt quá giới hạn kích thước và không được tải.",
   "detailNetwork": "Không thể truy cập nguồn chi tiết.",
-  "detailDenied": "Không thể truy cập kho của chi tiết. Kiểm tra thông tin đăng nhập Git.",
-  "detailGitUnavailable": "Chi tiết nằm trong một kho phải đọc bằng Git, và Git không thể chạy. Cài Git, rồi thử lại.",
+  "detailDenied": "Không thể truy cập kho lưu trữ của chi tiết. Kiểm tra thông tin đăng nhập Git.",
+  "detailGitUnavailable": "Chi tiết nằm trong một kho lưu trữ phải đọc bằng Git, và Git không thể chạy. Cài Git, rồi thử lại.",
   "detailInvalid": "Plugin khai báo một tệp chi tiết không hợp lệ.",
   "detailFailed": "Không thể đọc chi tiết.",
   "footnotes": "Chú thích cuối trang"

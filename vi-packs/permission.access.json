@@ -13,7 +13,7 @@
   "auto.badge": "Thử nghiệm",
   "auto.description": "Chạy không có sandbox sau bước xem xét thử nghiệm cùng mô hình đối với mọi lệnh gọi công cụ gốc và lệnh gọi bên trong PTC.",
   "auto.confirm.title": "Bật tự động xem xét (thử nghiệm)?",
-  "auto.confirm.description": "Tự động xem xét chạy không có sandbox. Trước mỗi lệnh gọi công cụ gốc và lệnh gọi bên trong PTC, cùng mô hình với agent hiện tại sẽ xem xét có cho phép hay không; với mỗi lệnh gọi bị từ chối, bạn quyết định chấp thuận hay không. Tính năng này đang thử nghiệm, có thể cho phép hoặc từ chối nhầm và dùng thêm token.",
+  "auto.confirm.description": "Tự động xem xét chạy không có sandbox. Trước mỗi lệnh gọi công cụ gốc và lệnh gọi bên trong PTC, cùng mô hình với agent hiện tại sẽ xem xét có cho phép hay không; với mỗi lệnh gọi mà nó từ chối, bạn phê duyệt hoặc từ chối. Tính năng này đang thử nghiệm, có thể cho phép hoặc từ chối nhầm và dùng thêm token.",
   "auto.confirm.acknowledge": "Tôi hiểu những rủi ro này và muốn tiếp tục",
   "auto.confirm.enable": "Bật tự động xem xét"
 }

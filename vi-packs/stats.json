@@ -1,6 +1,6 @@
 {
   "view.stats": "Thống kê",
-  "column.scope": "Lượt / Bước",
+  "column.scope": "Lượt / bước",
   "column.scope.title": "Một hàng lượt chứa tổng lượt; bấm một hàng để mở rộng hoặc thu gọn các bước của nó",
   "column.prompt": "Kích hoạt",
   "column.prompt.title": "Điều đã mở lượt này: lời nhắc của con người hiện văn bản, tự động hóa hiện huy hiệu nguồn",
@@ -17,7 +17,7 @@
   "column.did": "Thực thi",
   "column.did.title": "Các công cụ bước này đã gọi và tần suất; bước không có lệnh gọi công cụ sẽ hiển thị văn bản trả lời",
   "column.context": "Ngữ cảnh",
-  "column.context.title": "token đầu vào + đọc bộ nhớ đệm + ghi bộ nhớ đệm",
+  "column.context.title": "token đầu vào + đọc đệm + ghi đệm",
   "column.output": "Đầu ra",
   "column.output.title": "token đầu ra của bước",
   "column.cache": "Tỷ lệ trúng đệm",

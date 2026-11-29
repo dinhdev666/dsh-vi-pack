@@ -1,6 +1,6 @@
-entries=608
-EN KEYS=4247
-namespaces=76
+entries=610
+EN KEYS=4260
+namespaces=77
 account.notifications|de = 1
 account.notifications|en = 1
 account.notifications|es = 1
@@ -121,6 +121,8 @@ deliverables|ja = 57
 deliverables|pt = 57
 deliverables|ru = 57
 deliverables|zh = 57
+directory-browser|en = 13
+directory-browser|zh = 13
 documentHtml|de = 4
 documentHtml|en = 4
 documentHtml|es = 4
@@ -657,7 +659,7 @@ dsh-client-resources: NO locale.register site
 dsh-client-shortcuts: NO locale.register site
 dsh-client-ui-attachment: NO locale.register site
 dsh-client-ui-brand-official: NO locale.register site
-dsh-client-ui-directory-picker-browse@31443: unresolved identifier locale at 31475
+dsh-client-ui-directory-picker-browse/directory-browser: recovered loop dictionaries (dictionaries)
 dsh-client-ui-directory-picker-native: NO locale.register site
 dsh-client-ui-renderer: NO locale.register site
 dsh-client-ui-session: NO locale.register site

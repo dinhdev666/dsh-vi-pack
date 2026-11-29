@@ -529,7 +529,9 @@ for (const pkg of pkgs) {
       }
       if (err) {
         // Loop form: dictionaries declared as [[locale, dict], ...] before the call
-        const loopRe = /const\s+([A-Za-z_$][\w$]*)\s*=\s*\[\s*\[\s*["']/g
+        // Locale keys may be quoted with ', " or `; the backtick form is what the generated
+        // bundles use, so a loop of template-literal keys has to match here too.
+        const loopRe = /const\s+([A-Za-z_$][\w$]*)\s*=\s*\[\s*\[\s*["'`]/g
         let lm: RegExpExecArray | null
         const recovered: RecoveredDict[] = []
         while ((lm = loopRe.exec(text))) {
@@ -552,7 +554,7 @@ for (const pkg of pkgs) {
           const chosen = recovered[recovered.length - 1]
           let ns2 = chosen.ns
           if (typeof ns2 !== 'string') {
-            const loc = /const\s+LOCALE_NS\s*=\s*["']([^"']+)["']/.exec(text)
+            const loc = /const\s+LOCALE_NS\s*=\s*["'`]([^"'`]+)["'`]/.exec(text)
             ns2 = loc ? loc[1] : undefined
           }
           if (typeof ns2 === 'string') {
