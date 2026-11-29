@@ -6,7 +6,7 @@ const DATA_CHUNK = "./client.data.719255424cf2.js";
 /**
  * Browser half of the Vietnamese language pack — the source of the generated `plugin/client.js`.
  *
- * `tools/build-client.ts` compiles this file with `tsc`, prepends the name of the translation chunk
+ * `tools/build/client.ts` compiles this file with `tsc`, prepends the name of the translation chunk
  * it reads from `vi-packs/` and `vi-meta/`, and writes the result to `plugin/client.js`. The
  * artifact is therefore generated in full: never edit `plugin/client.js`, edit this file and rebuild.
  *

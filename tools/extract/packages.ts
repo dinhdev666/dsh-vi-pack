@@ -16,10 +16,10 @@ const appAsar = requireAppAsar()
 const { nodeAt, readFile } = openAsarArchive(appAsar)
 
 /** Display text of one package: a language map that always carries `en`, plus `zh` when shipped. */
-export type LanguageText = Record<string, string>
+type LanguageText = Record<string, string>
 
 /** One package row of extract/meta.json. */
-export interface MetaEntry {
+interface MetaEntry {
   name: string
   title?: LanguageText
   description?: LanguageText
@@ -27,30 +27,30 @@ export interface MetaEntry {
 }
 
 /** The package.json fields this script reads. */
-export interface PackageManifest {
+interface PackageManifest {
   name?: unknown
 }
 
 /** The `meta` object of a package locale file. */
-export interface LocaleMeta {
+interface LocaleMeta {
   title?: unknown
   description?: unknown
   icon?: unknown
 }
 
 /** One package locale file: the display metadata the package declares. */
-export interface LocaleFile {
+interface LocaleFile {
   meta?: LocaleMeta
 }
 
 /** One `[key, value]` pair of an object literal read out of a bundle. */
-export type ValueEntry = [string, Value]
+type ValueEntry = [string, Value]
 
 /** The entries of an object literal read out of a bundle. */
-export type ValueEntries = ValueEntry[]
+type ValueEntries = ValueEntry[]
 
 /** A bundle value read for its `value` string before its kind has been checked. */
-export type MaybeValue = (Value & { value?: unknown }) | undefined
+type MaybeValue = (Value & { value?: unknown }) | undefined
 
 /** Read one package directory's display metadata, or undefined when it carries none. */
 function readMeta(dir: string): MetaEntry | undefined {

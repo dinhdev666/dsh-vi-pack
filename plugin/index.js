@@ -2,7 +2,7 @@
 /**
  * Host half of the Vietnamese language bundle — the source of the generated `plugin/index.js`.
  *
- * `tools/build-client.ts` compiles this file with `tsc`, so `plugin/index.js` is a pure artifact
+ * `tools/build/client.ts` compiles this file with `tsc`, so `plugin/index.js` is a pure artifact
  * and never edited by hand. The Host half is deliberately empty: every behaviour lives in the
  * browser half (`src/client.ts`), which owns the dictionaries and the package/Host text overlay.
  *

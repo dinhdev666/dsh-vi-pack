@@ -58,3 +58,23 @@ export const metaPath = (...parts: string[]): string => repoPath(META_DIR, ...pa
 
 // The namespace manifest that tools/extract/dicts.ts / tools/extract/dataset.ts maintain under extract/.
 export const loadManifest = (): ManifestEntry[] => readJson<ManifestEntry[]>(extractPath('manifest.json'))
+
+/**
+ * The manifest narrowed to the rows that carry their English source file name.
+ *
+ * Every generated row has one, so the consumers that read a pack per namespace use this instead of
+ * casting the manifest or asserting `file` at each use site.
+ */
+export const loadFileManifest = (): ManifestFileEntry[] => loadManifest() as ManifestFileEntry[]
+
+/**
+ * Namespace names given on the command line, with a trailing `.json` removed.
+ *
+ * The validators and the audits all accept `[namespace ...]` and all treat `chat.json` as `chat`;
+ * an empty result means "every namespace in the manifest".
+ */
+export const namespaceArgs = (argv: string[] = process.argv.slice(2)): string[] =>
+  argv.map((arg) => arg.replace(/\.json$/, ''))
+
+// Absolute path of one namespace's English source dictionary under extract/en/.
+export const enPath = (file: string): string => extractPath('en', file)

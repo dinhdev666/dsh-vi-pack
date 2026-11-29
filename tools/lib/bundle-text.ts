@@ -30,17 +30,12 @@ export type Value =
   | { end: number; kind: 'other' }
 
 /** One object literal read out of a bundle: its entries and the token index just past it. */
-interface ObjectValue {
-  end: number
-  kind: 'object'
-  entries: [string, Value][]
-}
+type ObjectValue = Extract<Value, { kind: 'object' }>
 
-/** A language map found in a bundle: the property that holds it, its `en` value and its size. */
+/** A language map found in a bundle: the property that holds it and its `en` value. */
 export interface LanguageMap {
   property: string | undefined
   english: { value: string }
-  languages: number
 }
 
 const PUNCT = new Set<string>([
@@ -430,7 +425,7 @@ export function readBinding(text: string, name: string): Value | undefined {
  * (`displayReason: condition ? { en, zh } : { en, zh }`) still reports the property that holds it.
  *
  * @param text - bundle source
- * @returns maps with the enclosing property name, the `en` value and the entry count
+ * @returns maps with the enclosing property name and the `en` value
  */
 export function languageMaps(text: string): LanguageMap[] {
   const tokens = tokenize(text)
@@ -463,7 +458,7 @@ export function languageMaps(text: string): LanguageMap[] {
       const enIndex = object.entries.findIndex(([key]) => key === 'en')
       const english = values[enIndex]
       if (enIndex >= 0 && (english.kind === 'string' || english.kind === 'template')) {
-        maps.push({ property, english, languages: values.length })
+        maps.push({ property, english })
       }
     }
     stack.push({ property: undefined })

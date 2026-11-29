@@ -1,10 +1,11 @@
 // Build per-namespace English source files plus validation facts from dicts-v2.json.
 import fs from 'node:fs'
 import { extractPath, readJson, writeJson } from '../lib/repo.ts'
+import type { ManifestFileEntry } from '../lib/repo.ts'
 import { placeholderKey } from '../lib/text.ts'
 
 /** One row of `extract/dicts-v2.json`: one locale dictionary of one namespace. */
-export interface DictRow {
+interface DictRow {
   pkg: string
   ns: string
   locale: string
@@ -12,7 +13,7 @@ export interface DictRow {
 }
 
 /** One namespace being assembled: its package, plus the dictionaries read so far, keyed by locale. */
-export interface NsSlot {
+interface NsSlot {
   ns: string
   pkg: string | undefined
   en: Record<string, string> | undefined
@@ -20,17 +21,8 @@ export interface NsSlot {
   [locale: string]: string | Record<string, string> | undefined
 }
 
-/** One row of the generated `extract/manifest.json`. */
-export interface NsManifestRow {
-  ns: string
-  pkg: string | undefined
-  file: string
-  keys: number
-  maxLength: number
-  longestKey: string
-  multiLineKeys: number
-  placeholderKeys: number
-}
+/** One row of the generated `extract/manifest.json`: a manifest entry whose key count is known. */
+type NsManifestRow = ManifestFileEntry & { keys: number }
 
 const dicts = readJson<DictRow[]>(extractPath('dicts-v2.json'))
 

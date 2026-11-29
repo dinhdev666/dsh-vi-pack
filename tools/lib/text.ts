@@ -1,7 +1,7 @@
 // Shared text helpers: placeholder extraction and the CJK ranges the validators scan for.
 
 // Placeholders found in a string, sorted so source and translation compare order-independently.
-export const placeholders = (text: string): string[] => {
+const placeholders = (text: string): string[] => {
   const out: string[] = []
   for (const m of text.matchAll(/\{\{\s*([\w.]+)\s*\}\}|\{([\w.]+)\}/g)) out.push(m[1] || m[2])
   return out.sort()

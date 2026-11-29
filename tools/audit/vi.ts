@@ -1,7 +1,7 @@
 // Quality audit over translated packs: leftover English, glossary drift, spacing artifacts.
 import fs from 'node:fs'
-import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
-import type { ManifestEntry } from '../lib/repo.ts'
+import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestFileEntry } from '../lib/repo.ts'
 import { stripPlaceholders } from '../lib/text.ts'
 
 // The four finding buckets the audit prints, in print order. A type alias (not an interface) so
@@ -13,9 +13,9 @@ type Findings = {
   ascii: string[]
 }
 
-const manifest: ManifestEntry[] = loadManifest()
-const only: string[] = process.argv.slice(2).map((a) => a.replace(/\.json$/, ''))
-const targets: ManifestEntry[] = only.length ? manifest.filter((m) => only.includes(m.ns)) : manifest
+const manifest: ManifestFileEntry[] = loadFileManifest()
+const only: string[] = namespaceArgs()
+const targets: ManifestFileEntry[] = only.length ? manifest.filter((m) => only.includes(m.ns)) : manifest
 
 const ENGLISH_WORDS: Set<string> = new Set([
   'the', 'a', 'an', 'to', 'of', 'for', 'and', 'with', 'from', 'this', 'that', 'these',
@@ -44,11 +44,10 @@ const findings: Findings = { english: [], glossary: [], spacing: [], ascii: [] }
 let checked: number = 0
 
 for (const entry of targets) {
-  // Every manifest row carries its pack file name, which `ManifestEntry` leaves optional.
-  const viPath = packsPath(entry.file!)
+  const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) continue
   // The English source is generated from the upstream dictionaries, so every value is a string.
-  const en = readJson<Record<string, string>>(extractPath('en', entry.file!))
+  const en = readJson<Record<string, string>>(enPath(entry.file))
   const vi = readJson<Record<string, unknown>>(viPath)
   for (const [key, value] of Object.entries(vi)) {
     if (typeof value !== 'string') continue

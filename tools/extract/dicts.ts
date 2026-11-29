@@ -8,31 +8,31 @@ import { extractPath } from '../lib/repo.ts'
 import { requireAppAsar } from '../lib/asar.ts'
 
 /** A plain object the parser builds: every key maps to another parsed value. */
-export interface ParsedObject {
+interface ParsedObject {
   [key: string]: ParsedValue
 }
 
 /** A value the parser reads out of a bundle: a primitive, an array or a plain object. */
-export type ParsedValue = string | number | boolean | null | undefined | ParsedValue[] | ParsedObject
+type ParsedValue = string | number | boolean | null | undefined | ParsedValue[] | ParsedObject
 
 /** One `[key, value]` pair of a parsed object. */
-export type ParsedEntry = [string, ParsedValue]
+type ParsedEntry = [string, ParsedValue]
 
 /** One `const|let|var NAME = …` declaration the parser resolves identifiers against. */
-export interface Decl {
+interface Decl {
   id: string
   start: number
   valueStart: number
 }
 
 /** One argument range of a call's argument list, as `readArgs` slices it. */
-export interface ArgRange {
+interface ArgRange {
   start: number
   end: number
 }
 
 /** One extracted dictionary: the package and namespace it came from, plus its entries. */
-export interface DictEntry {
+interface DictEntry {
   pkg: string
   ns: string
   locale: string
@@ -40,7 +40,7 @@ export interface DictEntry {
 }
 
 /** A loop-form dictionary array recovered from the source around a register call. */
-export interface RecoveredDict {
+interface RecoveredDict {
   name: string
   arr: ParsedEntry[]
   ns: ParsedValue | undefined

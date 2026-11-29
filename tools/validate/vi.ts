@@ -1,15 +1,17 @@
 // Validate Vietnamese packs against the English source dictionaries.
 // Usage: node tools/validate/vi.ts [namespace ...]
 import fs from 'node:fs'
-import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
-import type { ManifestEntry } from '../lib/repo.ts'
+import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestFileEntry } from '../lib/repo.ts'
 import { CJK_VI, placeholderKey, stripPlaceholders } from '../lib/text.ts'
 
-const manifest: ManifestEntry[] = loadManifest()
-const byNs = new Map<string, ManifestEntry>(manifest.map((m) => [m.ns, m] as const))
+const manifest: ManifestFileEntry[] = loadFileManifest()
+const byNs = new Map<string, ManifestFileEntry>(manifest.map((m) => [m.ns, m] as const))
 
-const args: string[] = process.argv.slice(2).map((a) => a.replace(/\.json$/, ''))
-const targets: ManifestEntry[] = args.length ? args.map((ns) => byNs.get(ns) || { ns, file: ns + '.json' }) : manifest
+const args: string[] = namespaceArgs()
+const targets: ManifestFileEntry[] = args.length
+  ? args.map((ns) => byNs.get(ns) || { ns, file: ns + '.json' })
+  : manifest
 
 // Technical tokens and loanwords that may legitimately stay identical to English.
 const ALLOWED_WORDS: Set<string> = new Set([
@@ -22,11 +24,11 @@ const ALLOWED_WORDS: Set<string> = new Set([
   'python', 'bash', 'zsh', 'powershell', 'pwsh', 'x', 'k', 'm', 'gb', 'mb', 'kb', 'ms',
   's', 'px', 'h', 'vi', 'en', 'zh', 'aa', 'ai', 'tts', 'stt', 'asr', 'mime', 'utf',
   'base64', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'pptx', 'mp3',
-  'wav', 'opus', 'pdf', 'rtl', 'ltr', 'app', 'pro', 'max', 'plus', 'auto', 'none',
+  'wav', 'opus', 'rtl', 'ltr', 'app', 'pro', 'max', 'plus', 'auto', 'none',
   'terminal', 'hugging', 'face', 'hf', 'mirror', 'exp', 'openai', 'anthropic', 'ollama',
   'lmstudio', 'vllm', 'sglang', 'groq', 'mistral', 'qwen', 'llama', 'gemini', 'azure',
   'google', 'bing', 'deepl', 'yandex', 'chat', 'completions', 'responses', 'messages',
-  'gateway', 'example', 'v', 'api', 'endpoint', 'harness', 'utc', 'grep', 'glob',
+  'gateway', 'example', 'v', 'endpoint', 'harness', 'utc', 'grep', 'glob',
 ])
 const IDENTICAL_KEY_ALLOW: RegExp[] = [/badge\.label$/, /\.title$/, /^common\.json\.label$/]
 
@@ -43,23 +45,22 @@ const isTokenOnly = (value: string): boolean => {
 // Values with no letters outside placeholders (e.g. "{percent}%") need no translation either.
 const hasNoLetters = (value: string): boolean => !/[A-Za-zÀ-ỹ]/.test(stripPlaceholders(value, ''))
 
-
 const errors: string[] = []
 const warnings: string[] = []
 const stats: { files: number; keys: number } = { files: 0, keys: 0 }
 
 for (const target of targets) {
   const ns = target.ns
-  const file = target.file || ns + '.json'
-  const enPath = extractPath('en', file)
+  const file = target.file
+  const enSource = enPath(file)
   const viPath = packsPath(file)
-  if (!fs.existsSync(enPath)) {
+  if (!fs.existsSync(enSource)) {
     errors.push(`${ns}: no English source ${file}`)
     continue
   }
   // The English source is generated from the upstream dictionaries, so every value is a string;
   // the translation is untrusted and its value types are checked below.
-  const en = readJson<Record<string, string>>(enPath)
+  const en = readJson<Record<string, string>>(enSource)
   if (!fs.existsSync(viPath)) {
     errors.push(`${ns}: missing vi-packs/${file}`)
     continue

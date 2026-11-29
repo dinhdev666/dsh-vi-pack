@@ -2,7 +2,7 @@
 
 Bản sao tham chiếu (chỉ đọc) của các bundle web client upstream của DeepSeek Harness, được trích ra từ `app.asar` của bản dựng DSH đã cài và giữ lại **chỉ cho maintainer**. Không có phần nào trong pipeline đọc chúng.
 
-- **Không được `tools/` tạo lại.** `extract-dicts.ts` và `extract-meta.ts` đọc trực tiếp `app.asar` và chỉ ghi output của chính chúng; không script nào sinh, kiểm tra hay diff thư mục này. Để làm mới, hãy sao chép lại các đường dẫn trong archive dưới đây từ `app.asar` mới hơn.
+- **Không được `tools/` tạo lại.** `tools/extract/dicts.ts`, `tools/extract/packages.ts` và `tools/extract/host-text.ts` đọc trực tiếp `app.asar` và chỉ ghi output của chính chúng; không script nào sinh, kiểm tra hay diff thư mục này. Để làm mới, hãy sao chép lại các đường dẫn trong archive dưới đây từ `app.asar` mới hơn.
 - **Không chỉnh sửa.** Coi mỗi tệp là snapshot đóng băng của bundle upstream tại phiên bản tham chiếu **DSH 0.2.2-rc.5** (theo bản dựng đã cài dùng để đối chiếu; trường `version` trong các bản dump `package.json` phản ánh phiên bản gói upstream tương ứng).
 - Các bản sao `.txt` trùng nội dung (`locale-client.txt` có dòng header `SIZE=…`, `module-loader.txt` là bản cắt ngắn của `client-modules-client.js`) đã bị xoá trong lần tái tổ chức tạo thư mục này; bảng dưới chỉ liệt kê các bản còn lại.
 

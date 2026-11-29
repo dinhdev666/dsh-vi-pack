@@ -1,5 +1,5 @@
 # Scratch space: icon drafts, render helpers, ad-hoc probes, and the compiled sources
-# `tsc` writes before tools/build-client.ts composes the artifacts in plugin/.
+# `tsc` writes before tools/build/client.ts composes the artifacts in plugin/.
 # Not part of the pipeline — keep it out of the repository.
 .tmp/
 
@@ -13,7 +13,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local environment overrides (e.g. DSH_APP_ASAR for extract-dicts.ts)
+# Local environment overrides (e.g. DSH_APP_ASAR for tools/extract/dicts.ts)
 .env
 .env.*
 !.env.example

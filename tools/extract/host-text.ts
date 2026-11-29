@@ -24,7 +24,7 @@ const { nodeAt, readFile } = openAsarArchive(appAsar)
 const REASON_PROPERTY: RegExp = /reason/i
 
 /** The `en` value of a language map; a template map also carries its interpolation params. */
-export type EnglishValue = { value: string; params?: string[] }
+type EnglishValue = { value: string; params?: string[] }
 
 const entries: HostTextEntry[] = []
 const seen = new Set<string>()

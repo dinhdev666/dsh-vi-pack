@@ -5,26 +5,22 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
-import { BUNDLE_DIR } from '../lib/bundle.ts'
-import { extractPath, loadManifest, readJson, repoPath } from '../lib/repo.ts'
-import type { ManifestFileEntry } from '../lib/repo.ts'
+import { BUNDLE_DIR, MODULE_ID, dataChunks } from '../lib/bundle.ts'
+import { enPath, loadFileManifest, readJson, repoPath } from '../lib/repo.ts'
 
 const source: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'client.js'), 'utf8')
 const hostSource: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'index.js'), 'utf8')
-const manifest = loadManifest() as ManifestFileEntry[]
+const manifest = loadFileManifest()
 const expectedKeys = new Map<string, number>(
   manifest.map((m): [string, number] => [
     m.ns,
-    Object.keys(readJson<Record<string, unknown>>(extractPath('en', m.file))).length,
+    Object.keys(readJson<Record<string, unknown>>(enPath(m.file))).length,
   ]),
 )
 
 // The translation data is a package-local chunk whose file name carries its content revision, so
 // exactly one must be present and the entry must name that exact file.
-const chunkNames: string[] = fs
-  .readdirSync(repoPath(BUNDLE_DIR))
-  .filter((name) => /^client\.data\.[0-9a-f]{12}\.js$/.test(name))
-  .sort()
+const chunkNames: string[] = dataChunks()
 const chunkName: string = chunkNames[0] ?? ''
 const chunkSource: string = chunkNames.length === 1 ? fs.readFileSync(repoPath(BUNDLE_DIR, chunkName), 'utf8') : ''
 
@@ -141,7 +137,7 @@ if (chunkSource !== '') {
     chunkRegistration = definition
   })
   assertOk(chunkRegistration !== undefined, 'the chunk calls __ModuleLoader__.load once')
-  assertOk(chunkRegistration!.id === '@dinhdev666/dsh-vi-pack', `chunk id is ${chunkRegistration!.id}`)
+  assertOk(chunkRegistration!.id === MODULE_ID, `chunk id is ${chunkRegistration!.id}`)
   assertOk(typeof chunkRegistration!.factory === 'function', 'chunk factory is a function')
   assertOk(warnings.length === 0, 'the chunk registers without warnings')
 }
@@ -163,7 +159,7 @@ const warnings = runScript(source, 'client.js', (definition) => {
 
 console.log('module registration')
 assertOk(loaded !== undefined, 'client.js calls __ModuleLoader__.load once')
-assertOk(loaded!.id === '@dinhdev666/dsh-vi-pack', `bundle id is ${loaded!.id}`)
+assertOk(loaded!.id === MODULE_ID, `bundle id is ${loaded!.id}`)
 assertOk(typeof loaded!.factory === 'function', 'factory is a function')
 assertOk(warnings.length === 0, 'client.js registers without warnings')
 

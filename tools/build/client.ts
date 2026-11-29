@@ -10,24 +10,20 @@
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
-import { BUNDLE_DIR, SRC_DIR } from '../lib/bundle.ts'
+import { BUNDLE_DIR, DATA_CHUNK_PATTERN, MODULE_ID, SRC_DIR } from '../lib/bundle.ts'
 import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
 import type { MetaPackage } from '../lib/meta.ts'
-import { extractPath, loadManifest, packsPath, readJson, repoPath } from '../lib/repo.ts'
-import type { ManifestFileEntry } from '../lib/repo.ts'
+import { enPath, loadFileManifest, packsPath, readJson, repoPath } from '../lib/repo.ts'
 import { placeholderKey } from '../lib/text.ts'
 
 /** One namespace of the generated bundle: its Vietnamese dictionary, keyed by the English key. */
-export interface Section {
+interface Section {
   ns: string
   dict: Record<string, string>
 }
 
 /** Where `tsc` writes the compiled sources; `.tmp/` is git-ignored, so only the artifacts are committed. */
 const BUILD_DIR = '.tmp/dist'
-
-/** The module id the browser half registers with; the bundle patch and the manifest name decide it. */
-const MODULE_ID = '@dinhdev666/dsh-vi-pack'
 
 // Compile src/ with the stock compiler. `stdio: 'inherit'` keeps tsc's own diagnostics visible, so a
 // type error reads exactly as it would from `npm run build`.
@@ -46,7 +42,7 @@ if (compiled.status !== 0) {
   process.exit(compiled.status ?? 1)
 }
 
-const manifest = loadManifest() as ManifestFileEntry[]
+const manifest = loadFileManifest()
 const metaSource = loadMetaSource()
 
 const problems: string[] = []
@@ -55,7 +51,7 @@ let keyTotal: number = 0
 const partial: boolean = process.argv.includes('--allow-missing')
 
 for (const entry of manifest) {
-  const en = readJson<Record<string, string>>(extractPath('en', entry.file))
+  const en = readJson<Record<string, string>>(enPath(entry.file))
   const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) {
     problems.push(`missing vi-packs/${entry.file}${partial ? ' (skipped)' : ''}`)
@@ -209,7 +205,7 @@ if (!chunkArtifact.includes(`chunk: ${JSON.stringify(dataFileName)}`)) {
 }
 
 for (const name of fs.readdirSync(repoPath(BUNDLE_DIR))) {
-  if (/^client\.data\.[0-9a-f]{12}\.js$/.test(name) && name !== dataFileName) {
+  if (DATA_CHUNK_PATTERN.test(name) && name !== dataFileName) {
     fs.unlinkSync(repoPath(BUNDLE_DIR, name))
   }
 }

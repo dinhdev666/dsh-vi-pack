@@ -17,7 +17,8 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
   `plugin/client.js`, the `plugin/client.data.<revision>.js` chunk it loads, and `plugin/index.js`.
 - Typecheck the whole repository with `npm run typecheck` (`tsc --noEmit` over `tools/` and `src/`).
 - Re-extracting upstream strings additionally needs a local DSH installation, because the
-  `tools/extract/*.ts` scripts read their data directly out of the DSH `app.asar`.
+  `tools/extract/dicts.ts`, `tools/extract/packages.ts` and `tools/extract/host-text.ts` scripts read
+  their data directly out of the DSH `app.asar`.
 
 ## The six kinds of files
 
@@ -137,8 +138,8 @@ If the namespace or key count changed, update the numbers quoted in `README.md` 
 
 ## Tooling changes
 
-`tools/**/*.ts`) that Node runs straight from source through native type stripping, so
-the tools themselves need no build step and no runtime dependency. The bundle is different: `src/*.ts`
+The tools are **TypeScript** (`tools/**/*.ts`) that Node runs straight from source through native type
+stripping, so the tools themselves need no build step and no runtime dependency. The bundle is different: `src/*.ts`
 is compiled by `tsc` (a devDependency) and composed into `plugin/` by `tools/build/client.ts`. Add a
 dependency only when the task clearly needs it, and say so in the change.
 
@@ -180,14 +181,15 @@ dependency only when the task clearly needs it, and say so in the change.
 `tools/lib/` holds what more than one script needs, so nothing is copy-pasted between them:
 `repo.ts` (repository root, JSON I/O, the manifest), `text.ts` (placeholder helpers, the CJK
 ranges), `meta.ts` (`vi-meta` part files, `extract/meta.json`, `extract/host-text.json`), `bundle-text.ts` (reading
-language maps out of minified bundles), and `asar.ts` (installed-build
-detection, the `app.asar` reader). If two scripts start repeating a block, move it there. See
-`tools/lib/README.md`.
+language maps out of minified bundles), `bundle.ts` (the `plugin/` directory and the two manifests),
+and `asar.ts` (installed-build detection, the `app.asar` reader). If two scripts start repeating a
+block, move it there. See `tools/lib/README.md`.
 
 The scripts resolve the repository root from their own location (through `tools/lib/repo.ts`), so
-they run from any working directory and the checkout can live anywhere. The three `extract-*.ts`
-scripts are the only tools that read outside the repository: they auto-detect the default
-Windows/macOS DSH install and take `DSH_APP_ASAR` (path to the installed `app.asar`) when DSH lives
+they run from any working directory and the checkout can live anywhere. The three `tools/extract/`
+scripts that read the archive (`dicts.ts`, `packages.ts`, `host-text.ts`) are the only tools that
+read outside the repository: they auto-detect the default Windows/macOS DSH install and take
+`DSH_APP_ASAR` (path to the installed `app.asar`) when DSH lives
 elsewhere. Do not commit machine-specific paths.
 
 ## Documentation

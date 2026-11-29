@@ -139,6 +139,7 @@ node tools/validate/vi.ts                       # toàn bộ 76 namespace
 node tools/validate/vi.ts chat conversation     # chỉ định namespace
 node tools/validate/meta.ts                     # toàn bộ 271 tiêu đề, 83 mô tả gói, 3 lời nhắc phê duyệt
 node tools/validate/meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
+node tools/validate/manifest.ts                 # package.json ở gốc và plugin/package.json vẫn mô tả một gói
 node tools/audit/vi.ts                          # soát tiếng Anh sót, glossary, khoảng trắng
 node tools/audit/consistency.ts                 # soát cùng một câu tiếng Anh nhưng dịch khác nhau giữa các namespace
 node tools/build/client.ts                      # biên dịch src/ và sinh lại plugin/client.js + plugin/client.data.*.js + plugin/index.js
@@ -160,6 +161,9 @@ gói, việc dọn dẹp effect, và trường hợp chunk không nạp được
 - `tools/validate/meta.ts` — lỗi cứng: gói trong DSH chưa có tên/mô tả, khóa lạ hoặc trùng, ký tự CJK,
   hai gói dùng chung một chuỗi tiếng Anh nhưng dịch khác nhau, và lời nhắc phê duyệt thiếu bản dịch,
   sai placeholder hoặc không còn trong bản trích xuất.
+- `tools/validate/manifest.ts` — lỗi cứng: `package.json` ở gốc kho và `plugin/package.json` phải mô tả
+  cùng một gói (tên, version, mô tả, `type`), mọi `exports`/`dsh.bundle.patch` phải trỏ tới tệp có thật,
+  mỗi manifest phải có điểm vào module ở gốc của nó, và `plugin/locale/*.json` phải giữ `meta.title`.
 - `tools/audit/vi.ts` — soát mềm: cụm tiếng Anh còn sót, lệch glossary, lỗi khoảng trắng, chuỗi ASCII
   không dấu đáng ngờ.
 - `tools/audit/consistency.ts` — soát mềm: cùng một câu tiếng Anh nhưng được dịch khác nhau ở các

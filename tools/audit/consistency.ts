@@ -2,8 +2,8 @@
 // English strings that received more than one distinct Vietnamese rendering.
 // Catches drift such as "Truy cập đầy đủ" vs "Toàn quyền truy cập" for "Full access".
 import fs from 'node:fs'
-import { extractPath, loadManifest, packsPath, readJson } from '../lib/repo.ts'
-import type { ManifestEntry } from '../lib/repo.ts'
+import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import type { ManifestFileEntry } from '../lib/repo.ts'
 
 /** One namespace value, flattened to its dotted key. */
 interface FlatEntry {
@@ -18,10 +18,9 @@ interface InconsistentGroup {
   entries: FlatEntry[]
 }
 
-const only: string[] = process.argv.slice(2).map((a) => a.replace(/\.json$/, ''))
-const targets: ManifestEntry[] = only.length
-  ? loadManifest().filter((m) => only.includes(m.ns))
-  : loadManifest()
+const only: string[] = namespaceArgs()
+const manifest: ManifestFileEntry[] = loadFileManifest()
+const targets: ManifestFileEntry[] = only.length ? manifest.filter((m) => only.includes(m.ns)) : manifest
 
 // Flatten a nested object into { dotted.key: string }.
 const flatten = (obj: unknown, prefix: string = '', out: Record<string, unknown> = {}): Record<string, unknown> => {
@@ -36,9 +35,8 @@ const flatten = (obj: unknown, prefix: string = '', out: Record<string, unknown>
 
 const byEn = new Map<string, FlatEntry[]>()
 for (const entry of targets) {
-  // Every manifest row carries its pack file name, which `ManifestEntry` leaves optional.
-  const en = readJson(extractPath('en', entry.file!))
-  const viPath = packsPath(entry.file!)
+  const en = readJson(enPath(entry.file))
+  const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) continue
   const vi = readJson(viPath)
   const enFlat = flatten(en)

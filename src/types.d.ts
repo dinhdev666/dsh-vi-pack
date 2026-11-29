@@ -44,7 +44,7 @@ interface Language {
   fallback: string
 }
 
-/** The translation data `tools/build-client.ts` prepends to the browser half. */
+/** The translation data `tools/build/client.ts` prepends to the browser half. */
 interface BundleData {
   DICTIONARIES: Record<string, NamespaceDict>
   HOST_TEXT: Record<string, string>

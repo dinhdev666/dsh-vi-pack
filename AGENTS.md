@@ -236,11 +236,10 @@ A change is complete only when all of the following hold:
 
 The same English source string can appear in several namespaces, and it must usually
 carry **the same Vietnamese wording** everywhere. Different namespaces were often
-translated in separate passes, so drift is common — e.g. `Full access` rendered as
-`Truy cập đầy đủ` in `permission.access` but `Toàn quyền truy cập` in
-`settings.permission`; `Workspace Write` as `Ghi vào không gian làm việc` vs
-`Ghi không gian làm việc`; `Daily` as `Hàng ngày` vs `Hằng ngày`; `Cron` as
-`Lịch cron` vs `Biểu thức cron`.
+translated in separate passes, so drift is common — e.g. `Compact` rendered as
+`Gọn` in `chat` but `Nén` in `command`; `Workspace Write` as
+`Ghi vào không gian làm việc` vs `Ghi không gian làm việc`; `now` as
+`bây giờ` in `reference` vs `vừa xong` in `workspace`.
 
 **Rule.** When the English source string is identical, prefer the wording that is
 already used in the most places (the majority form) and change the outliers to it.
@@ -251,7 +250,7 @@ across every namespace that shares the English string.
 leftover English, glossary drift and spacing artifacts. `node tools/audit/consistency.ts`
 groups every namespace value by its English source and reports English strings with more
 than one distinct Vietnamese rendering across namespaces — that is the check that
-catches drift such as `Truy cập đầy đủ` vs `Toàn quyền truy cập`. Fix what your change
+catches drift such as `Gọn` vs `Nén` for `Compact`. Fix what your change
 introduced; leave pre-existing findings alone unless asked. Both accept namespace
 arguments to scope the check.
 
@@ -261,7 +260,8 @@ bug. The audit is a starting point for judgment, not a rule to flatten everythin
 - **Different meaning:** `Compact` → `Gọn` (a display setting) vs `Nén` (a compaction
   command); `Remove` → `Gỡ` (a plugin) vs `Xóa` (a source) vs `Gỡ bỏ` (a shortcut).
 - **Different grammatical position:** weekdays are `Thứ 2` in a sentence but
-  `thứ 2` in a schedule label; `Enabled` is `Đã bật` (a status) but `Bật` (a tag).
+  `thứ 2` in a schedule label; `Enable` is `Bật` (an action) but `Enabled` is
+  `Đã bật` (a status).
 - **Different formatting:** `{minutes}m {seconds}s` stays compact in `job` but expands
   to `{minutes} phút {seconds} giây` in `subagent`.
 - **Different sense of time:** `now` → `bây giờ` vs `vừa xong`.
