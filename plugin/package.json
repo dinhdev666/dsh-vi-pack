@@ -2,7 +2,7 @@
   "name": "@dinhdev666/dsh-vi-pack",
   "version": "1.2.2",
   "private": true,
-  "description": "Vietnamese (vi) language pack for the DeepSeek Harness Web GUI — 76 namespaces, installed-package titles and descriptions, and approval prompts, with English fallback.",
+  "description": "Vietnamese (vi) language pack for the DeepSeek Harness Web GUI — 77 namespaces, installed-package titles and descriptions, and approval prompts, with English fallback.",
   "keywords": [
     "deepseek-harness",
     "deepseek",
