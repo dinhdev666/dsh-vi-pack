@@ -28,6 +28,9 @@ mà Harness phát hành.
 | `plugin/` | Plugin đóng gói để cài vào DSH: `client.js`, `client.data.<revision>.js` (chunk dữ liệu dịch) và `index.js` (sinh tự động), `cordis.patch.yml`, `locale/*.json`, `icon.svg` |
 | `src/` | **Nguồn TypeScript của bundle** — `client.ts` (nửa browser), `index.ts` (nửa Host), `types.d.ts` (khai báo kiểu dùng chung); `tsc` biên dịch ra `.tmp/dist/` rồi `tools/build/client.ts` ghi ba artifact vào `plugin/` |
 | `package.json` | Manifest cài đặt ở **gốc repository** — mặt cài đặt của địa chỉ Git thuần: khai báo `dsh.bundle` trỏ vào `plugin/cordis.patch.yml` và `exports` trỏ vào `plugin/`; giữ đồng bộ tên, version, mô tả với `plugin/package.json` |
+| `tsconfig.json` / `tsconfig.build.json` | Cấu hình TypeScript: `tsconfig.json` là cấu hình typecheck (`npm run typecheck`, chạy trên `tools/` và `src/`), `tsconfig.build.json` là cấu hình emit mà `tools/build/client.ts` dùng để biên dịch `src/` ra `.tmp/dist/` |
+| `package-lock.json` | Khóa phiên bản `typescript` và `@types/node` (devDependencies) để `npm install` cho ra cùng một bản build |
+| `.gitignore` / `.gitattributes` | Bỏ qua `.tmp/`, `node_modules/` và rác OS/editor; cố định line ending LF cho toàn bộ tệp để pack, tool và validator không lệch nhau giữa các nền tảng |
 | `tools/` | Toàn bộ pipeline, chia theo vai trò: `extract/` (trích xuất + dựng dataset), `build/` (sinh bundle), `validate/` (kiểm tra cứng), `audit/` (soát mềm), `test/` (smoke test), `lib/` (helper dùng chung) |
 | `tools/lib/` | Helper dùng chung của `tools/`: gốc repo và đọc/ghi JSON (`repo.ts`), regex placeholder & CJK (`text.ts`), dữ liệu `vi-meta` và độ phủ bản dịch (`meta.ts`), đọc `app.asar` (`asar.ts`), thư mục bundle và hai manifest (`bundle.ts`), đọc bản đồ ngôn ngữ trong bundle JavaScript (`bundle-text.ts`) |
 | `GUIDE.md` | Quy tắc dịch, định dạng, glossary thuật ngữ thống nhất |
@@ -162,8 +165,10 @@ gói, việc dọn dẹp effect, và trường hợp chunk không nạp được
   hai gói dùng chung một chuỗi tiếng Anh nhưng dịch khác nhau, và lời nhắc phê duyệt thiếu bản dịch,
   sai placeholder hoặc không còn trong bản trích xuất.
 - `tools/validate/manifest.ts` — lỗi cứng: `package.json` ở gốc kho và `plugin/package.json` phải mô tả
-  cùng một gói (tên, version, mô tả, `type`), mọi `exports`/`dsh.bundle.patch` phải trỏ tới tệp có thật,
-  mỗi manifest phải có điểm vào module ở gốc của nó, và `plugin/locale/*.json` phải giữ `meta.title`.
+  cùng một gói (tên, version, mô tả, `type`), mọi `exports`/`dsh.bundle.patch` trỏ tới đường dẫn cụ thể
+  phải có tệp thật (mục `./package.json` và các mẫu có `*` như `./locale/*.json` được bỏ qua vì không
+  trỏ tới một tệp duy nhất), mỗi manifest phải có điểm vào module ở gốc của nó, và
+  `plugin/locale/*.json` phải giữ `meta.title`.
 - `tools/audit/vi.ts` — soát mềm: cụm tiếng Anh còn sót, lệch glossary, lỗi khoảng trắng, chuỗi ASCII
   không dấu đáng ngờ.
 - `tools/audit/consistency.ts` — soát mềm: cùng một câu tiếng Anh nhưng được dịch khác nhau ở các

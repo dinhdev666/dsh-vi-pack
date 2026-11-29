@@ -1,6 +1,6 @@
 // Quality audit over translated packs: leftover English, glossary drift, spacing artifacts.
 import fs from 'node:fs'
-import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import { enPath, loadFileManifest, packsPath, readJson, selectNamespaces } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
 import { stripPlaceholders } from '../lib/text.ts'
 
@@ -14,8 +14,7 @@ type Findings = {
 }
 
 const manifest: ManifestFileEntry[] = loadFileManifest()
-const only: string[] = namespaceArgs()
-const targets: ManifestFileEntry[] = only.length ? manifest.filter((m) => only.includes(m.ns)) : manifest
+const targets: ManifestFileEntry[] = selectNamespaces(manifest)
 
 const ENGLISH_WORDS: Set<string> = new Set([
   'the', 'a', 'an', 'to', 'of', 'for', 'and', 'with', 'from', 'this', 'that', 'these',

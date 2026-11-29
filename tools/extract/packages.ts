@@ -6,14 +6,12 @@
 // Set DSH_APP_ASAR to the installed app.asar when DSH lives somewhere else.
 import fs from 'node:fs'
 import { extractPath, writeJson } from '../lib/repo.ts'
-import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from '../lib/asar.ts'
+import { openUpstreamArchive, UPSTREAM_ROOTS } from '../lib/asar.ts'
 import { readBinding } from '../lib/bundle-text.ts'
 import type { Value } from '../lib/bundle-text.ts'
 
 const OUT: string = extractPath()
-const appAsar = requireAppAsar()
-
-const { nodeAt, readFile } = openAsarArchive(appAsar)
+const { nodeAt, readFile } = openUpstreamArchive()
 
 /** Display text of one package: a language map that always carries `en`, plus `zh` when shipped. */
 type LanguageText = Record<string, string>

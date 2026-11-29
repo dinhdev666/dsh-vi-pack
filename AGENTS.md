@@ -191,8 +191,10 @@ A change is complete only when all of the following hold:
 - **Keep paths portable.** Every script in `tools/` resolves the repository root through
   `tools/lib/repo.ts` (from its own file location), so the checkout can live anywhere and the tools
   run from any working directory; do not reintroduce hard-coded roots. The one external path is the
-  installed DSH build read by `tools/extract/dicts.ts`: `tools/lib/asar.ts` auto-detects the default
-  Windows/macOS install and accepts `DSH_APP_ASAR` (path to the installed `app.asar`) otherwise.
+  installed DSH build read by the three extraction scripts (`tools/extract/dicts.ts`,
+  `tools/extract/packages.ts`, `tools/extract/host-text.ts`): `tools/lib/asar.ts` auto-detects the
+  default Windows/macOS install and accepts `DSH_APP_ASAR` (path to the installed `app.asar`)
+  otherwise.
 - **The bundle is compiled, the tools are not.** `src/*.ts` is TypeScript that `tsc` compiles to
   `.tmp/dist/`; `tools/build/client.ts` then writes `plugin/client.js`,
   `plugin/client.data.<revision>.js` and `plugin/index.js`. The artifacts are the shipped files, so

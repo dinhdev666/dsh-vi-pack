@@ -2,7 +2,7 @@
 // English strings that received more than one distinct Vietnamese rendering.
 // Catches drift such as "Truy cập đầy đủ" vs "Toàn quyền truy cập" for "Full access".
 import fs from 'node:fs'
-import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import { enPath, loadFileManifest, packsPath, readJson, selectNamespaces } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
 
 /** One namespace value, flattened to its dotted key. */
@@ -18,9 +18,8 @@ interface InconsistentGroup {
   entries: FlatEntry[]
 }
 
-const only: string[] = namespaceArgs()
 const manifest: ManifestFileEntry[] = loadFileManifest()
-const targets: ManifestFileEntry[] = only.length ? manifest.filter((m) => only.includes(m.ns)) : manifest
+const targets: ManifestFileEntry[] = selectNamespaces(manifest)
 
 // Flatten a nested object into { dotted.key: string }.
 const flatten = (obj: unknown, prefix: string = '', out: Record<string, unknown> = {}): Record<string, unknown> => {

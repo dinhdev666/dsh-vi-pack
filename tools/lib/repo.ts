@@ -76,5 +76,16 @@ export const loadFileManifest = (): ManifestFileEntry[] => loadManifest() as Man
 export const namespaceArgs = (argv: string[] = process.argv.slice(2)): string[] =>
   argv.map((arg) => arg.replace(/\.json$/, ''))
 
+/**
+ * The manifest rows the command line selects, or every row when it names none.
+ *
+ * The audits share this selection; `tools/validate/vi.ts` keeps its own form because it also has to
+ * report a namespace the manifest does not know, which needs a row that does not exist yet.
+ */
+export const selectNamespaces = (
+  manifest: ManifestFileEntry[],
+  only: string[] = namespaceArgs(),
+): ManifestFileEntry[] => (only.length ? manifest.filter((row) => only.includes(row.ns)) : manifest)
+
 // Absolute path of one namespace's English source dictionary under extract/en/.
 export const enPath = (file: string): string => extractPath('en', file)

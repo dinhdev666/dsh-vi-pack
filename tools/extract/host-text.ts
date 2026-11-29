@@ -12,13 +12,11 @@
 //
 // Plain `node` runs it (it reads app.asar itself). Set DSH_APP_ASAR when DSH lives somewhere else.
 import { extractPath, writeJson } from '../lib/repo.ts'
-import { openAsarArchive, requireAppAsar, UPSTREAM_ROOTS } from '../lib/asar.ts'
+import { openUpstreamArchive, UPSTREAM_ROOTS } from '../lib/asar.ts'
 import { languageMaps } from '../lib/bundle-text.ts'
 import type { HostTextEntry } from '../lib/meta.ts'
 
-const appAsar = requireAppAsar()
-
-const { nodeAt, readFile } = openAsarArchive(appAsar)
+const { nodeAt, readFile } = openUpstreamArchive()
 
 /** Host copy that reaches the GUI as a reason: approval prompts and refusals. */
 const REASON_PROPERTY: RegExp = /reason/i

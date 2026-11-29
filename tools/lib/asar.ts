@@ -59,6 +59,14 @@ function resolveAppAsar(): string | undefined {
   return defaults.find((candidate) => fs.existsSync(candidate))
 }
 
+/**
+ * The installed build's archive, ready to read.
+ *
+ * The extraction scripts all start with the same two steps — locate the archive, then open it — so
+ * they call this instead of repeating the pair. Exits through `requireAppAsar()` when DSH is absent.
+ */
+export const openUpstreamArchive = (): AsarArchive => openAsarArchive(requireAppAsar())
+
 // Open an .asar archive and return nodes by archive-relative path. The directory header sits at
 // the front of the archive; file payloads follow under the recorded data offset.
 export function openAsarArchive(archivePath: string): AsarArchive {
