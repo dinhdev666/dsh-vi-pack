@@ -16,7 +16,6 @@
   "category.other": "Other",
   "toast.recorded": "Thanks for your feedback",
   "error.conflict": "This feedback changed elsewhere; the latest state is shown",
-  "error.load": "Could not load feedback",
   "error.generic": "Could not save feedback",
   "error.noteTooLarge": "The description is too long; shorten it and submit again"
 }

@@ -11,7 +11,6 @@
   "enabled": "Enabled",
   "already-enabled": "Already selected in Plugins. Open details to check its runtime status.",
   "dismissed": "Dismissed",
-  "replaced": "Replaced",
   "restart-required": "Saved. Restart DSH to apply.",
   "failed": "Could not enable. Retry or check Plugins.",
   "retry": "Retry enabling",
@@ -23,5 +22,11 @@
   "access-denied": "You do not have permission to change this profile.",
   "not-live-root": "Use this recommendation in its original conversation.",
   "closing": "The service is reloading. Try again shortly.",
-  "transport": "Could not confirm the result. Refresh and try again."
+  "transport": "Could not confirm the result. Refresh and try again.",
+  "install": "Install and enable",
+  "installing": "Installing…",
+  "connect": "Connect account",
+  "builds-blocked": "These packages have install scripts that pnpm did not run. Once allowed, the scripts run here with your permissions, and the permission is saved in this profile. Allow only packages you trust.",
+  "approveBuilds": "Allow these scripts and retry",
+  "install-failed": "Could not install. Retry, or install it from Connectors in Plugins."
 }

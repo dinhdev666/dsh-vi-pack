@@ -28,8 +28,14 @@
   "invalidOutput": "Không thể nhận màn hình terminal. Hãy kết nối lại để khôi phục.",
   "terminalLimit": "Đã đạt giới hạn terminal. Hãy đóng các terminal không dùng và thử lại. Terminal đã thoát cũng được tính vào giới hạn.",
   "badge.agent": "Agent",
-  "badge.agentHint": "Được agent mở. Gõ tại đây sẽ tiếp quản; sau đó agent chỉ có thể đọc nó.",
+  "badge.agentHint": "Được agent mở. Gõ tại đây sẽ tiếp quản; sau đó agent chỉ có thể đọc nó cho đến khi bạn trả lại.",
   "badge.sandbox": "Cách ly",
   "badge.readOnlyHint": "Các lệnh chạy trong sandbox chỉ đọc của agent, kể cả lệnh bạn gõ tại đây.",
-  "badge.workspaceWriteHint": "Các lệnh chạy trong sandbox không gian làm việc của agent, kể cả lệnh bạn gõ tại đây."
+  "badge.workspaceWriteHint": "Các lệnh chạy trong sandbox không gian làm việc của agent, kể cả lệnh bạn gõ tại đây.",
+  "handBack.action": "Trả lại cho agent",
+  "handBack.hint": "Agent có thể gõ vào terminal này lần nữa; gõ tại đây sẽ tiếp quản lại.",
+  "handBack.confirmTitle": "Trả terminal này lại cho agent?",
+  "handBack.confirmBody": "Có thể đang có chương trình chạy trong terminal này. Sau khi bạn trả lại, thông tin nhập của agent sẽ đi thẳng tới chương trình đó.",
+  "handBack.cancel": "Hủy",
+  "handBack.close": "Đóng"
 }

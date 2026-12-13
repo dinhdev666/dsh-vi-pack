@@ -1,5 +1,7 @@
 {
   "viewer.label": "Markdown",
+  "summary.title": "Tóm tắt ngữ cảnh",
+  "summary.expired": "Bản xem trước này không còn khả dụng. Nội dung từ cửa sổ trước không được giữ lại sau khi tải lại.",
   "code.copy": "Sao chép",
   "code.copied": "Đã sao chép",
   "footnotes": "Chú thích cuối trang"

@@ -1,0 +1,23 @@
+{
+  "editor": "Mã",
+  "loading": "Đang kết xuất tài liệu...",
+  "copy": "Sao chép",
+  "copied": "Đã sao chép",
+  "copyFailed": "Sao chép thất bại. Hãy thử lại.",
+  "search": "Tìm trong tệp",
+  "find": "Tìm",
+  "next": "Tiếp",
+  "previous": "Trước",
+  "all": "Chọn tất cả kết quả khớp",
+  "matchCase": "Phân biệt chữ hoa chữ thường",
+  "regexp": "Biểu thức chính quy",
+  "wholeWord": "Toàn bộ từ",
+  "close": "Đóng tìm kiếm",
+  "currentMatch": "Kết quả khớp hiện tại",
+  "onLine": "Trên dòng",
+  "partial": "Tìm kiếm chỉ gồm nội dung đã tải",
+  "highlightFailed": "Không tải được phần tô sáng cú pháp.",
+  "selectionLimited": "Chỉ chọn {count} kết quả khớp đầu tiên.",
+  "settings.title": "Bật xem trước tệp mới",
+  "settings.error": "Không thể lưu cài đặt này. Hãy thử lại."
+}

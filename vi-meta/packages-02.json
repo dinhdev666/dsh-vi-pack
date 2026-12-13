@@ -13,19 +13,19 @@
     "title": "Kho thông tin xác thực cục bộ"
   },
   "@deepseek-ai/dsh-cua": {
-    "title": "Dịch vụ Computer Use",
-    "description": "Quản lý quyền truy cập ứng dụng, quyền hạn và việc thực thi công cụ có ghi log cho Computer Use."
+    "title": "Dịch vụ điều khiển máy tính",
+    "description": "Quản lý quyền truy cập ứng dụng, quyền hạn và việc thực thi công cụ có ghi log cho điều khiển máy tính."
   },
   "@deepseek-ai/dsh-cua-bundle": {
     "title": "Computer Use",
-    "description": "Hiện chỉ hỗ trợ macOS; bản Windows đang được phát triển. Nạp Computer Use cho các phiên PTC hiện có và phiên mới. Hãy chuyển sang chế độ PTC và cấp quyền Trợ năng cùng Ghi màn hình để dùng."
+    "description": "Cho phép agent điều khiển trực tiếp các ứng dụng trên máy tính của bạn."
   },
   "@deepseek-ai/dsh-deepseek-account": {
     "title": "Tài khoản DeepSeek"
   },
   "@deepseek-ai/dsh-deepseek-chat-import": {
     "title": "Nhập cuộc trò chuyện DeepSeek",
-    "description": "Tải lên tệp ZIP xuất hội thoại từ trang web DeepSeek bằng nút cạnh Phiên mới; mỗi cuộc hội thoại trở thành một phiên trong không gian làm việc bạn chọn."
+    "description": "Nhập các cuộc trò chuyện trong Cài đặt → Chung, từ tài khoản DeepSeek đã đăng nhập hoặc tệp ZIP xuất hội thoại từ trang web DeepSeek; mỗi cuộc hội thoại trở thành một phiên trong không gian làm việc bạn chọn."
   },
   "@deepseek-ai/dsh-deepseek-llm-api-extensions": {
     "title": "Tiện ích mở rộng DeepSeek API"
@@ -52,7 +52,7 @@
   },
   "@deepseek-ai/dsh-experimental-client-ui-forge": {
     "title": "Bảng yêu cầu thay đổi",
-    "description": "Hiển thị yêu cầu thay đổi của Phiên trong thẻ thanh bên và cho phép bắt đầu Phiên mới trong worktree."
+    "description": "Hiển thị yêu cầu thay đổi của phiên trong bảng phiên và cho phép phiên mới bắt đầu trong worktree."
   },
   "@deepseek-ai/dsh-experimental-client-ui-stats": {
     "title": "Xem thống kê",
@@ -66,17 +66,13 @@
     "title": "Dịch máy phần suy luận",
     "description": "Khi agent đang viết, dịch các hàng \"Suy nghĩ\" đã mở rộng sang ngôn ngữ bạn chọn, và nút \"Xem bản gốc\" chuyển lại."
   },
-  "@deepseek-ai/dsh-experimental-cua-macos": {
-    "title": "Nhà cung cấp Computer Use cho macOS",
-    "description": "Cung cấp ứng dụng và cửa sổ macOS nguyên bản cho dịch vụ Computer Use dùng chung."
-  },
   "@deepseek-ai/dsh-experimental-forge": {
     "title": "Yêu cầu thay đổi",
     "description": "Đăng ký nhà cung cấp mã nguồn và theo dõi trạng thái yêu cầu thay đổi qua một dịch vụ độc lập với nhà cung cấp."
   },
   "@deepseek-ai/dsh-experimental-forge-bundle": {
     "title": "Yêu cầu thay đổi & worktree",
-    "description": "Giữ các pull request GitHub liên kết bên cạnh cuộc hội thoại của bạn: theo dõi kiểm tra và đánh giá, xem diff và gửi phản hồi cho agent. Xem lại thay đổi cục bộ và dùng một worktree riêng để cô lập từng tác vụ. Các tính năng GitHub yêu cầu gh CLI đã cài đặt và đăng nhập trên máy chủ."
+    "description": "Giữ các yêu cầu thay đổi liên kết bên cạnh cuộc hội thoại, gồm cả pull request GitHub và yêu cầu hợp nhất GitLab: theo dõi kiểm tra và đánh giá, xem diff, gửi phản hồi cho agent. Xem lại thay đổi cục bộ và dùng worktree riêng để cô lập từng tác vụ. Tính năng GitHub cần gh CLI đã cài và đăng nhập trên máy chủ; yêu cầu hợp nhất GitLab cần glab CLI đã đăng nhập trên máy chủ."
   },
   "@deepseek-ai/dsh-experimental-forge-github": {
     "title": "Yêu cầu thay đổi GitHub",
@@ -92,7 +88,7 @@
   },
   "@deepseek-ai/dsh-experimental-inspector-profile": {
     "title": "Công cụ phát triển",
-    "description": "Dùng để xử lý sự cố: xem những gì DSH đã ghi cho một phiên trong Nhật ký phiên, xem xét thống kê cho từng lượt và bước trong thẻ Thống kê, và gỡ lỗi backend DSH trong Chrome DevTools."
+    "description": "Dùng để xử lý sự cố: xem những gì DSH đã ghi cho một phiên trong Nhật ký phiên, xem thống kê từng lượt và từng bước trong thẻ Thống kê, duyệt cây Slot trực tiếp trong thẻ Slot, và gỡ lỗi backend DSH trong Chrome DevTools."
   },
   "@deepseek-ai/dsh-experimental-liveshare": {
     "title": "Chia sẻ Phiên LiveShare",
@@ -140,7 +136,7 @@
   },
   "@deepseek-ai/dsh-experimental-voice-input-bundle": {
     "title": "Nhập bằng giọng nói",
-    "description": "Chuyển bản ghi âm thành văn bản ngay trên máy bằng SenseVoice; lần đầu sử dụng cần cài đặt các phụ thuộc."
+    "description": "Đọc chính tả bằng nhận dạng giọng nói trên đám mây DeepSeek qua tài khoản hoặc API key DeepSeek, hoặc tải mô hình SenseVoice cục bộ."
   },
   "@deepseek-ai/dsh-experimental-worktree": {
     "title": "Dịch vụ worktree",

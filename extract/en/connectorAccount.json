@@ -1,0 +1,7 @@
+{
+  "close": "Close",
+  "action.cancel": "Cancel",
+  "activation.later": "Later",
+  "failure.details": "Diagnostic: {details}",
+  "notice.action-failed": "The action did not finish. Try again."
+}

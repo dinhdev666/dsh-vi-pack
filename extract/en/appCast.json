@@ -1,0 +1,11 @@
+{
+  "title": "Application cast",
+  "active": "Operating",
+  "close": "Close {name}",
+  "openPermissions": "Open permissions",
+  "retry": "Retry",
+  "failureScreenRecordingRequired": "Allow Screen Recording for DSH Computer Use to preview windows",
+  "failureUnavailable": "Live previews are unavailable in this Desktop",
+  "failureCapture": "The preview could not start",
+  "failureDisplay": "The preview picture could not be shown"
+}

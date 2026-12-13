@@ -1,4 +1,8 @@
 {
+  "menu.addToChat": "Add to chat",
+  "menu.addToChatFailed": "Couldn’t add file. Return to the chat and try again.",
+  "drop.reference": "Reference this session",
+  "drop.referenceFailed": "Couldn’t reference this session. Try again.",
   "section.files": "Files & folders",
   "section.subagents": "Subagents",
   "section.sessions": "Sessions",

@@ -1,0 +1,14 @@
+{
+  "launcher": "Trình kiểm tra NodeJS và ảnh chụp CPU của Host",
+  "launcherUnread": "Trình kiểm tra NodeJS và ảnh chụp CPU của Host, {count} chưa xem",
+  "heading": "Các điểm nghẽn đã ghi nhận",
+  "empty": "Không có điểm nghẽn nào được ghi nhận",
+  "loading": "Đang tải ảnh chụp",
+  "failed": "Không thể tải ảnh chụp",
+  "refresh": "Làm mới",
+  "openPanel": "Mở trình kiểm tra NodeJS",
+  "capturedAt": "{date} {time}",
+  "date": "{year}-{month}-{day}",
+  "time": "{hour}:{minute}:{second}",
+  "milliseconds": "ms"
+}

@@ -1,4 +1,8 @@
 {
+  "menu.addToChat": "Thêm vào trò chuyện",
+  "menu.addToChatFailed": "Không thêm được tệp. Hãy quay lại trò chuyện và thử lại.",
+  "drop.reference": "Tham chiếu phiên này",
+  "drop.referenceFailed": "Không tham chiếu được phiên này. Hãy thử lại.",
   "section.files": "Tệp và thư mục",
   "section.subagents": "Agent con",
   "section.sessions": "Phiên",

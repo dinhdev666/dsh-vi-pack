@@ -3,5 +3,9 @@
   "toggle": "Bật/tắt trình kiểm tra NodeJS",
   "close": "Thu gọn",
   "resize": "Thay đổi kích thước bảng trình kiểm tra NodeJS",
-  "frameTitle": "Trình kiểm tra NodeJS"
+  "frameTitle": "Trình kiểm tra NodeJS",
+  "tabsLabel": "Chế độ xem của công cụ nhà phát triển",
+  "tabError": "Không hiển thị được tab này.",
+  "panelError": "Không hiển thị được bảng này.",
+  "retry": "Thử lại"
 }

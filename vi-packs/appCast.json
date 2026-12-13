@@ -1,0 +1,11 @@
+{
+  "title": "Truyền màn hình ứng dụng",
+  "active": "Đang thao tác",
+  "close": "Đóng {name}",
+  "openPermissions": "Mở quyền",
+  "retry": "Thử lại",
+  "failureScreenRecordingRequired": "Cho phép Ghi màn hình cho DSH Computer Use để xem trước cửa sổ",
+  "failureUnavailable": "Bản Desktop này không hỗ trợ xem trước trực tiếp",
+  "failureCapture": "Không thể bắt đầu xem trước",
+  "failureDisplay": "Không thể hiển thị hình xem trước"
+}

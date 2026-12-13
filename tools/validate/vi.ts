@@ -23,6 +23,7 @@ const ALLOWED_WORDS: Set<string> = new Set([
   'ws', 'css', 'js', 'ts', 'tsx', 'jsx', 'node', 'npm', 'pnpm', 'react', 'vs', 'code',
   'python', 'bash', 'zsh', 'powershell', 'pwsh', 'x', 'k', 'm', 'gb', 'mb', 'kb', 'ms',
   's', 'px', 'h', 'vi', 'en', 'zh', 'aa', 'ai', 'tts', 'stt', 'asr', 'mime', 'utf',
+  'macos', 'windows', 'linux', 'wsl', 'slot', 'factory', 'dom',
   'base64', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'pptx', 'mp3',
   'wav', 'opus', 'rtl', 'ltr', 'app', 'pro', 'max', 'plus', 'auto', 'none',
   'terminal', 'hugging', 'face', 'hf', 'mirror', 'exp', 'openai', 'anthropic', 'ollama',

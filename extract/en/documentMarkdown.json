@@ -1,5 +1,7 @@
 {
   "viewer.label": "Markdown",
+  "summary.title": "Context summary",
+  "summary.expired": "This preview is no longer available. Content from a previous window is not kept after reload.",
   "code.copy": "Copy",
   "code.copied": "Copied",
   "footnotes": "Footnotes"

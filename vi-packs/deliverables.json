@@ -23,7 +23,7 @@
   "row.ok": "Đã bàn giao",
   "row.error": "Bàn giao thất bại",
   "row.stopped": "Bị gián đoạn",
-  "row.inspect": "Kiểm tra lệnh gọi",
+  "row.inspect": "Kiểm tra",
   "changes.title": "Đã sửa {count} tệp",
   "changes.singleTitle": "Đã sửa {name}",
   "changes.added": "+{count}",

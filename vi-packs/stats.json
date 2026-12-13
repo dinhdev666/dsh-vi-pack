@@ -97,6 +97,7 @@
   "loadOlder.failed": "Tải thất bại, thử lại",
   "summary": "{turns} lượt · {steps} bước",
   "table.showTotals": "Hiện hàng tổng",
+  "options.toggle": "Tùy chọn hiển thị",
   "contextMode.label": "Cơ sở ngữ cảnh",
   "contextMode.latest": "Mới nhất",
   "contextMode.latest.title": "Hàng lượt hiển thị kích thước prompt của bước đo cuối (ngữ cảnh cuối); hàng tổng vẫn lũy kế",

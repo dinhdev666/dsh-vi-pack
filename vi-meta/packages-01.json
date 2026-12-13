@@ -12,7 +12,7 @@
   },
   "@deepseek-ai/dsh-action-cards": {
     "title": "Thẻ hành động",
-    "description": "Hiển thị thẻ hành động tuỳ chọn bên dưới câu trả lời cho các thí nghiệm đã bật, và báo lại lựa chọn của người dùng cho cuộc hội thoại."
+    "description": "Hiển thị thẻ hành động tuỳ chọn bên dưới câu trả lời, và báo lại lựa chọn của người dùng cho cuộc hội thoại."
   },
   "@deepseek-ai/dsh-agent": {
     "title": "Quản lý agent"
@@ -235,12 +235,6 @@
   },
   "@deepseek-ai/dsh-client-ui-settings-models": {
     "title": "Giao diện cài đặt mô hình"
-  },
-  "@deepseek-ai/dsh-client-ui-settings-plugin-inventory": {
-    "title": "Giao diện danh sách plugin tích hợp sẵn"
-  },
-  "@deepseek-ai/dsh-client-ui-settings-plugins": {
-    "title": "Mục cài đặt plugin tích hợp sẵn"
   },
   "@deepseek-ai/dsh-client-ui-settings-session-log": {
     "title": "Cài đặt tải lên nhật ký phiên"

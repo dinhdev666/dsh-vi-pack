@@ -97,6 +97,7 @@
   "loadOlder.failed": "Load failed, retry",
   "summary": "{turns} turns · {steps} steps",
   "table.showTotals": "Show total row",
+  "options.toggle": "Display options",
   "contextMode.label": "Context basis",
   "contextMode.latest": "Latest",
   "contextMode.latest.title": "Turn rows show the last measured step's prompt size (final context); the total row stays cumulative",

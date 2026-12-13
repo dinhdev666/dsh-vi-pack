@@ -4,8 +4,8 @@ Gói ngôn ngữ tiếng Việt cho **DeepSeek Harness (DSH)**: thêm `Tiếng V
 **Settings → General → Language** và dịch giao diện bằng bộ từ điển phủ toàn bộ namespace locale
 mà Harness phát hành.
 
-- **77 namespace, 4.260 khóa** trên 67 gói client của DSH.
-- **271 tiêu đề và 83 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
+- **91 namespace, 5.432 khóa** trên 76 gói client của DSH.
+- **316 tiêu đề và 121 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
   *More* của các gói chưa cài) và **Settings → Plugins → Built-in plugins**. Phần chữ này do Host
   dựng từ `locale/en.json` của từng gói nên không nằm trong namespace nào; gói ngôn ngữ bổ sung bản
   dịch trong `vi-meta/` và phủ lên `ctx.locale.resolveText`.
@@ -23,7 +23,7 @@ mà Harness phát hành.
 |---|---|
 | `extract/` | Dữ liệu trích xuất từ DSH chỉ dùng cho pipeline: `en/<namespace>.json` (nguồn chuẩn), `manifest.json`, `meta.json` (tên/mô tả gói), `host-text.json` (lời nhắc phê duyệt), `dicts-v2.json`, `summary-v2.txt`, `validation.txt` |
 | `extract/reference/` | Bản dump bundle gốc của DSH để tham chiếu khi bảo trì (`README.md` của thư mục này giải thích nguồn gốc); không sinh tự động, không script nào đọc |
-| `vi-packs/` | **Bản dịch tiếng Việt** — 77 tệp JSON cùng tên, cùng thứ tự khóa với `extract/en/` |
+| `vi-packs/` | **Bản dịch tiếng Việt** — 91 tệp JSON cùng tên, cùng thứ tự khóa với `extract/en/` |
 | `vi-meta/` | **Bản dịch phần chữ Host không đi qua namespace** — `packages-*.json` (tên/mô tả gói, khóa theo tên gói, đối chiếu `extract/meta.json`) và `host-text.json` (lời nhắc phê duyệt, khóa theo câu tiếng Anh, đối chiếu `extract/host-text.json`) |
 | `plugin/` | Plugin đóng gói để cài vào DSH: `client.js`, `client.data.<revision>.js` (chunk dữ liệu dịch) và `index.js` (sinh tự động), `cordis.patch.yml`, `locale/*.json`, `icon.svg` |
 | `src/` | **Nguồn TypeScript của bundle** — `client.ts` (nửa browser), `index.ts` (nửa Host), `types.d.ts` (khai báo kiểu dùng chung); `tsc` biên dịch ra `.tmp/dist/` rồi `tools/build/client.ts` ghi ba artifact vào `plugin/` |
@@ -138,9 +138,9 @@ phát artifact của bundle.
 Các lệnh dùng hằng ngày (chạy từ thư mục gốc repo):
 
 ```bash
-node tools/validate/vi.ts                       # toàn bộ 77 namespace
+node tools/validate/vi.ts                       # toàn bộ 91 namespace
 node tools/validate/vi.ts chat conversation     # chỉ định namespace
-node tools/validate/meta.ts                     # toàn bộ 271 tiêu đề, 83 mô tả gói, 3 lời nhắc phê duyệt
+node tools/validate/meta.ts                     # toàn bộ 316 tiêu đề, 121 mô tả gói, 3 lời nhắc phê duyệt
 node tools/validate/meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
 node tools/validate/manifest.ts                 # package.json ở gốc và plugin/package.json vẫn mô tả một gói
 node tools/audit/vi.ts                          # soát tiếng Anh sót, glossary, khoảng trắng
@@ -175,8 +175,8 @@ gói, việc dọn dẹp effect, và trường hợp chunk không nạp được
   namespace; biến thể theo ngữ cảnh là hợp lệ nên đây là gợi ý để xem lại, không phải lỗi.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
-Trạng thái hiện tại: đối chiếu với **DSH 0.2.2-rc.5** — 77/77 namespace dịch đủ 4.260 khóa;
-271/271 tiêu đề, 83/83 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
+Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.1** — 91/91 namespace dịch đủ 5.432 khóa;
+316/316 tiêu đề, 121/121 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
 `tools/validate/meta.ts`, `tools/build/client.ts` và `tools/test/client.ts` đều qua.
 
 ## Ghi chú
@@ -189,7 +189,7 @@ Trạng thái hiện tại: đối chiếu với **DSH 0.2.2-rc.5** — 77/77 na
   một classic script chung (không được có `import`/`export` ở top level). `tools/build/client.ts` và
   `tools/test/client.ts` đều kiểm tra các điều kiện này.
 - Dữ liệu dịch nằm trong **chunk riêng** `plugin/client.data.<revision>.js` chứ không nằm trong
-  `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 77 namespace và được nạp qua
+  `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 91 namespace và được nạp qua
   `require.async` khi bundle khởi động. Tên chunk mang **revision nội dung** (SHA-1 rút gọn của JSON)
   nên đổi dữ liệu là đổi tên file, tránh việc trình duyệt dùng lại bản cũ trong cache; build tự xoá
   revision trước đó. Nếu chunk không nạp được, gói vẫn chạy: ngôn ngữ `vi` vẫn được đăng ký và mọi

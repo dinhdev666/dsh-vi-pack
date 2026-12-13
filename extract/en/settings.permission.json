@@ -1,5 +1,5 @@
 {
-  "title": "Permission",
+  "title": "Default session permission",
   "description": "Choose the default permission mode for new sessions",
   "loading": "Loading",
   "unavailable": "Unavailable",

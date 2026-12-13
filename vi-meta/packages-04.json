@@ -1,0 +1,208 @@
+{
+  "@deepseek-ai/dsh-app-cast": {
+    "title": "Chiếu ứng dụng",
+    "description": "Xem trước cửa sổ mà agent đang điều khiển."
+  },
+  "@deepseek-ai/dsh-cli-account": {
+    "title": "Tài khoản ứng dụng CLI",
+    "description": "Cho mô hình biết đường dẫn CLI của từng plugin ứng dụng CLI, chạy thao tác tài khoản của plugin và hiển thị tài khoản trên trang Plugin."
+  },
+  "@deepseek-ai/dsh-client-remote-connection": {
+    "title": "Kết nối từ xa",
+    "description": "Đăng nhập một trình duyệt khác bằng mã QR dùng một lần, có thời hạn ngắn."
+  },
+  "@deepseek-ai/dsh-client-script-realm": {
+    "title": "Vùng chạy script"
+  },
+  "@deepseek-ai/dsh-client-script-realm-iframe": {
+    "title": "Vùng chạy iframe"
+  },
+  "@deepseek-ai/dsh-client-ui-connector-account": {
+    "title": "Kết nối tài khoản trình kết nối",
+    "description": "Khu vực tài khoản, thẻ tiêu đề, lời nhắc kích hoạt và thông báo trên trang Plugin cho plugin trình kết nối."
+  },
+  "@deepseek-ai/dsh-client-ui-connectors": {
+    "title": "Trình kết nối",
+    "description": "Thêm thẻ Trình kết nối vào Plugin để xem, cài đặt và mở các trình kết nối chính thức."
+  },
+  "@deepseek-ai/dsh-client-ui-device-info": {
+    "title": "Thông tin thiết bị",
+    "description": "Thu thập thông tin thiết bị của trình duyệt theo yêu cầu."
+  },
+  "@deepseek-ai/dsh-client-ui-dockkit": {
+    "title": "Bộ bố cục dock"
+  },
+  "@deepseek-ai/dsh-client-ui-exec-host": {
+    "title": "Giao diện máy chủ thực thi",
+    "description": "Thêm tuỳ chọn Phiên mới để chạy lệnh gọi công cụ của phiên trên một máy chủ thực thi đã đăng ký, trong thư mục đã chọn."
+  },
+  "@deepseek-ai/dsh-client-ui-office-frame-forwarding": {
+    "title": "Xem trước Office gốc",
+    "description": "Hiển thị xem trước chỉ đọc cho tệp Word, Excel và PowerPoint cục bộ trong Desktop do LibreOffice kết xuất qua chuyển tiếp khung hình."
+  },
+  "@deepseek-ai/dsh-client-ui-primitives": {
+    "title": "Thành phần giao diện"
+  },
+  "@deepseek-ai/dsh-client-ui-react": {
+    "title": "Runtime React",
+    "description": "Cung cấp React, React DOM và ảo hoá danh sách cho plugin trình duyệt."
+  },
+  "@deepseek-ai/dsh-client-ui-read-aloud": {
+    "title": "Nút đọc to",
+    "description": "Thêm nút Đọc to vào hàng thao tác dưới câu trả lời của trợ lý."
+  },
+  "@deepseek-ai/dsh-client-ui-responsive": {
+    "title": "Hành vi thích ứng",
+    "description": "Cho các thành phần giao diện tuân theo truy vấn media của cửa sổ và phân biệt điện thoại, máy tính bảng với máy tính để bàn."
+  },
+  "@deepseek-ai/dsh-client-ui-session-panel": {
+    "title": "Bảng phiên",
+    "description": "Bảng nổi mở từ thanh tiêu đề phiên, tập hợp thông tin về phiên hiện tại như thư mục làm việc."
+  },
+  "@deepseek-ai/dsh-client-ui-session-status": {
+    "title": "Trạng thái phiên"
+  },
+  "@deepseek-ai/dsh-client-ui-slot-inspector": {
+    "title": "Slot",
+    "description": "Kiểm tra cây Slot và Factory trực tiếp, thuộc tính khai báo và các điểm DOM của chúng trong trang."
+  },
+  "@deepseek-ai/dsh-client-ui-slots": {
+    "title": "Slot giao diện"
+  },
+  "@deepseek-ai/dsh-cua-animations": {
+    "title": "Hiệu ứng điều khiển máy tính",
+    "description": "Hiển thị viền và con trỏ ảo trên các cửa sổ mà điều khiển máy tính thao tác."
+  },
+  "@deepseek-ai/dsh-cua-macos": {
+    "title": "Nhà cung cấp điều khiển máy tính macOS",
+    "description": "Cung cấp ứng dụng và cửa sổ macOS gốc cho dịch vụ điều khiển máy tính dùng chung."
+  },
+  "@deepseek-ai/dsh-cua-mcp": {
+    "title": "Máy chủ MCP điều khiển máy tính",
+    "description": "Cung cấp điều khiển máy tính cho Codex, Claude Code và các ứng dụng MCP khác qua profile cua-mcp: cua_run_code chạy chương trình thường trú trên ứng dụng máy tính, cua_reset xoá chúng."
+  },
+  "@deepseek-ai/dsh-deepseek-auth": {
+    "title": "Xác thực yêu cầu DeepSeek"
+  },
+  "@deepseek-ai/dsh-device-hub": {
+    "title": "Thiết bị",
+    "description": "Đăng ký thiết bị và theo dõi trạng thái kết nối của chúng."
+  },
+  "@deepseek-ai/dsh-exec-host": {
+    "title": "Máy chủ thực thi",
+    "description": "Chạy hàm trên các máy chủ thực thi do nhà cung cấp đóng góp, với callback có kiểu về dsh gọi tới."
+  },
+  "@deepseek-ai/dsh-exec-host-ssh": {
+    "title": "Máy chủ thực thi qua SSH",
+    "description": "Kết nối máy chủ thực thi qua OpenSSH với kiểm tra khoá máy chủ nghiêm ngặt."
+  },
+  "@deepseek-ai/dsh-exec-host-ssh-config": {
+    "title": "Máy chủ thực thi từ cấu hình SSH",
+    "description": "Cung cấp máy chủ thực thi từ các alias Host của OpenSSH."
+  },
+  "@deepseek-ai/dsh-forge-gitlab": {
+    "title": "Yêu cầu thay đổi GitLab",
+    "description": "Đọc và ghi yêu cầu hợp nhất GitLab cho sổ đăng ký forge qua GitLab CLI trên máy chủ."
+  },
+  "@deepseek-ai/dsh-frame-forwarding": {
+    "title": "Chuyển tiếp khung hình",
+    "description": "Hiển thị khung hình do tiến trình gốc của plugin Host kết xuất trong cửa sổ Desktop mà không cần sao chép điểm ảnh."
+  },
+  "@deepseek-ai/dsh-host-authentication-desktop": {
+    "title": "Xác thực Desktop",
+    "description": "Xác thực yêu cầu Desktop bằng thông tin đăng nhập riêng được tiến trình cha và Host chia sẻ."
+  },
+  "@deepseek-ai/dsh-host-authentication-token": {
+    "title": "Xác thực token",
+    "description": "Đổi token khởi chạy lấy quyền truy cập trình duyệt và xác thực yêu cầu bằng Cookie có chữ ký."
+  },
+  "@deepseek-ai/dsh-latest-reminder": {
+    "title": "Nhắc ngày và ngôn ngữ",
+    "description": "Cho mô hình biết ngày, thứ, nền tảng và ngôn ngữ theo mỗi tin nhắn, đúng định dạng ứng dụng trò chuyện DeepSeek dùng."
+  },
+  "@deepseek-ai/dsh-mcp-account": {
+    "title": "Kết nối tài khoản MCP",
+    "description": "Kết nối tài khoản, trạng thái và đăng xuất trên trang Plugin cho plugin trình kết nối."
+  },
+  "@deepseek-ai/dsh-office-frame-forwarding-bundle": {
+    "title": "Xem trước Office chỉ đọc",
+    "description": "Xem trước Office chỉ đọc gốc, mang tính thử nghiệm. Mặc định tắt; chỉ kết xuất trong Desktop."
+  },
+  "@deepseek-ai/dsh-read-aloud": {
+    "title": "Dịch vụ đọc to",
+    "description": "Chuẩn bị câu trả lời để đọc to và tổng hợp lần lượt từng đoạn."
+  },
+  "@deepseek-ai/dsh-read-aloud-bundle": {
+    "title": "Đọc to",
+    "description": "Đọc to câu trả lời của trợ lý bằng tổng hợp giọng nói trên đám mây DeepSeek qua tài khoản hoặc API key DeepSeek. Chi phí tổng hợp tính theo ký tự."
+  },
+  "@deepseek-ai/dsh-remote-config": {
+    "title": "Cấu hình từ xa",
+    "description": "Định kỳ tải cấu hình và cung cấp giá trị đã lưu đệm cho các plugin khác."
+  },
+  "@deepseek-ai/dsh-sandbox-policy-git": {
+    "title": "Quyền Git cho worktree liên kết",
+    "description": "Cho phép phiên làm việc trong worktree Git liên kết được stage và commit dưới workspace-write bằng cách cấp quyền ghi vào thư mục Git của kho lưu trữ."
+  },
+  "@deepseek-ai/dsh-session-auto-resume": {
+    "title": "Tự động tiếp tục phiên",
+    "description": "Sau khi khởi động lại, tiếp tục các phiên mà agent vẫn đang làm việc khi ứng dụng thoát. Mỗi phiên bắt đầu một lượt mới, tốn lệnh gọi mô hình, nên việc thoát không dừng công việc. Nếu ứng dụng thoát ngay sau khi khởi động, một thẻ ở góc trên bên phải sẽ hỏi trước nên tiếp tục phiên nào."
+  },
+  "@deepseek-ai/dsh-session-data-persisted": {
+    "title": "Dữ liệu phiên bền vững"
+  },
+  "@deepseek-ai/dsh-session-persistence-sqlite": {
+    "title": "Lưu phiên bằng SQLite"
+  },
+  "@deepseek-ai/dsh-session-store": {
+    "title": "Kho phiên"
+  },
+  "@deepseek-ai/dsh-shared-texture": {
+    "title": "Texture chia sẻ",
+    "description": "Cho plugin Host quyền riêng trình bày khung hình GPU trong cửa sổ Desktop và mở cầu nối texture của trình kết xuất cho plugin Client."
+  },
+  "@deepseek-ai/dsh-speech-to-text-deepseek": {
+    "title": "Nhận dạng đám mây DeepSeek",
+    "description": "Chuyển bản ghi âm thành văn bản bằng dịch vụ đám mây DeepSeek qua đăng nhập tài khoản hoặc API key DeepSeek."
+  },
+  "@deepseek-ai/dsh-text-to-speech": {
+    "title": "Tổng hợp giọng nói",
+    "description": "Định tuyến văn bản đọc to tới dịch vụ tổng hợp giọng nói."
+  },
+  "@deepseek-ai/dsh-text-to-speech-deepseek": {
+    "title": "Tổng hợp giọng nói DeepSeek",
+    "description": "Tổng hợp giọng nói bằng dịch vụ đám mây DeepSeek qua đăng nhập tài khoản hoặc API key DeepSeek."
+  },
+  "@deepseek-ai/dsh-timeline": {
+    "title": "Dòng thời gian",
+    "description": "Thay thế Todo trong các phiên chạy dài. Agent luôn cập nhật cây tác vụ. Theo dõi tiến độ bằng thanh tiến trình trực tiếp và báo cáo định kỳ."
+  },
+  "@deepseek-ai/dsh-tool-document": {
+    "title": "Công cụ Office",
+    "description": "Cho agent xem các trang tài liệu dưới dạng ảnh, chuyển tài liệu sang định dạng khác và tính lại bảng tính."
+  },
+  "@deepseek-ai/dsh-tool-exec-host": {
+    "title": "Máy chủ thực thi công cụ",
+    "description": "Cho mô hình chạy công cụ tệp trên một máy chủ thực thi đã đăng ký khác."
+  },
+  "@deepseek-ai/dsh-tool-registry-native": {
+    "title": "Thực thi công cụ gốc",
+    "description": "Thực thi trực tiếp lệnh gọi công cụ của mô hình."
+  },
+  "@deepseek-ai/dsh-tool-registry-ptc": {
+    "title": "Thực thi công cụ PTC",
+    "description": "Thực thi công cụ qua chương trình run_code và tạo liên kết SDK."
+  },
+  "@deepseek-ai/dsh-tool-session-control": {
+    "title": "Công cụ điều khiển phiên",
+    "description": "Gửi tin nhắn tới các phiên khác và nhận biên nhận chấp nhận."
+  },
+  "@deepseek-ai/dsh-upstream-skills": {
+    "title": "Kỹ năng thượng nguồn ứng dụng CLI",
+    "description": "Tải xuống các tệp kỹ năng thượng nguồn mà mỗi plugin ứng dụng CLI ghim từ kho GitHub của nhà cung cấp và liệt kê kỹ năng đầu vào của plugin khi chúng đã sẵn sàng."
+  },
+  "@deepseek-ai/dsh-working-directory-context": {
+    "title": "Ngữ cảnh thư mục làm việc",
+    "description": "Cho mô hình biết thư mục làm việc hiện tại của phiên."
+  }
+}

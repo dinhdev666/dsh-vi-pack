@@ -3,5 +3,9 @@
   "toggle": "Toggle NodeJS inspector",
   "close": "Collapse",
   "resize": "Resize NodeJS inspector panel",
-  "frameTitle": "NodeJS inspector"
+  "frameTitle": "NodeJS inspector",
+  "tabsLabel": "Developer tools views",
+  "tabError": "This tab failed to render.",
+  "panelError": "This panel failed to render.",
+  "retry": "Retry"
 }

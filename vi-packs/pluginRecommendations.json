@@ -11,7 +11,6 @@
   "enabled": "Đã bật",
   "already-enabled": "Đã chọn trong trang Plugin. Mở chi tiết để kiểm tra trạng thái.",
   "dismissed": "Đã bỏ qua",
-  "replaced": "Đã thay thế",
   "restart-required": "Đã lưu. Khởi động lại DSH để áp dụng.",
   "failed": "Không thể bật. Thử lại hoặc kiểm tra trang Plugin.",
   "retry": "Thử bật lại",
@@ -23,5 +22,11 @@
   "access-denied": "Bạn không có quyền thay đổi profile này.",
   "not-live-root": "Dùng khuyến nghị này trong cuộc trò chuyện gốc của nó.",
   "closing": "Dịch vụ đang tải lại. Thử lại sau.",
-  "transport": "Không thể xác nhận kết quả. Làm mới rồi thử lại."
+  "transport": "Không thể xác nhận kết quả. Làm mới rồi thử lại.",
+  "install": "Cài đặt và bật",
+  "installing": "Đang cài đặt…",
+  "connect": "Kết nối tài khoản",
+  "builds-blocked": "Các gói này có tập lệnh cài đặt mà pnpm chưa chạy. Sau khi được cho phép, các tập lệnh sẽ chạy tại đây với quyền của bạn và quyền này được lưu trong profile này. Chỉ cho phép các gói bạn tin tưởng.",
+  "approveBuilds": "Cho phép các tập lệnh này và thử lại",
+  "install-failed": "Không thể cài đặt. Thử lại, hoặc cài từ Trình kết nối trong trang Plugin."
 }
