@@ -1,5 +1,5 @@
 entries=728
-EN KEYS=5432
+EN KEYS=5435
 namespaces=91
 account.notifications|de = 1
 account.notifications|en = 1
@@ -129,14 +129,14 @@ cuaActions|ja = 69
 cuaActions|pt = 69
 cuaActions|ru = 69
 cuaActions|zh = 69
-cuaPermissions|de = 66
-cuaPermissions|en = 66
-cuaPermissions|es = 66
-cuaPermissions|fr = 66
-cuaPermissions|ja = 66
-cuaPermissions|pt = 66
-cuaPermissions|ru = 66
-cuaPermissions|zh = 66
+cuaPermissions|de = 69
+cuaPermissions|en = 69
+cuaPermissions|es = 69
+cuaPermissions|fr = 69
+cuaPermissions|ja = 69
+cuaPermissions|pt = 69
+cuaPermissions|ru = 69
+cuaPermissions|zh = 69
 deepseekChatImport|de = 56
 deepseekChatImport|en = 56
 deepseekChatImport|es = 56
@@ -809,7 +809,6 @@ dsh-creation-recommendations: NO locale.register site
 dsh-credentials: NO locale.register site
 dsh-credentials-local: NO locale.register site
 dsh-cua-animations: NO locale.register site
-dsh-cua-bundle: NO locale.register site
 dsh-cua-macos: NO locale.register site
 dsh-cua-mcp: NO locale.register site
 dsh-deepseek-account: NO locale.register site

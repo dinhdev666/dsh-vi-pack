@@ -62,7 +62,7 @@
   "general.currentVersion": "Phiên bản hiện tại: {version}",
   "developerTools.title": "Hiện chế độ xem mã",
   "developerTools.error": "Không thể lưu. Vui lòng thử lại.",
-  "developerTools.description": "Hiện diễn biến, diff mã và mọi preset Agent",
+  "developerTools.description": "Hiện diễn biến, diff mã và mọi preset agent",
   "connection.error": "Mất kết nối",
   "connection.connecting": "Đang kết nối lại",
   "connection.connected": "Đã kết nối",

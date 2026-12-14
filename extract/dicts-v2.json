@@ -33780,6 +33780,9 @@
   "ns": "cuaPermissions",
   "locale": "en",
   "dict": {
+   "computerUse": "Computer use",
+   "computerUseDescription": "Allow the agent to directly control applications on your computer.",
+   "enableComputerUse": "Enable computer use",
    "intro": "Automate actions in apps you choose, often in the background without bringing them to the foreground. {caution}",
    "introCaution": "Make sure the app allows automation, and use caution.",
    "ptcRecommendation": "We recommend using PTC mode so the agent can operate apps and call other tools in the same program. You can set it as the default in Settings → Agent presets.",
@@ -33853,6 +33856,9 @@
   "ns": "cuaPermissions",
   "locale": "zh",
   "dict": {
+   "computerUse": "自动电脑操作",
+   "computerUseDescription": "允许智能体直接操作电脑上的应用程序。",
+   "enableComputerUse": "启用自动电脑操作",
    "intro": "自动化操作你选定的应用程序，且大多数情况下无需将应用切到前台。{caution}",
    "introCaution": "请确保目标应用允许自动化操作，并注意操作风险。",
    "ptcRecommendation": "建议配合 PTC 模式使用，让智能体在同一段代码中完成应用操作并调用其他工具。可在“设置 → Agent 预设”中将其设为默认。",
@@ -33926,6 +33932,9 @@
   "ns": "cuaPermissions",
   "locale": "ja",
   "dict": {
+   "computerUse": "Computer Use",
+   "computerUseDescription": "エージェントがパソコン上のアプリを直接操作できるようにします。",
+   "enableComputerUse": "コンピューター操作を有効にする",
    "intro": "あなたが選択したアプリを自動操作します。多くの場合、アプリを最前面に表示せずバックグラウンドで実行できます。{caution}",
    "introCaution": "対象アプリが自動操作を許可していることを確認のうえ、慎重に使用してください。",
    "ptcRecommendation": "同じプログラム内でアプリの操作と他のツールの呼び出しを行えるよう、PTC モードの使用をおすすめします。「設定 → エージェントプリセット」でデフォルトに設定できます。",
@@ -33999,6 +34008,9 @@
   "ns": "cuaPermissions",
   "locale": "es",
   "dict": {
+   "computerUse": "Uso de la computadora",
+   "computerUseDescription": "Permite que el agente controle directamente las aplicaciones de tu equipo.",
+   "enableComputerUse": "Activar el uso del ordenador",
    "intro": "Automatiza acciones en las aplicaciones que elijas, a menudo en segundo plano sin traerlas al primer plano. {caution}",
    "introCaution": "Asegúrate de que la aplicación permita la automatización y actúa con precaución.",
    "ptcRecommendation": "Recomendamos usar el modo PTC para que el agente pueda controlar aplicaciones y llamar a otras herramientas en el mismo programa. Puedes establecerlo como predeterminado en Configuración → Ajustes preestablecidos del agente.",
@@ -34072,6 +34084,9 @@
   "ns": "cuaPermissions",
   "locale": "fr",
   "dict": {
+   "computerUse": "Utilisation de l'ordinateur",
+   "computerUseDescription": "Permet à l’agent de contrôler directement les applications de votre ordinateur.",
+   "enableComputerUse": "Activer le contrôle de l’ordinateur",
    "intro": "Automatisez des actions dans les applications que vous choisissez, souvent en arrière-plan sans les mettre au premier plan. {caution}",
    "introCaution": "Assurez-vous que l’application autorise l’automatisation et restez prudent.",
    "ptcRecommendation": "Nous recommandons d’utiliser le mode PTC afin que l’agent puisse piloter des applications et appeler d’autres outils dans le même programme. Vous pouvez le définir par défaut dans Paramètres → Préréglages d'agent.",
@@ -34145,6 +34160,9 @@
   "ns": "cuaPermissions",
   "locale": "de",
   "dict": {
+   "computerUse": "Computernutzung",
+   "computerUseDescription": "Erlaubt dem Agenten, Anwendungen auf Ihrem Computer direkt zu bedienen.",
+   "enableComputerUse": "Computersteuerung aktivieren",
    "intro": "Automatisieren Sie Aktionen in von Ihnen gewählten Apps, oft im Hintergrund, ohne sie in den Vordergrund zu holen. {caution}",
    "introCaution": "Stellen Sie sicher, dass die App Automatisierung erlaubt, und gehen Sie vorsichtig vor.",
    "ptcRecommendation": "Wir empfehlen den PTC-Modus, damit der Agent Anwendungen bedienen und andere Werkzeuge im selben Programm aufrufen kann. Sie können ihn unter Einstellungen → Agentenvoreinstellungen als Standard festlegen.",
@@ -34218,6 +34236,9 @@
   "ns": "cuaPermissions",
   "locale": "ru",
   "dict": {
+   "computerUse": "Использование компьютера",
+   "computerUseDescription": "Позволяет агенту напрямую управлять приложениями на вашем компьютере.",
+   "enableComputerUse": "Включить управление компьютером",
    "intro": "Автоматизируйте действия в выбранных вами приложениях, часто в фоновом режиме без вывода их на передний план. {caution}",
    "introCaution": "Убедитесь, что приложение разрешает автоматизацию, и соблюдайте осторожность.",
    "ptcRecommendation": "Рекомендуем использовать режим PTC, чтобы агент мог управлять приложениями и вызывать другие инструменты в одной программе. Его можно сделать режимом по умолчанию в разделе «Настройки → Настройки агента».",
@@ -34291,6 +34312,9 @@
   "ns": "cuaPermissions",
   "locale": "pt",
   "dict": {
+   "computerUse": "Uso do computador",
+   "computerUseDescription": "Permite que o agente controle diretamente os aplicativos do seu computador.",
+   "enableComputerUse": "Ativar o uso do computador",
    "intro": "Automatize ações nos aplicativos que você escolher, muitas vezes em segundo plano sem trazê-los para o primeiro plano. {caution}",
    "introCaution": "Certifique-se de que o aplicativo permite automação e proceda com cautela.",
    "ptcRecommendation": "Recomendamos usar o modo PTC para que o agente possa operar aplicativos e chamar outras ferramentas no mesmo programa. Você pode defini-lo como padrão em Configurações → Predefinições de agente.",

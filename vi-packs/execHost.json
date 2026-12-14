@@ -19,8 +19,8 @@
   "switchFailed": "Không thể dùng {host}. Hãy kiểm tra rằng host thực thi vẫn khả dụng và thử lại.",
   "localFailed": "Không thể quay lại máy cục bộ. Hãy thử lại.",
   "localUnavailable": "Không thể quay lại máy cục bộ. Host này không ghi nhận được nơi lệnh gọi công cụ chạy.",
-  "refusedUse": "Không thể dùng {host}, và Phiên này không thể thay đổi nơi các lệnh gọi công cụ chạy. Hãy bắt đầu Phiên mới để chọn host thực thi.",
-  "refusedLocal": "Không thể quay lại máy cục bộ. Phiên này không thể thay đổi nơi các lệnh gọi công cụ chạy. Hãy bắt đầu Phiên mới.",
+  "refusedUse": "Không thể dùng {host}, và phiên này không thể thay đổi nơi các lệnh gọi công cụ chạy. Hãy bắt đầu phiên mới để chọn host thực thi.",
+  "refusedLocal": "Không thể quay lại máy cục bộ. Phiên này không thể thay đổi nơi các lệnh gọi công cụ chạy. Hãy bắt đầu phiên mới.",
   "invalidSelection": "Không thể dùng {host}. Host thực thi hoặc thư mục đó không còn khả dụng; hãy mở lại menu và chọn lại.",
   "aliasConflict": "Không thể dùng {host}. Tên host thực thi trùng với bí danh máy cục bộ; hãy thay đổi cấu hình host."
 }

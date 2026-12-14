@@ -16,10 +16,6 @@
     "title": "Dịch vụ điều khiển máy tính",
     "description": "Quản lý quyền truy cập ứng dụng, quyền hạn và việc thực thi công cụ có ghi log cho điều khiển máy tính."
   },
-  "@deepseek-ai/dsh-cua-bundle": {
-    "title": "Computer Use",
-    "description": "Cho phép agent điều khiển trực tiếp các ứng dụng trên máy tính của bạn."
-  },
   "@deepseek-ai/dsh-deepseek-account": {
     "title": "Tài khoản DeepSeek"
   },
@@ -79,8 +75,8 @@
     "description": "Đọc yêu cầu thay đổi GitHub cho đăng ký forge qua gh CLI trên máy chủ."
   },
   "@deepseek-ai/dsh-experimental-forge-session": {
-    "title": "Yêu cầu thay đổi của Phiên",
-    "description": "Liên kết yêu cầu thay đổi với Phiên đã tạo, đẩy hoặc theo dõi chúng, và theo dõi trạng thái."
+    "title": "Yêu cầu thay đổi của phiên",
+    "description": "Liên kết yêu cầu thay đổi với phiên đã tạo, đẩy hoặc theo dõi chúng, và theo dõi trạng thái."
   },
   "@deepseek-ai/dsh-experimental-inspector": {
     "title": "Trình kiểm tra NodeJS",
@@ -91,8 +87,8 @@
     "description": "Dùng để xử lý sự cố: xem những gì DSH đã ghi cho một phiên trong Nhật ký phiên, xem thống kê từng lượt và từng bước trong thẻ Thống kê, duyệt cây Slot trực tiếp trong thẻ Slot, và gỡ lỗi backend DSH trong Chrome DevTools."
   },
   "@deepseek-ai/dsh-experimental-liveshare": {
-    "title": "Chia sẻ Phiên LiveShare",
-    "description": "Chia sẻ Phiên hiện tại với đồng nghiệp, người đó có thể điều khiển trong trình duyệt, chỉnh sửa tệp trong không gian làm việc được cấp khi chia sẻ cho phép ghi, hoặc rẽ nhánh Phiên riêng từ lịch sử hoàn chỉnh."
+    "title": "Chia sẻ phiên LiveShare",
+    "description": "Chia sẻ phiên hiện tại với đồng nghiệp, người đó có thể điều khiển trong trình duyệt, chỉnh sửa tệp trong không gian làm việc được cấp khi chia sẻ cho phép ghi, hoặc rẽ nhánh phiên riêng từ lịch sử hoàn chỉnh."
   },
   "@deepseek-ai/dsh-experimental-plugin-market-bundle": {
     "title": "Chỉ mục plugin tuỳ chỉnh",

@@ -163,7 +163,7 @@
     "ns": "cuaPermissions",
     "pkg": "dsh-cua",
     "file": "cuaPermissions.json",
-    "keys": 66,
+    "keys": 69,
     "maxLength": 353,
     "longestKey": "approvalRiskNotice",
     "multiLineKeys": 1,

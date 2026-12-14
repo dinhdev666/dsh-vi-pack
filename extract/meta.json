@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.3.0-rc.1",
+  "appVersion": "0.3.0-rc.2",
   "packages": [
     {
       "name": "@deepseek-ai/cordis-plugin-timer",
@@ -1016,17 +1016,6 @@
       "description": {
         "en": "Show a border and virtual pointer on the windows that computer use operates.",
         "zh": "在智能体操作的窗口上显示高亮边框与虚拟指针。"
-      }
-    },
-    {
-      "name": "@deepseek-ai/dsh-cua-bundle",
-      "title": {
-        "en": "Computer use",
-        "zh": "自动电脑操作"
-      },
-      "description": {
-        "en": "Allow the agent to directly control applications on your computer.",
-        "zh": "允许智能体直接操作电脑上的应用程序。"
       }
     },
     {

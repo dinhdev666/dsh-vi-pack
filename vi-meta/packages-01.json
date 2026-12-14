@@ -315,8 +315,8 @@
     "title": "Rút gọn kết quả công cụ"
   },
   "@deepseek-ai/dsh-computer-use": {
-    "title": "Sổ đăng ký nhà cung cấp Computer Use",
-    "description": "Đăng ký nhà cung cấp Computer Use theo tên, mỗi tên một nhà cung cấp."
+    "title": "Sổ đăng ký nhà cung cấp điều khiển máy tính",
+    "description": "Đăng ký nhà cung cấp điều khiển máy tính theo tên, mỗi tên một nhà cung cấp."
   },
   "@deepseek-ai/dsh-config-editor": {
     "title": "Chỉnh sửa cấu hình plugin"

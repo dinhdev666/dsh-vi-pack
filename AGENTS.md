@@ -46,8 +46,8 @@ six different kinds of files, and each has a different edit policy:
    (`<repository-url>#path:/plugin`), which downloads this folder alone;
    `node tools/validate/manifest.ts` keeps the two in sync.
 
-Current baseline: **91 namespaces, 5,432 keys**, plus **316 package titles and 121 descriptions**
-(314 and 121 distinct English strings — two pairs of packages share one English title, and the
+Current baseline: **91 namespaces, 5,435 keys**, plus **315 package titles and 120 descriptions**
+(313 and 120 distinct English strings — two pairs of packages share one English title, and the
 overlay keys translations by that English string) and **3 Host reason texts**. Treat any deviation
 from these numbers as a signal to investigate, not to "fix" by editing counts in prose.
 

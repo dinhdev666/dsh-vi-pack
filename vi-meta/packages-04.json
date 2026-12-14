@@ -34,7 +34,7 @@
   },
   "@deepseek-ai/dsh-client-ui-exec-host": {
     "title": "Giao diện máy chủ thực thi",
-    "description": "Thêm tuỳ chọn Phiên mới để chạy lệnh gọi công cụ của phiên trên một máy chủ thực thi đã đăng ký, trong thư mục đã chọn."
+    "description": "Thêm tuỳ chọn phiên mới để chạy lệnh gọi công cụ của phiên trên một máy chủ thực thi đã đăng ký, trong thư mục đã chọn."
   },
   "@deepseek-ai/dsh-client-ui-office-frame-forwarding": {
     "title": "Xem trước Office gốc",
