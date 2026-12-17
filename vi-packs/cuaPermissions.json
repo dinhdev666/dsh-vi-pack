@@ -8,7 +8,7 @@
   "providerLookupFailed": "Không xác định được nhà cung cấp điều khiển máy tính: {message}",
   "approvalRisks": "Rủi ro",
   "approvalRiskTitle": "Rủi ro khi điều khiển máy tính",
-  "approvalRiskNotice": "Agent chỉ có thể truy cập những ứng dụng bạn phê duyệt, và có thể đọc cùng điều khiển chúng ở chế độ nền.\n\nTrò chơi trực tuyến, ứng dụng nhắn tin và các ứng dụng khác có thể hạn chế tự động hóa. Vi phạm quy định của họ có thể khiến tài khoản của bạn với ứng dụng đó bị tạm ngưng hoặc cấm.\n\nBạn tự chịu rủi ro khi tiếp tục. Để dừng điều khiển tự động bất cứ lúc nào, hãy nhấn Dừng trong DeepSeek Harness.",
+  "approvalRiskNotice": "Agent chỉ có thể truy cập những ứng dụng bạn phê duyệt, và có thể đọc cũng như điều khiển chúng ở chế độ nền.\n\nTrò chơi trực tuyến, ứng dụng nhắn tin và các ứng dụng khác có thể hạn chế tự động hóa. Vi phạm quy định của họ có thể khiến tài khoản của bạn với ứng dụng đó bị tạm ngưng hoặc cấm.\n\nBạn tự chịu rủi ro khi tiếp tục. Để dừng điều khiển tự động bất cứ lúc nào, hãy nhấn Dừng trong DeepSeek Harness.",
   "title": "Quyền hệ thống",
   "permissionsIntro": "Điều khiển máy tính cần các quyền hệ thống sau để chạy:",
   "preferencesTitle": "Tùy chọn",
@@ -67,5 +67,18 @@
   "apps.section": "Điều khiển máy tính",
   "apps.active": "Hoạt động",
   "apps.idle": "Rảnh",
-  "apps.finished": "Đã kết thúc"
+  "apps.finished": "Đã kết thúc",
+  "firstUse.title": "Tính năng mới: điều khiển máy tính",
+  "firstUse.lead": "DeepSeek Harness giờ có thể điều khiển ứng dụng trên máy tính thay bạn.",
+  "firstUse.macosPermissions": "Điều khiển máy tính cần quyền Trợ năng và Ghi màn hình. Hãy mở Cài đặt plugin và cấp các quyền này trước khi bắt đầu.",
+  "firstUse.approvalLabel": "Phê duyệt theo ứng dụng",
+  "firstUse.approvalBody": "Mỗi ứng dụng đều cần bạn phê duyệt trước khi agent truy cập.",
+  "firstUse.backgroundLabel": "Ưu tiên chạy nền",
+  "firstUse.backgroundBody": "Các thao tác sẽ chạy nền khi có thể và không chiếm chuột hay bàn phím của bạn trừ khi bạn cho phép.",
+  "firstUse.stopLabel": "Dừng bất cứ lúc nào",
+  "firstUse.stopBody": "Nhấn Dừng trong cuộc trò chuyện để dừng mọi thao tác.",
+  "firstUse.settingsHint": "Trong Plugin → Điều khiển máy tính, bạn có thể bật hoặc tắt tính năng này và cấu hình quyền ứng dụng cũng như các tùy chọn.",
+  "firstUse.openSettings": "Cài đặt plugin",
+  "firstUse.acknowledge": "Đã hiểu",
+  "firstUse.acknowledgeCountdown": "Đã hiểu ({seconds}s)"
 }

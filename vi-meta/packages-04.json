@@ -90,7 +90,7 @@
   },
   "@deepseek-ai/dsh-exec-host": {
     "title": "Máy chủ thực thi",
-    "description": "Chạy hàm trên các máy chủ thực thi do nhà cung cấp đóng góp, với callback có kiểu về dsh gọi tới."
+    "description": "Chạy hàm trên các máy chủ thực thi do nhà cung cấp đóng góp, với callback được định kiểu gọi về dsh gốc."
   },
   "@deepseek-ai/dsh-exec-host-ssh": {
     "title": "Máy chủ thực thi qua SSH",
@@ -146,7 +146,7 @@
   },
   "@deepseek-ai/dsh-session-auto-resume": {
     "title": "Tự động tiếp tục phiên",
-    "description": "Sau khi khởi động lại, tiếp tục các phiên mà agent vẫn đang làm việc khi ứng dụng thoát. Mỗi phiên bắt đầu một lượt mới, tốn lệnh gọi mô hình, nên việc thoát không dừng công việc. Nếu ứng dụng thoát ngay sau khi khởi động, một thẻ ở góc trên bên phải sẽ hỏi trước nên tiếp tục phiên nào."
+    "description": "Sau khi khởi động lại, tiếp tục các phiên mà agent vẫn đang làm việc khi ứng dụng thoát. Mỗi phiên bắt đầu một lượt mới, tốn lệnh gọi mô hình, nên việc thoát không dừng công việc. Nếu lần trước ứng dụng thoát ngay sau khi khởi động, một thẻ ở góc trên bên phải sẽ hỏi trước nên tiếp tục phiên nào."
   },
   "@deepseek-ai/dsh-session-data-persisted": {
     "title": "Dữ liệu phiên bền vững"
@@ -162,7 +162,7 @@
     "description": "Cho plugin Host quyền riêng trình bày khung hình GPU trong cửa sổ Desktop và mở cầu nối texture của trình kết xuất cho plugin Client."
   },
   "@deepseek-ai/dsh-speech-to-text-deepseek": {
-    "title": "Nhận dạng đám mây DeepSeek",
+    "title": "Nhận dạng giọng nói qua đám mây DeepSeek",
     "description": "Chuyển bản ghi âm thành văn bản bằng dịch vụ đám mây DeepSeek qua đăng nhập tài khoản hoặc API key DeepSeek."
   },
   "@deepseek-ai/dsh-text-to-speech": {

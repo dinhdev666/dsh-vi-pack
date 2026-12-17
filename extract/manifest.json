@@ -43,11 +43,11 @@
     "ns": "approval",
     "pkg": "dsh-client-ui-approval",
     "file": "approval.json",
-    "keys": 8,
+    "keys": 9,
     "maxLength": 45,
     "longestKey": "escalation",
     "multiLineKeys": 0,
-    "placeholderKeys": 1
+    "placeholderKeys": 2
   },
   {
     "ns": "chat",
@@ -163,11 +163,11 @@
     "ns": "cuaPermissions",
     "pkg": "dsh-cua",
     "file": "cuaPermissions.json",
-    "keys": 69,
+    "keys": 82,
     "maxLength": 353,
     "longestKey": "approvalRiskNotice",
     "multiLineKeys": 1,
-    "placeholderKeys": 10
+    "placeholderKeys": 11
   },
   {
     "ns": "deepseekChatImport",
@@ -433,11 +433,11 @@
     "ns": "question",
     "pkg": "dsh-client-ui-user-questions",
     "file": "question.json",
-    "keys": 31,
+    "keys": 32,
     "maxLength": 65,
     "longestKey": "error.resubmit",
     "multiLineKeys": 0,
-    "placeholderKeys": 2
+    "placeholderKeys": 3
   },
   {
     "ns": "read-aloud",

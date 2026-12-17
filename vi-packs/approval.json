@@ -3,6 +3,7 @@
   "detail.aria": "Chi tiết phê duyệt",
   "escalation": "Công cụ {toolName} yêu cầu thực thi đặc quyền",
   "reject": "Từ chối",
+  "rejectCountdown": "Từ chối ({seconds}s)",
   "allow": "Cho phép",
   "allowOnce": "Cho phép một lần",
   "rememberChoice": "Ghi nhớ lựa chọn của tôi",

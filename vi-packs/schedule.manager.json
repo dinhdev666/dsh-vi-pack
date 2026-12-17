@@ -208,7 +208,7 @@
   "rule.unsaved": "Thay đổi chưa lưu",
   "rule.save": "Lưu thay đổi",
   "rule.saving": "Đang lưu…",
-  "rule.invalid": "Chỉnh sửa quy tắc tùy chọn, chọn một lựa chọn lặp lại khác, hoặc yêu cầu agent sửa nó.",
+  "rule.invalid": "Chỉnh sửa quy tắc tùy chỉnh, chọn một tùy chọn lặp lại khác hoặc yêu cầu agent sửa quy tắc.",
   "rule.invalidTitle": "Dùng tên tác vụ từ 1–120 ký tự.",
   "rule.invalidInterval": "Nhập một số nguyên ít nhất là 1 cho khoảng lặp.",
   "rule.requiredWeekday": "Chọn ít nhất một thứ trong tuần.",

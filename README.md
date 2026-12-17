@@ -4,7 +4,7 @@ Gói ngôn ngữ tiếng Việt cho **DeepSeek Harness (DSH)**: thêm `Tiếng V
 **Settings → General → Language** và dịch giao diện bằng bộ từ điển phủ toàn bộ namespace locale
 mà Harness phát hành.
 
-- **91 namespace, 5.435 khóa** trên 76 gói client của DSH.
+- **91 namespace, 5.450 khóa** trên 76 gói client của DSH.
 - **315 tiêu đề và 120 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
   *More* của các gói chưa cài) và **Settings → Plugins → Built-in plugins**. Phần chữ này do Host
   dựng từ `locale/en.json` của từng gói nên không nằm trong namespace nào; gói ngôn ngữ bổ sung bản
@@ -175,7 +175,7 @@ gói, việc dọn dẹp effect, và trường hợp chunk không nạp được
   namespace; biến thể theo ngữ cảnh là hợp lệ nên đây là gợi ý để xem lại, không phải lỗi.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
-Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.2** — 91/91 namespace dịch đủ 5.435 khóa;
+Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.4** — 91/91 namespace dịch đủ 5.450 khóa;
 315/315 tiêu đề, 120/120 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
 `tools/validate/meta.ts`, `tools/build/client.ts` và `tools/test/client.ts` đều qua.
 

@@ -41,7 +41,7 @@
   "unreachable-host": "Không thể dùng địa chỉ này để đăng nhập từ thiết bị khác; hãy cấu hình một địa chỉ truy cập được, chẳng hạn địa chỉ LAN hoặc địa chỉ công khai hay VPN đã cấu hình.",
   "untrusted-host": "Hãy thêm địa chỉ này vào danh sách máy chủ tin cậy của Host trước khi dùng một trong hai cách đăng nhập.",
   "loadFailed": "Không thể tải cài đặt kết nối từ xa. Hãy thử lại.",
-  "createFailed": "Không thể xác nhận việc tạo mã. Mã cũ có thể vẫn hợp lệ; tạo mã mới sẽ thay thế mã đó.",
+  "createFailed": "Không thể xác nhận việc tạo mã. Mã vừa yêu cầu có thể vẫn còn hiệu lực; tạo mã mới sẽ thay thế mã đó.",
   "cancelFailed": "Không thể xác nhận việc hủy. Mã này có thể vẫn dùng được; hãy thử hủy lại.",
   "statusFailed": "Không thể xác nhận trạng thái của mã này. Mã có thể vẫn dùng được; hãy thử lại hoặc hủy."
 }

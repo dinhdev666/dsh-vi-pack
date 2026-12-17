@@ -144,7 +144,7 @@
   },
   "@deepseek-ai/dsh-client-ui-creation-recommendations": {
     "title": "Thẻ trang cá nhân hoá",
-    "description": "Hiển thị thẻ đề xuất sau câu trả lời với lựa chọn vị trí, tiến trình tạo, hoàn tác và khôi phục."
+    "description": "Hiển thị thẻ đề xuất sau câu trả lời với lựa chọn vị trí, tiến độ tạo, hoàn tác và khôi phục."
   },
   "@deepseek-ai/dsh-client-ui-deliverables": {
     "title": "Hiển thị thay đổi tệp và sản phẩm bàn giao"

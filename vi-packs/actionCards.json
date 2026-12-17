@@ -6,7 +6,7 @@
   "unavailable": "Hành động này không khả dụng. Kiểm tra plugin trong trang Plugin.",
   "transport": "Không thể xác nhận kết quả. Kết nối lại và kiểm tra thẻ trước khi thử lại.",
   "settings.title": "Đề xuất cá nhân hóa",
-  "settings.description": "Hiển thị thẻ đề xuất bên dưới câu trả lời cho những gì bạn muốn ở DSH",
+  "settings.description": "Hiển thị thẻ đề xuất bên dưới câu trả lời cho những gì bạn muốn thực hiện trên DSH",
   "settings.details": "Khi bạn muốn một trang hoặc công cụ nhỏ có thể giữ lại, nó đề xuất một trang cá nhân hóa mới, được tạo trong nền sau khi bạn chọn Tạo; khi bạn hỏi cách làm một việc trong ứng dụng này hoặc nói rằng thiếu một khả năng, nó đề xuất plugin tích hợp cung cấp khả năng đó, được bật khi bạn chọn Bật.",
   "settings.detailsLabel": "Giới thiệu về đề xuất cá nhân hóa",
   "settings.error": "Không thể lưu. Vui lòng thử lại."

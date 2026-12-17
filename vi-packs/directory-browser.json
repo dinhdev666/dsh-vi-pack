@@ -1,6 +1,6 @@
 {
   "browser.title": "Chọn thư mục không gian làm việc",
-  "browser.home": "Mở đầu",
+  "browser.home": "Thư mục chính",
   "browser.newFolder": "Thư mục mới",
   "browser.folderName": "Tên thư mục",
   "browser.createIn": "Thư mục mới trong \"{name}\"",

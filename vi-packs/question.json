@@ -6,6 +6,7 @@
   "status.sent": "Đã gửi trả lời; bảng không thể đóng.",
   "wait.takeTime": "Thêm thời gian",
   "wait.countdown": "Tiếp tục sau {seconds} giây",
+  "wait.rejectCountdown": "Từ chối sau {seconds} giây",
   "wait.paused": "Đã tạm dừng · còn {seconds} giây",
   "wait.held": "Đang chờ bạn trả lời",
   "wait.continued": "Công việc đã tiếp tục — bạn vẫn có thể trả lời",

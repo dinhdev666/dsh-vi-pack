@@ -35,8 +35,8 @@
     "description": "Cung cấp khả năng chuyển giọng nói thành văn bản cho client trên trình duyệt."
   },
   "@deepseek-ai/dsh-experimental-auto-review": {
-    "title": "Xem xét uỷ quyền tự động",
-    "description": "Thêm chế độ truy cập Xem xét tự động: trước mỗi lệnh gọi công cụ, một mô hình đối chiếu với yêu cầu của bạn, chạy các lệnh gọi được phép ngay và giữ các lệnh bị từ chối để bạn phê duyệt."
+    "title": "Tự động xem xét uỷ quyền",
+    "description": "Thêm chế độ truy cập Tự động xem xét: trước mỗi lệnh gọi công cụ, một mô hình đối chiếu với yêu cầu của bạn, chạy các lệnh gọi được phép ngay và giữ các lệnh bị từ chối để bạn phê duyệt."
   },
   "@deepseek-ai/dsh-experimental-badge-skill-bundle": {
     "title": "Kỹ năng huy hiệu DSH",
@@ -44,7 +44,7 @@
   },
   "@deepseek-ai/dsh-experimental-client-ui-cot-translation": {
     "title": "Dịch máy phần suy luận",
-    "description": "Hiển thị phần suy luận được mở rộng bằng ngôn ngữ khác nhờ dịch máy."
+    "description": "Hiển thị bản dịch máy của phần suy luận đã mở rộng sang ngôn ngữ khác."
   },
   "@deepseek-ai/dsh-experimental-client-ui-forge": {
     "title": "Bảng yêu cầu thay đổi",
@@ -52,7 +52,7 @@
   },
   "@deepseek-ai/dsh-experimental-client-ui-stats": {
     "title": "Xem thống kê",
-    "description": "Hiển thị ngữ cảnh, thời gian, bộ nhớ đệm và chi phí công cụ cho từng lượt và từng bước bên cạnh Chat."
+    "description": "Hiển thị ngữ cảnh, thời gian, bộ nhớ đệm và chi phí công cụ của từng lượt và từng bước bên cạnh Trò chuyện."
   },
   "@deepseek-ai/dsh-experimental-client-ui-voice-input": {
     "title": "Ghi âm giọng nói",
@@ -72,7 +72,7 @@
   },
   "@deepseek-ai/dsh-experimental-forge-github": {
     "title": "Yêu cầu thay đổi GitHub",
-    "description": "Đọc yêu cầu thay đổi GitHub cho đăng ký forge qua gh CLI trên máy chủ."
+    "description": "Đọc yêu cầu thay đổi GitHub cho sổ đăng ký forge qua gh CLI trên máy chủ."
   },
   "@deepseek-ai/dsh-experimental-forge-session": {
     "title": "Yêu cầu thay đổi của phiên",

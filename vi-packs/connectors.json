@@ -124,7 +124,7 @@
   "import.risk": "Sau khi nhập, DSH sẽ chạy “{commands}” trên máy này với quyền người dùng của bạn, bên ngoài sandbox. Chỉ nhập những lệnh bạn tin tưởng.",
   "import.riskSeparator": "”, “",
   "import.acknowledge": "Tôi hiểu những lệnh này chạy với quyền của tôi",
-  "import.confirm": "Nhập {count}",
+  "import.confirm": "Nhập {count} máy chủ",
   "import.importing": "Đang nhập…",
   "import.done": "Xong",
   "import.outcome.imported": "Đã nhập.",

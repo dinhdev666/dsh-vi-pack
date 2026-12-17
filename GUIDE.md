@@ -100,6 +100,8 @@ Package titles and descriptions are a separate file family: `extract/meta.json` 
 | Secret | bí mật |
 | Session inspector | trình kiểm tra phiên |
 | Diff | diff |
+| Stage (Git) | chỉ mục (đưa vào chỉ mục) |
+| Computer use | điều khiển máy tính |
 | Usage | mức sử dụng |
 | Default | mặc định |
 | Enabled / Disabled | bật / tắt |

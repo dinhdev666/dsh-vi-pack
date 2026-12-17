@@ -14,7 +14,7 @@
   "filter.title": "Lọc theo loại",
   "filter.input": "Nhập từ khóa",
   "filter.placeholder": "Nhập một đoạn, ví dụ delta",
-  "filter.help": "Khớp chứa (*keyword*). Enter để xác nhận; Esc để hủy.",
+  "filter.help": "Khớp chứa (*từ khóa*). Enter để xác nhận; Esc để hủy.",
   "filter.candidates": "Gợi ý loại",
   "filter.loading": "Đang tìm gợi ý…",
   "filter.failed": "Không thể tải gợi ý loại.",

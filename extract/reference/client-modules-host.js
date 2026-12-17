@@ -903,7 +903,7 @@ var ClientModuleRegistry = class extends Service {
 	constructor(ctx) {
 		super(ctx, "clientModules");
 		const { version } = createRequire(import.meta.url)("../package.json");
-		const commit = "7196f87";
+		const commit = "63fc956";
 		this.release = {
 			version,
 			commit

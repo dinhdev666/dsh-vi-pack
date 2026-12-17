@@ -17,7 +17,7 @@
   "subagentDepthOverride": "Nếu một công cụ tự định nghĩa độ sâu đệ quy tối đa, cài đặt đó sẽ được ưu tiên.",
   "subagentMaxActive": "Giới hạn song song của agent con",
   "subagentCapacityHelpLabel": "Về giới hạn song song của agent con",
-  "subagentCapacityHelp": "Tổng số agent con đang hoạt động dưới cùng một agent chính, trên mọi cấp đệ quy. Không tính Agent chính. Các yêu cầu khởi động mới sẽ bị từ chối khi đạt giới hạn.",
+  "subagentCapacityHelp": "Tổng số agent con đang hoạt động dưới cùng một agent chính, trên mọi cấp đệ quy. Không tính agent chính. Các yêu cầu khởi động mới sẽ bị từ chối khi đạt giới hạn.",
   "subagentDepthInvalid": "Nhập một số nguyên từ 0 trở lên.",
   "subagentCapacityInvalid": "Nhập một số nguyên từ 1 trở lên.",
   "subagentModelSelectionTitle": "Chọn mô hình",

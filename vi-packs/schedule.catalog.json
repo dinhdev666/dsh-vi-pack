@@ -74,5 +74,5 @@
   "relative.future": "sau {value} {unit}",
   "relative.overdue": "quá hạn {value} {unit}",
   "mark.aria": "{count} tác vụ tự động",
-  "hover.more": "thêm {count}"
+  "hover.more": "{count} mục nữa"
 }

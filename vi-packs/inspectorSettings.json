@@ -19,7 +19,7 @@
   "stallMaxCapture": "Ghi nhận treo đang diễn ra sau (ms)",
   "stallMaxCaptureHint": "Một lần treo thường được ghi nhận khi kết thúc. Nếu vẫn đang diễn ra sau khoảng thời gian này, nó được ghi nhận ngay tại thời điểm đó mà không chờ kết thúc.",
   "maxStallProfiles": "Số bản ghi giữ lại",
-  "maxStallProfilesHint": "Số bản ghi tối đa mà trình kiểm tra giữ lại, tối đa {max}; giảm giá trị này sẽ xóa các bản ghi cũ nhất.",
+  "maxStallProfilesHint": "Số bản ghi mà trình kiểm tra giữ lại, tối đa {max}; giảm giá trị này sẽ xóa các bản ghi cũ nhất.",
   "invalidDuration": "Nhập số nguyên mili giây, tối thiểu 1, hoặc để trống để dùng giá trị mặc định.",
   "invalidMaxProfiles": "Nhập số nguyên từ 1 đến {max}, hoặc để trống để dùng giá trị mặc định.",
   "overridden": "Đã ghi đè",

@@ -34,7 +34,7 @@
   },
   "@deepseek-ai/dsh-plugin-recommendations": {
     "title": "Đề xuất plugin",
-    "description": "Khi bạn hỏi cách làm điều gì trong ứng dụng này hoặc nói thiếu một khả năng, đề xuất plugin tích hợp cung cấp nó bên dưới câu trả lời; Bật sẽ bật cho mọi cuộc hội thoại, và bạn có thể tắt trên trang Plugin."
+    "description": "Khi bạn hỏi cách làm điều gì trong ứng dụng này hoặc nói thiếu một khả năng, đề xuất plugin tích hợp cung cấp nó bên dưới câu trả lời; nhấn Bật sẽ kích hoạt plugin cho mọi cuộc hội thoại, và bạn có thể tắt trên trang Plugin."
   },
   "@deepseek-ai/dsh-ptc-runtime-node": {
     "title": "Runtime PTC trên Node"
@@ -167,7 +167,7 @@
     "title": "Shell thường trực"
   },
   "@deepseek-ai/dsh-terminal-panel": {
-    "title": "Phần nền terminal thanh bên",
+    "title": "Backend terminal thanh bên",
     "description": "Chạy các terminal thường trực của agent thành thẻ trên thanh bên để người dùng theo dõi và tiếp quản, đồng thời cho agent đọc terminal của chính người dùng."
   },
   "@deepseek-ai/dsh-time-context": {
