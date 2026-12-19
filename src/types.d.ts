@@ -44,7 +44,7 @@ interface Language {
   fallback: string
 }
 
-/** The translation data `tools/build/client.ts` prepends to the browser half. */
+/** The translation data `tools/build/client.ts` emits in the lazy chunk loaded by the browser half. */
 interface BundleData {
   DICTIONARIES: Record<string, NamespaceDict>
   HOST_TEXT: Record<string, string>
@@ -74,10 +74,4 @@ interface ClientRequire {
 interface ModuleDefinition {
   id: string
   factory: (require: ClientRequire) => BundleExports
-}
-
-/** One effect the bundle created, with the label it was created under. */
-interface LocaleEffect {
-  label: string
-  dispose: () => void
 }

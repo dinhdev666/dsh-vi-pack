@@ -40,13 +40,13 @@ function createLocaleStub(): {
   catalog: Map<string, CatalogLanguage>
   dicts: Map<string, Map<string, NamespaceDict>>
   registered: string[]
-  effects: LocaleEffect[]
+  effects: (() => void)[]
   state: { active: string }
 } {
   const catalog = new Map<string, CatalogLanguage>([['en', { id: 'en', label: 'English', fallback: undefined }]])
   const dicts = new Map<string, Map<string, NamespaceDict>>()
   const registered: string[] = []
-  const effects: LocaleEffect[] = []
+  const effects: (() => void)[] = []
   const state = { active: 'en' }
   const locale: LocaleService = {
     getLocale() {
@@ -80,7 +80,7 @@ function createLocaleStub(): {
     locale,
     effect(fn) {
       const dispose = fn()
-      effects.push({ label: 'smoke test', dispose })
+      effects.push(dispose)
       return dispose
     },
   }
@@ -263,7 +263,7 @@ assertOk(keyTotal === expectedTotal, `total keys ${keyTotal}`)
 assertOk(Object.values(exports.DICTIONARIES).every((d) => Object.values(d).every((v) => typeof v === 'string')), 'all values are strings')
 
 console.log('disposal')
-for (const effect of effects) effect.dispose()
+for (const dispose of effects) dispose()
 assertOk(!catalog.has('vi'), 'language removed after disposal')
 assertOk(locale.resolveText({ en: firstTitle }) === firstTitle, 'package text overlay removed after disposal')
 assertOk(

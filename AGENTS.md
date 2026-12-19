@@ -10,8 +10,8 @@ six different kinds of files, and each has a different edit policy:
 
 1. **`extract/` — generated, read-only.** Locale dictionaries pulled out of an installed DSH build
    (`app.asar`) plus derived artifacts (`manifest.json`, `dicts-v2.json`, `summary-v2.txt`,
-   `extract/en/*.json`, `meta.json`, `host-text.json`). Never hand-edit; regenerate with the scripts
-   in `tools/`.
+   `validation.txt`, `extract/en/*.json`, `meta.json`, `host-text.json`). Never hand-edit;
+   regenerate with the scripts in `tools/`.
    The `extract/reference/` subfolder is different: it holds read-only dumps of the upstream client
    bundles for maintainers (see its own `README.md`). No script generates or reads it.
 2. **`vi-packs/` — hand-written translation output.** One JSON file per namespace, mirroring
