@@ -62,13 +62,14 @@ for (const [ns, slot] of [...byNs].sort((a: [string, NsSlot], b: [string, NsSlot
   }
   writeJson(extractPath('en', fileNs + '.json'), slot.en)
   const lengths = enKeys.map((k) => slot.en![k].length)
+  const maxLength = Math.max(...lengths)
   manifest.push({
     ns,
     pkg: slot.pkg,
     file: fileNs + '.json',
     keys: enKeys.length,
-    maxLength: Math.max(...lengths),
-    longestKey: enKeys[lengths.indexOf(Math.max(...lengths))],
+    maxLength,
+    longestKey: enKeys[lengths.indexOf(maxLength)],
     multiLineKeys: enKeys.filter((k) => slot.en![k].includes('\n')).length,
     placeholderKeys: enKeys.filter((k) => placeholderKey(slot.en![k]).length > 0).length,
   })

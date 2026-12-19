@@ -34,6 +34,8 @@ const MODULE_ID = '@dinhdev666/dsh-vi-pack';
 const LANGUAGE = Object.freeze({ id: 'vi', label: 'Tiếng Việt', fallback: 'en' });
 /** The services this bundle injects. */
 const INJECT = ['locale'];
+/** One `{name}` interpolation placeholder in Host copy. */
+const HOST_PLACEHOLDER = /\{[A-Za-z_$][\w$]*\}/;
 /**
  * Translation data, bound once the chunk arrives.
  *
@@ -73,18 +75,18 @@ async function loadBundleData(require) {
  * so the pattern only captures the values and the translation re-inserts them.
  */
 function hostTextPattern(template) {
-    const token = /\{[A-Za-z_$][\w$]*\}/;
     let source = '^';
     let rest = template;
     for (;;) {
-        const at = rest.search(token);
-        if (at < 0) {
+        const token = HOST_PLACEHOLDER.exec(rest);
+        if (token === null) {
             source += escapeHostText(rest);
             break;
         }
+        const at = token.index;
         source += escapeHostText(rest.slice(0, at));
-        const name = rest.slice(at).match(token)[0].slice(1, -1);
-        const after = rest.slice(at + name.length + 2);
+        const name = token[0].slice(1, -1);
+        const after = rest.slice(at + token[0].length);
         source += after.length ? '(?<' + name + '>.*?)' : '(?<' + name + '>.*)';
         rest = after;
     }
@@ -101,7 +103,7 @@ function escapeHostText(text) {
  */
 function buildHostTextTemplates() {
     return Object.entries(HOST_TEXT)
-        .filter(([source]) => /\{[A-Za-z_$][\w$]*\}/.test(source))
+        .filter(([source]) => HOST_PLACEHOLDER.test(source))
         .map(([source, text]) => ({ pattern: hostTextPattern(source), text }));
 }
 /**

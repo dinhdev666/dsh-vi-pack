@@ -1,26 +1,23 @@
 // Extract package display metadata (title / description) from the installed DeepSeek Harness
 // build into extract/meta.json. Read-only generator: never hand-edit its output.
 //
-// Unlike tools/extract/dicts.ts, this script parses app.asar itself, because it walks every shipped
-// package's locale files instead of reading a mounted archive path. Plain `node` runs it.
+// Unlike tools/extract/dicts.ts, which reads through the asar-aware runtime, this script opens the
+// archive with the shared plain-Node reader because it walks every shipped package's locale files.
+// Plain `node` runs it.
 // Set DSH_APP_ASAR to the installed app.asar when DSH lives somewhere else.
 import fs from 'node:fs'
 import { extractPath, writeJson } from '../lib/repo.ts'
 import { openUpstreamArchive, UPSTREAM_ROOTS } from '../lib/asar.ts'
 import { readBinding } from '../lib/bundle-text.ts'
-import type { Value } from '../lib/bundle-text.ts'
+import type { ValueEntry } from '../lib/bundle-text.ts'
+import type { MetaPackage, MetaTextField } from '../lib/meta.ts'
 
 const OUT: string = extractPath()
 const { nodeAt, readFile } = openUpstreamArchive()
 
-/** Display text of one package: a language map that always carries `en`, plus `zh` when shipped. */
-type LanguageText = Record<string, string>
-
 /** One package row of extract/meta.json. */
-interface MetaEntry {
-  name: string
-  title?: LanguageText
-  description?: LanguageText
+interface MetaEntry extends Omit<MetaPackage, 'title'> {
+  title?: MetaTextField
   icon?: boolean
 }
 
@@ -41,14 +38,10 @@ interface LocaleFile {
   meta?: LocaleMeta
 }
 
-/** One `[key, value]` pair of an object literal read out of a bundle. */
-type ValueEntry = [string, Value]
-
-/** The entries of an object literal read out of a bundle. */
-type ValueEntries = ValueEntry[]
-
-/** A bundle value read for its `value` string before its kind has been checked. */
-type MaybeValue = (Value & { value?: unknown }) | undefined
+/** One named property of an object literal read out of a bundle. */
+function getProperty(entries: ValueEntry[], key: string): ValueEntry[1] | undefined {
+  return entries.find(([name]) => name === key)?.[1]
+}
 
 /** Read one package directory's display metadata, or undefined when it carries none. */
 function readMeta(dir: string): MetaEntry | undefined {
@@ -74,6 +67,11 @@ function readMeta(dir: string): MetaEntry | undefined {
 const packages: MetaEntry[] = []
 const seen = new Set<string>()
 
+/** Names of the child entries directly inside one archive directory. */
+function children(dir: string): string[] {
+  return Object.keys(nodeAt(dir)?.files ?? {})
+}
+
 /** Record one package directory and the demo packages its skills templates ship. */
 function collect(dir: string): void {
   const entry = readMeta(dir)
@@ -81,13 +79,11 @@ function collect(dir: string): void {
     seen.add(entry.name)
     packages.push(entry)
   }
-  const skills = nodeAt(`${dir}/skills`)
-  for (const skill of Object.keys(skills?.files ?? {})) {
-    const templates = nodeAt(`${dir}/skills/${skill}/templates`)
-    for (const template of Object.keys(templates?.files ?? {})) collect(`${dir}/skills/${skill}/templates/${template}`)
+  for (const skill of children(`${dir}/skills`)) {
+    const templatesDir = `${dir}/skills/${skill}/templates`
+    for (const template of children(templatesDir)) collect(`${templatesDir}/${template}`)
   }
-  const templates = nodeAt(`${dir}/templates`)
-  for (const template of Object.keys(templates?.files ?? {})) collect(`${dir}/templates/${template}`)
+  for (const template of children(`${dir}/templates`)) collect(`${dir}/templates/${template}`)
 }
 
 for (const root of UPSTREAM_ROOTS) {
@@ -118,30 +114,32 @@ function collectOnDemandCatalog(): MetaEntry[] {
   const entries: MetaEntry[] = []
   for (const row of catalog.items ?? []) {
     if (row?.kind !== 'object') continue
-    const name = row.entries.find(([key]: ValueEntry): boolean => key === 'packageName')?.[1]
+    const name = getProperty(row.entries, 'packageName')
     if (name?.kind !== 'string') continue
-    const meta = row.entries.find(([key]: ValueEntry): boolean => key === 'meta')?.[1]
+    const meta = getProperty(row.entries, 'meta')
     if (meta?.kind !== 'object') continue
     const entry: MetaEntry = { name: name.value }
     const title = mapOf(meta, 'title')
     const description = mapOf(meta, 'description')
     if (title) entry.title = title
     if (description) entry.description = description
-    if (typeof (meta.entries.find(([key]: ValueEntry): boolean => key === 'icon')?.[1] as MaybeValue)?.value === 'string') entry.icon = true
+    const icon = getProperty(meta.entries, 'icon')
+    if (icon && 'value' in icon && typeof icon.value === 'string') entry.icon = true
     if (entry.title || entry.description) entries.push(entry)
   }
   return entries
 }
 
 /** One language map inside `meta`, or undefined when absent. */
-function mapOf(meta: { entries: ValueEntries }, key: string): LanguageText | undefined {
-  const value = meta.entries.find(([k]: ValueEntry): boolean => k === key)?.[1]
+function mapOf(meta: { entries: ValueEntry[] }, key: string): MetaTextField | undefined {
+  const value = getProperty(meta.entries, key)
   if (value?.kind !== 'object') return undefined
-  const map: LanguageText = {}
+  const map: Record<string, string> = {}
   for (const [language, mapValue] of value.entries) {
     if (mapValue?.kind === 'string') map[language] = mapValue.value
   }
-  return typeof map.en === 'string' && map.en.trim() !== '' ? map : undefined
+  if (typeof map.en !== 'string' || map.en.trim() === '') return undefined
+  return { ...map, en: map.en }
 }
 
 packages.push(...collectOnDemandCatalog())
@@ -152,7 +150,7 @@ fs.mkdirSync(OUT, { recursive: true })
 writeJson(extractPath('meta.json'), { appVersion: version ?? null, packages })
 
 console.log(
-  `packages=${packages.length} titles=${packages.filter((p: MetaEntry): LanguageText | undefined => p.title).length} ` +
-    `descriptions=${packages.filter((p: MetaEntry): LanguageText | undefined => p.description).length} ` +
+  `packages=${packages.length} titles=${packages.filter((p: MetaEntry): MetaTextField | undefined => p.title).length} ` +
+    `descriptions=${packages.filter((p: MetaEntry): MetaTextField | undefined => p.description).length} ` +
     `zhTitles=${packages.filter((p: MetaEntry): string | undefined => p.title?.zh).length}`,
 )

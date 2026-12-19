@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 /** One node of the archive directory header, as `app.asar` records it. */
-export interface AsarNode {
+interface AsarNode {
   files?: Record<string, AsarNode>
   size?: number | string
   offset?: number | string
@@ -13,16 +13,16 @@ export interface AsarNode {
 }
 
 /** An opened archive: nodes by archive-relative path, and file reads by the same path. */
-export interface AsarArchive {
+interface AsarArchive {
   nodeAt: (relPath: string) => AsarNode | undefined
   readFile: (relPath: string) => string | undefined
 }
 
-// Package roots DSH ships inside app.asar, in the order the extraction scripts walk them.
+// Package roots DSH ships inside app.asar, in the order the metadata extractors walk them.
 export const UPSTREAM_ROOTS: string[] = ['node_modules/@deepseek-ai', 'dsh/node_modules/@deepseek-ai']
 
-// Resolve the installed app.asar or exit with the standard "not found" message. Centralizes the
-// guard the three extraction scripts repeat; behavior is identical to inlining it.
+// Resolve the installed app.asar or exit with the standard "not found" message. The extraction
+// scripts share this guard, either directly or through `openUpstreamArchive()`.
 export function requireAppAsar(): string {
   const appAsar = resolveAppAsar()
   if (!appAsar || !fs.existsSync(appAsar)) {
@@ -62,14 +62,16 @@ function resolveAppAsar(): string | undefined {
 /**
  * The installed build's archive, ready to read.
  *
- * The extraction scripts all start with the same two steps — locate the archive, then open it — so
- * they call this instead of repeating the pair. Exits through `requireAppAsar()` when DSH is absent.
+ * The package-metadata and Host-text extractors both locate the archive and then open it, so they
+ * call this instead of repeating the pair. `tools/extract/dicts.ts` calls `requireAppAsar()`
+ * directly and reads through the asar-aware runtime. Exits through `requireAppAsar()` when DSH is
+ * absent.
  */
 export const openUpstreamArchive = (): AsarArchive => openAsarArchive(requireAppAsar())
 
 // Open an .asar archive and return nodes by archive-relative path. The directory header sits at
 // the front of the archive; file payloads follow under the recorded data offset.
-export function openAsarArchive(archivePath: string): AsarArchive {
+function openAsarArchive(archivePath: string): AsarArchive {
   const fd = fs.openSync(archivePath, 'r')
   const head = Buffer.alloc(16)
   fs.readSync(fd, head, 0, 16, 0)

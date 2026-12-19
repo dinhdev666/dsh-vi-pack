@@ -25,17 +25,20 @@ type Token =
 export type Value =
   | { end: number; kind: 'string'; value: string }
   | { end: number; kind: 'template'; value: string; params: string[] }
-  | { end: number; kind: 'object'; entries: [string, Value][] }
+  | { end: number; kind: 'object'; entries: ValueEntry[] }
   | { end: number; kind: 'array'; items: Value[] }
   | { end: number; kind: 'other' }
+
+/** One `[key, value]` pair of an object literal read out of a bundle. */
+export type ValueEntry = [string, Value]
 
 /** One object literal read out of a bundle: its entries and the token index just past it. */
 type ObjectValue = Extract<Value, { kind: 'object' }>
 
 /** A language map found in a bundle: the property that holds it and its `en` value. */
-export interface LanguageMap {
+interface LanguageMap {
   property: string | undefined
-  english: { value: string }
+  english: { value: string; params?: string[] }
 }
 
 const PUNCT = new Set<string>([
@@ -64,6 +67,13 @@ const PUNCT = new Set<string>([
   '^',
   '~',
 ])
+
+/** ASCII letters, `$` and `_` may start an identifier. */
+const isIdentStart = (code: number): boolean =>
+  (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 36 || code === 95
+
+/** An identifier continues with its start characters or ASCII digits. */
+const isIdentPart = (code: number): boolean => isIdentStart(code) || (code >= 48 && code <= 57)
 
 /**
  * Split bundle source into the tokens the object reader needs.
@@ -112,12 +122,11 @@ function tokenize(text: string): Token[] {
       tokens.push({ type: 'regex' })
       continue
     }
-    // identifier start: A-Z a-z $ _
-    if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 36 || code === 95) {
+    if (isIdentStart(code)) {
       let end = i
       while (end < text.length) {
         const c = text.charCodeAt(end)
-        if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 36 || c === 95) end++
+        if (isIdentPart(c)) end++
         else break
       }
       tokens.push({ type: 'ident', value: text.slice(i, end) })
@@ -304,7 +313,7 @@ function readValue(tokens: Token[], i: number, matches: Map<number, number>, lim
   if (token.type === 'string') return { end: i + 1, kind: 'string', value: token.value }
   if (token.type === 'template') return { end: i + 1, kind: 'template', value: token.value, params: token.params }
   if (token.type === 'punct' && token.value === '{') return deep ? readObject(tokens, i, matches, limit, { deep: true }) : jump(i, matches)
-  if (token.type === 'punct' && token.value === '[') return deep ? readArray(tokens, i, matches, limit, { deep: true }) : jump(i, matches)
+  if (token.type === 'punct' && token.value === '[') return deep ? readArray(tokens, i, matches, limit) : jump(i, matches)
   if (token.type === 'punct') return jump(i, matches)
   // Any other expression runs to the next separator at this level; nested brackets are skipped in
   // one step through the bracket matcher, so a long function body costs a single jump.
@@ -340,7 +349,7 @@ function readObject(
   limit: number,
   { maxEntries = MAX_LANGUAGES, deep = false }: { maxEntries?: number; deep?: boolean } = {},
 ): ObjectValue {
-  const entries: [string, Value][] = []
+  const entries: ValueEntry[] = []
   let j = i + 1
   while (j < limit) {
     const token = tokens[j]
@@ -382,7 +391,7 @@ function readObject(
 }
 
 /** Read one array literal starting at token `i` (which must be `[`). */
-function readArray(tokens: Token[], i: number, matches: Map<number, number>, limit: number, { deep = true }: { deep?: boolean } = {}): Value {
+function readArray(tokens: Token[], i: number, matches: Map<number, number>, limit: number): Value {
   const items: Value[] = []
   let j = i + 1
   while (j < limit) {
@@ -392,7 +401,7 @@ function readArray(tokens: Token[], i: number, matches: Map<number, number>, lim
       j++
       continue
     }
-    const value = readValue(tokens, j, matches, limit, deep)
+    const value = readValue(tokens, j, matches, limit, true)
     items.push(value)
     j = value.end
   }

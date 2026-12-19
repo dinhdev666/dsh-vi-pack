@@ -16,6 +16,7 @@ import { extractPath, metaPath, readJson } from './repo.ts'
 export interface MetaTextField {
   en: string
   zh?: string
+  [language: string]: string | undefined
 }
 
 /** One installed package as `extract/meta.json` records it. */
@@ -26,7 +27,7 @@ export interface MetaPackage {
 }
 
 /** The English package snapshot extracted from the installed build. */
-export interface MetaSource {
+interface MetaSource {
   appVersion: string
   packages: MetaPackage[]
 }
@@ -42,45 +43,45 @@ export interface HostTextEntry {
 }
 
 /** The English Host copy snapshot extracted from the installed build. */
-export interface HostTextSource {
+interface HostTextSource {
   entries: HostTextEntry[]
 }
 
 /** One `vi-meta/packages-<batch>.json` part file: package name → Vietnamese text. */
-export type MetaPart = Record<string, { title: string; description?: string }>
+type MetaPart = Record<string, { title: string; description?: string }>
 
 /** The `vi-meta/host-text.json` overlay: English template → Vietnamese wording. */
-export type HostTextPart = Record<string, string>
+type HostTextPart = Record<string, string>
 
 // English package titles/descriptions extracted from the installed build; do not hand-edit it.
 export const loadMetaSource = (): MetaSource => readJson<MetaSource>(extractPath('meta.json'))
 
 // English Host copy extracted from the installed build; do not hand-edit it.
-export const loadHostTextSource = (): HostTextSource => readJson<HostTextSource>(extractPath('host-text.json'))
+const loadHostTextSource = (): HostTextSource => readJson<HostTextSource>(extractPath('host-text.json'))
 
 // Hand-written package text lives in packages-<batch>.json files only.
 const PART_NAME = /^packages-[a-z0-9-]+\.json$/
 
 // The hand-written Host copy overlay, keyed by the English template.
-export const HOST_TEXT_FILE = 'host-text.json'
+const HOST_TEXT_FILE = 'host-text.json'
 
 // Sorted names of the vi-meta part files; empty when the directory has not been created yet.
-export const listMetaParts = (): string[] => {
+const listMetaParts = (): string[] => {
   const dir = metaPath()
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => PART_NAME.test(file)).sort() : []
 }
 
 // Parse one vi-meta part file by name.
-export const readMetaPart = (file: string): MetaPart => readJson<MetaPart>(metaPath(file))
+const readMetaPart = (file: string): MetaPart => readJson<MetaPart>(metaPath(file))
 
 // The Host copy overlay, or an empty object when it has not been written yet.
-export const readHostTextPart = (): HostTextPart => {
+const readHostTextPart = (): HostTextPart => {
   const file = metaPath(HOST_TEXT_FILE)
   return fs.existsSync(file) ? readJson<HostTextPart>(file) : {}
 }
 
 /** One package entry read from a part file, together with the file it came from. */
-export interface MetaPartEntry {
+interface MetaPartEntry {
   file: string
   entry: MetaPart[string]
 }
@@ -95,7 +96,7 @@ export type MetaProblem =
   | { kind: 'unknown-package'; file: string; name: string }
 
 /** The part files, the packages they translate, and the problems found while reading them. */
-export interface MetaReadResult {
+interface MetaReadResult {
   files: string[]
   entries: Map<string, MetaPartEntry>
   problems: MetaProblem[]
@@ -149,7 +150,7 @@ export const readMetaTranslations = (byName: Map<string, MetaPackage>): MetaRead
 }
 
 /** Two packages that share one English string but received different Vietnamese wording. */
-export interface MetaTextConflict {
+interface MetaTextConflict {
   role: 'title' | 'description'
   english: string
   kept: string
@@ -158,7 +159,7 @@ export interface MetaTextConflict {
 }
 
 /** The Vietnamese text the overlay will serve, keyed by the English original. */
-export interface MetaCoverage {
+interface MetaCoverage {
   titles: Map<string, string>
   descriptions: Map<string, string>
   missingTitles: MetaPackage[]
@@ -206,7 +207,7 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
 }
 
 /** The Host copy overlay resolved against the English snapshot. */
-export interface HostTextCoverage {
+interface HostTextCoverage {
   source: HostTextEntry[]
   part: HostTextPart
   computable: HostTextEntry[]

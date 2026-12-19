@@ -104,17 +104,16 @@ Plugin được nạp như một bundle local của DSH profile (ví dụ profil
 
 ```
 DSH đã cài (app.asar)
-  ├─ tools/extract/dicts.ts ──► extract/dicts-v2.json, extract/summary-v2.txt   ┐
-  │    └─ tools/extract/dataset.ts ──► extract/en/*.json, extract/manifest.json │
-  │         └─ [dịch tay] ──► vi-packs/*.json                                   ┤
-  ├─ tools/extract/packages.ts ──► extract/meta.json                            │
-  │    └─ [dịch tay] ──► vi-meta/packages-*.json                                ┤
-  └─ tools/extract/host-text.ts ──► extract/host-text.json                      │
-       └─ [dịch tay] ──► vi-meta/host-text.json                                 │
-  src/client.ts, src/index.ts ──(tsc)──► .tmp/dist/                             │
-                                                                                ├─ tools/build/client.ts ──► plugin/client.js + plugin/client.data.<revision>.js
-                                                                                │   └─ plugin/index.js
-                                                                                └─ tools/validate/*.ts / tools/audit/vi.ts / tools/test/client.ts
+  ├─ tools/extract/dicts.ts ──► extract/dicts-v2.json, extract/summary-v2.txt
+  │    └─ tools/extract/dataset.ts ──► extract/en/*.json, extract/manifest.json, extract/validation.txt
+  │         └─ [dịch tay] ──► vi-packs/*.json
+  ├─ tools/extract/packages.ts ──► extract/meta.json
+  │    └─ [dịch tay] ──► vi-meta/packages-*.json
+  └─ tools/extract/host-text.ts ──► extract/host-text.json
+       └─ [dịch tay] ──► vi-meta/host-text.json
+  src/client.ts, src/index.ts ──(tsc)──► .tmp/dist/
+       └─ tools/build/client.ts ──► plugin/client.js + plugin/client.data.<revision>.js + plugin/index.js
+  tools/validate/*.ts, tools/audit/*.ts, tools/test/client.ts ──► kiểm tra nguồn dữ liệu và artifact
 ```
 
 Chỉ cần chạy lại các bước trích xuất khi DSH cập nhật từ điển gốc:

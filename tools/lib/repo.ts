@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** One namespace row of the generated manifest under `extract/manifest.json`. */
-export interface ManifestEntry {
+interface ManifestEntry {
   ns: string
   pkg?: string
   file?: string
@@ -18,9 +18,9 @@ export interface ManifestEntry {
 /**
  * A manifest row that carries the English source file name.
  *
- * Every generated row has one, while `ManifestEntry` keeps `file` optional because the extraction
- * scripts build rows before they know the name; the consumers that read a pack per namespace narrow
- * the type with this alias instead of repeating the intersection.
+ * Every generated row has one, while `ManifestEntry` keeps `file` optional for the raw manifest
+ * shape; consumers that read a pack per namespace narrow the type with this alias instead of
+ * repeating the intersection.
  */
 export type ManifestFileEntry = ManifestEntry & { file: string }
 
@@ -56,8 +56,8 @@ const META_DIR = 'vi-meta'
 // Absolute path inside the overlay directory.
 export const metaPath = (...parts: string[]): string => repoPath(META_DIR, ...parts)
 
-// The namespace manifest that tools/extract/dicts.ts / tools/extract/dataset.ts maintain under extract/.
-export const loadManifest = (): ManifestEntry[] => readJson<ManifestEntry[]>(extractPath('manifest.json'))
+// The namespace manifest that tools/extract/dataset.ts maintains under extract/.
+const loadManifest = (): ManifestEntry[] => readJson<ManifestEntry[]>(extractPath('manifest.json'))
 
 /**
  * The manifest narrowed to the rows that carry their English source file name.
@@ -70,7 +70,7 @@ export const loadFileManifest = (): ManifestFileEntry[] => loadManifest() as Man
 /**
  * Namespace names given on the command line, with a trailing `.json` removed.
  *
- * The validators and the audits all accept `[namespace ...]` and all treat `chat.json` as `chat`;
+ * `tools/validate/vi.ts` and both audits accept `[namespace ...]` and treat `chat.json` as `chat`;
  * an empty result means "every namespace in the manifest".
  */
 export const namespaceArgs = (argv: string[] = process.argv.slice(2)): string[] =>

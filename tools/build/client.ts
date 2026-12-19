@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
-import { BUNDLE_DIR, DATA_CHUNK_PATTERN, MODULE_ID, SRC_DIR } from '../lib/bundle.ts'
+import { BUNDLE_DIR, MODULE_ID, SRC_DIR, dataChunks } from '../lib/bundle.ts'
 import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
 import type { MetaPackage } from '../lib/meta.ts'
 import { enPath, loadFileManifest, packsPath, readJson, repoPath } from '../lib/repo.ts'
@@ -204,10 +204,8 @@ if (!chunkArtifact.includes(`chunk: ${JSON.stringify(dataFileName)}`)) {
   process.exit(1)
 }
 
-for (const name of fs.readdirSync(repoPath(BUNDLE_DIR))) {
-  if (DATA_CHUNK_PATTERN.test(name) && name !== dataFileName) {
-    fs.unlinkSync(repoPath(BUNDLE_DIR, name))
-  }
+for (const name of dataChunks()) {
+  if (name !== dataFileName) fs.unlinkSync(repoPath(BUNDLE_DIR, name))
 }
 
 fs.writeFileSync(repoPath(BUNDLE_DIR, 'client.js'), clientArtifact, 'utf8')

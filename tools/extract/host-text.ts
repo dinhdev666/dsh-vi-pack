@@ -10,7 +10,8 @@
 // Package display text (titles and descriptions) is not part of this snapshot: `tools/extract/packages.ts`
 // owns it, because the browser bundle already resolves that text through the package overlay.
 //
-// Plain `node` runs it (it reads app.asar itself). Set DSH_APP_ASAR when DSH lives somewhere else.
+// Plain `node` runs it and opens app.asar through tools/lib/asar.ts. Set DSH_APP_ASAR when DSH lives
+// somewhere else.
 import { extractPath, writeJson } from '../lib/repo.ts'
 import { openUpstreamArchive, UPSTREAM_ROOTS } from '../lib/asar.ts'
 import { languageMaps } from '../lib/bundle-text.ts'
@@ -20,9 +21,6 @@ const { nodeAt, readFile } = openUpstreamArchive()
 
 /** Host copy that reaches the GUI as a reason: approval prompts and refusals. */
 const REASON_PROPERTY: RegExp = /reason/i
-
-/** The `en` value of a language map; a template map also carries its interpolation params. */
-type EnglishValue = { value: string; params?: string[] }
 
 const entries: HostTextEntry[] = []
 const seen = new Set<string>()
@@ -64,7 +62,7 @@ for (const root of UPSTREAM_ROOTS) {
       extractTemplateFunctions(text, pkg, file)
       for (const map of languageMaps(text)) {
         if (!map.property || !REASON_PROPERTY.test(map.property)) continue
-        pushEntry(pkg, file, map.property, map.english.value, (map.english as EnglishValue).params ?? [])
+        pushEntry(pkg, file, map.property, map.english.value, map.english.params ?? [])
       }
     }
   }
