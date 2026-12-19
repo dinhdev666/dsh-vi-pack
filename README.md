@@ -187,6 +187,11 @@ Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.4** — 91/91 na
   `plugin/index.js` (giữ `export`), còn `@deepseek-ai/dsh-client-modules` ghép `plugin/client.js` vào
   một classic script chung (không được có `import`/`export` ở top level). `tools/build/client.ts` và
   `tools/test/client.ts` đều kiểm tra các điều kiện này.
+- `tools/build/client.ts` bọc phần mã client đã biên dịch cùng hằng `DATA_CHUNK` vào một phạm vi hàm
+  riêng. Khi HMR hoặc khi bạn gỡ rồi cài lại plugin ngay trong trang đang mở, DSH chạy lại
+  `plugin/client.js` trong cùng global realm; khai báo top-level sẽ đụng tên với lần chạy trước
+  (ví dụ `SyntaxError: Identifier 'DATA_CHUNK' has already been declared`) hoặc rò sang bundle khác.
+  Vì vậy không bỏ lớp bọc này và không thêm khai báo top-level vào artifact client.
 - Dữ liệu dịch nằm trong **chunk riêng** `plugin/client.data.<revision>.js` chứ không nằm trong
   `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 91 namespace và được nạp qua
   `require.async` khi bundle khởi động. Tên chunk mang **revision nội dung** (SHA-1 rút gọn của JSON)
