@@ -204,6 +204,13 @@ A change is complete only when all of the following hold:
   it registers a factory through the same browser global, and the module system only accepts the
   `client.<name>.js` shape. `tools/build/client.ts` asserts all three shapes, and `tools/test/client.ts` asserts
   them again on the written artifacts.
+- **The browser entry must be safe to execute again in the same page.** HMR and an uninstall/reinstall
+  in an open page re-run `plugin/client.js` in the same global realm. `tools/build/client.ts`
+  therefore wraps the compiled entry and its `DATA_CHUNK` constant in a private function scope:
+  top-level `const`/`let`/`class` declarations would otherwise throw a `SyntaxError` on the second
+  execution, and top-level `var`/functions would leak into other bundles. The smoke test executes
+  the artifact twice in one `node:vm` realm and checks for a fresh registration and no leaked
+  declarations.
 - **The translation chunk is content-addressed and loaded lazily.** Its file name carries the SHA-1
   revision of the JSON it holds, so a data-only change renames it and no browser can be served a
   stale copy from the immutable cache; the build deletes the previous revision. `client.js` names the

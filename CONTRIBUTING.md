@@ -156,6 +156,10 @@ dependency only when the task clearly needs it, and say so in the change.
   factory under the entry's id and its own `client.<name>.js` file name, and the browser half loads
   it with `require.async` before registering a dictionary. `tools/build/client.ts` and `tools/test/client.ts` both
   assert these shapes.
+- `tools/build/client.ts` wraps the compiled browser entry and `DATA_CHUNK` in a private function
+  scope. HMR and an uninstall/reinstall in an open page execute the changed entry again in the same
+  page realm; top-level declarations in `plugin/client.js` would collide with the previous run or
+  leak into other plugins. Do not unwrap it or emit top-level declarations in the browser artifact.
 - `tsconfig.build.json` is the emit config (`src/` → `.tmp/dist/`); `tsconfig.json` is the typecheck
   config for `tools/` and `src/`. `.tmp/` and `node_modules/` are git-ignored; the `plugin/` artifacts
   are committed.
@@ -176,7 +180,7 @@ dependency only when the task clearly needs it, and say so in the change.
 - `tools/audit/consistency.ts` — advisory audit of one English source rendered differently across namespaces.
 - `tools/test/client.ts` — load the generated artifacts (the client half and its chunk in `node:vm`, the Host
   half as a module) against a stub locale service, including the English fallback when the chunk is
-  unavailable.
+  unavailable and re-execution of the browser entry in one page realm.
 
 `tools/lib/` holds what more than one script needs, so nothing is copy-pasted between them:
 `repo.ts` (repository root, JSON I/O, the manifest), `text.ts` (placeholder helpers, the CJK

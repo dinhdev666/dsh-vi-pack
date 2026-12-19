@@ -1,7 +1,8 @@
 // Smoke-test the generated plugin/client.js, its package-local translation chunk, and plugin/index.js
 // against a stub of the Client locale service. The artifacts are generated, so this asserts their
 // shape (a classic script for the browser halves, a module for the Host half, no TypeScript left)
-// before exercising the behaviour, including the English fallback when the chunk cannot be loaded.
+// before exercising the behaviour, including re-execution in one page realm and the English
+// fallback when the chunk cannot be loaded.
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
@@ -114,6 +115,39 @@ assertOk(
   source.includes(`const DATA_CHUNK = ${JSON.stringify('./' + chunkName)};`),
   `client.js names the chunk ${chunkName}`,
 )
+
+console.log('module re-execution')
+// HMR and an uninstall/reinstall in an open page execute the entry again in the same page realm.
+// Its declarations must stay private to that execution, and every run must register a new factory.
+const reloaded: ModuleDefinition[] = []
+const reloadContext = vm.createContext({
+  window: { __ModuleLoader__: { load: (definition: ModuleDefinition) => reloaded.push(definition) } },
+  console: { warn: () => {} },
+})
+let firstRunError: unknown
+let secondRunError: unknown
+try {
+  vm.runInContext(source, reloadContext, { filename: 'client.js' })
+} catch (error) {
+  firstRunError = error
+}
+try {
+  vm.runInContext(source, reloadContext, { filename: 'client.js' })
+} catch (error) {
+  secondRunError = error
+}
+const leakedDeclarations: string[] = vm.runInContext(
+  "['DATA_CHUNK', 'MODULE_ID', 'HOST_TEXT'].filter((name) => eval('typeof ' + name) !== 'undefined')",
+  reloadContext,
+)
+assertOk(firstRunError === undefined, 'client.js executes in a page realm')
+assertOk(
+  secondRunError === undefined,
+  'client.js re-executes without redeclaring page globals' +
+    (secondRunError instanceof Error ? ` (${secondRunError.name}: ${secondRunError.message})` : ''),
+)
+assertOk(reloaded.length === 2, `each client.js execution registers a factory (${reloaded.length})`)
+assertOk(leakedDeclarations.length === 0, 'client.js leaves no module declarations in page scope')
 
 /** A module-table require whose synchronous call refuses every request. */
 const createRequire = (load: (request: string) => Promise<unknown>): ClientRequire =>

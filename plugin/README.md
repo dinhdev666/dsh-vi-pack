@@ -50,7 +50,8 @@ TypeScript: Loader của
 Host nạp trực tiếp entry của bundle (nên `index.js` giữ `export`), còn `@deepseek-ai/dsh-client-modules`
 ghép `client.js` vào một classic script chung (nên `client.js` không được có `import`/`export` ở top
 level) và chỉ nạp chunk có tên dạng `client.<tên>.js`. `tools/build/client.ts` và `tools/test/client.ts` đều kiểm
-tra các điều kiện đó.
+tra các điều kiện đó. Phần mã client còn được bọc trong một phạm vi hàm riêng để có thể chạy lại an
+toàn khi HMR hoặc khi gỡ/cài lại plugin trong trang đang mở, không để lại khai báo toàn cục.
 
 ## Tạo lại
 
