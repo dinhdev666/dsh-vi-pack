@@ -85,7 +85,9 @@ for (const [name, { entry }] of translations) {
   }
   if (entry.description !== undefined) {
     if (typeof entry.description !== 'string' || entry.description.trim() === '') {
-      if (!PARTIAL) problem(`${name}: description must be a non-empty string`)
+      // An empty optional field is harmless when the source package has no description; the
+      // builder ignores it too. A package that ships a description still needs a non-empty one.
+      if (pkg.description && !PARTIAL) problem(`${name}: description must be a non-empty string`)
     } else {
       const checked = checkMetaText(name, 'description', entry.description)
       for (const message of checked.problems) problem(message)

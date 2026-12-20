@@ -13,7 +13,7 @@ interface AsarNode {
 }
 
 /** An opened archive: nodes by archive-relative path, and file reads by the same path. */
-interface AsarArchive {
+export interface AsarArchive {
   nodeAt: (relPath: string) => AsarNode | undefined
   readFile: (relPath: string) => string | undefined
   close: () => void
@@ -100,32 +100,39 @@ export function openAsarArchive(archivePath: string): AsarArchive {
     const head = Buffer.alloc(16)
     readExact(fd, head, 16, 0, archivePath)
     const headerSize = head.readUInt32LE(4)
-    // Current builds start the JSON header at 16 and keep its length at 12; older ones at 8.
-    let jsonStart = 12
-    let jsonLength = head.readUInt32LE(8)
-    if (head.toString('utf8', jsonStart, jsonStart + 1) !== '{') {
-      jsonStart = 16
-      jsonLength = head.readUInt32LE(12)
+    if (headerSize < 8 || 8 + headerSize > fileSize) throw new Error(`${archivePath}: invalid app.asar header size`)
+    // Current builds start the JSON header at 16 and keep its length at 12; older ones start at 12
+    // and keep the length at 8. Try both layouts by parsing the candidate bytes, never by looking
+    // at byte 12 (which is a length byte in modern archives and can legitimately be `{`).
+    const candidates = [
+      { start: 16, length: head.readUInt32LE(12) },
+      { start: 12, length: head.readUInt32LE(8) },
+    ]
+    let header: AsarNode | undefined
+    let lastError: unknown
+    for (const candidate of candidates) {
+      if (
+        candidate.length <= 0 ||
+        candidate.length > headerSize ||
+        candidate.start + candidate.length > fileSize
+      ) {
+        continue
+      }
+      try {
+        const raw = Buffer.alloc(candidate.length)
+        readExact(fd, raw, candidate.length, candidate.start, archivePath)
+        const parsed = JSON.parse(raw.toString('utf8')) as unknown
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          header = parsed as AsarNode
+          break
+        }
+      } catch (error) {
+        lastError = error
+      }
     }
-    if (
-      headerSize < 8 ||
-      jsonLength <= 0 ||
-      jsonLength > headerSize ||
-      jsonStart + jsonLength > fileSize ||
-      8 + headerSize > fileSize
-    ) {
-      throw new Error(`${archivePath}: invalid app.asar header size`)
-    }
-    const raw = Buffer.alloc(jsonLength)
-    readExact(fd, raw, jsonLength, jsonStart, archivePath)
-    let header: AsarNode
-    try {
-      header = JSON.parse(raw.toString('utf8')) as AsarNode
-    } catch (error) {
-      throw new Error(`${archivePath}: invalid app.asar JSON header (${(error as Error).message})`)
-    }
-    if (header === null || typeof header !== 'object' || Array.isArray(header)) {
-      throw new Error(`${archivePath}: invalid app.asar header object`)
+    if (!header) {
+      const detail = lastError instanceof Error ? ` (${lastError.message})` : ''
+      throw new Error(`${archivePath}: invalid app.asar JSON header${detail}`)
     }
     const baseOffset = 8 + headerSize
     let closed = false

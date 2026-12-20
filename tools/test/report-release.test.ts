@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { nextVersion } from '../lib/release.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -48,6 +49,8 @@ test('report/coverage emits complete JSON and Markdown and passes --check', () =
 
 test('release/bump dry-run has no side effects and a real bump updates manifests and lockfile', () => {
   const original = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')
+  const currentVersion = (JSON.parse(original) as { version: string }).version
+  const expectedMinor = nextVersion(currentVersion, 'minor')
   const preview = run(ROOT, 'tools/release/bump.ts', ['patch', '--dry-run'])
   assert.equal(preview.status, 0)
   assert.match(preview.stdout, /would bump/)
@@ -67,11 +70,32 @@ test('release/bump dry-run has no side effects and a real bump updates manifests
       version: string
       packages: Record<string, { version?: string }>
     }
-    assert.equal(root.version, '1.5.0')
-    assert.equal(plugin.version, '1.5.0')
-    assert.equal(lock.version, '1.5.0')
-    assert.equal(lock.packages['']?.version, '1.5.0')
+    assert.equal(root.version, expectedMinor)
+    assert.equal(plugin.version, expectedMinor)
+    assert.equal(lock.version, expectedMinor)
+    assert.equal(lock.packages['']?.version, expectedMinor)
     assert.equal(run(dir, 'tools/validate/manifest.ts').status, 0)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('coverage counts stale Host entries as gaps', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-stale-'))
+  try {
+    for (const entry of ['tools', 'extract', 'vi-packs', 'vi-meta']) {
+      fs.cpSync(path.join(ROOT, entry), path.join(dir, entry), { recursive: true })
+    }
+    const hostFile = path.join(dir, 'vi-meta/host-text.json')
+    const host = JSON.parse(fs.readFileSync(hostFile, 'utf8')) as Record<string, string>
+    host['Stale template'] = 'Mẫu cũ'
+    fs.writeFileSync(hostFile, JSON.stringify(host, null, 2) + '\n', 'utf8')
+    const result = run(dir, 'tools/report/coverage.ts', ['--json', '--check'])
+    assert.equal(result.status, 1)
+    const parsed = JSON.parse(result.stdout) as { ok: boolean; gaps: number; host: { stale: string[] } }
+    assert.equal(parsed.ok, false)
+    assert(parsed.gaps > 0)
+    assert.deepEqual(parsed.host.stale, ['Stale template'])
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

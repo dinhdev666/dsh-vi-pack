@@ -99,6 +99,7 @@ const gaps =
   coverage.extraFields.length +
   coverage.conflicts.length +
   host.missing.length +
+  host.stale.length +
   host.errors.length +
   readMeta.problems.length
 
@@ -125,6 +126,7 @@ const report = {
     total: hostSource.length,
     covered: hostCovered,
     missing: host.missing,
+    stale: host.stale,
     errors: host.errors,
   },
   gaps,
@@ -141,6 +143,7 @@ if (cli.flags.has('json')) {
     `- Package titles: ${report.packages.titles.covered}/${packageTitles}`,
     `- Package descriptions: ${report.packages.descriptions.covered}/${packageDescriptions}`,
     `- Host texts: ${report.host.covered}/${report.host.total}`,
+    `- Stale Host texts: ${host.stale.length}`,
     `- Gaps: ${gaps}`,
   ]
   if (report.namespaces.detail.length > 0) {

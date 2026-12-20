@@ -86,3 +86,29 @@ test('openUpstreamArchive honors DSH_APP_ASAR and exposes close', () => {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('openAsarArchive parses a modern header whose JSON length low byte is `{` (0x7b)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-asar-'))
+  try {
+    let chosen = ''
+    for (let length = 1; length < 300; length++) {
+      const name = 'f'.repeat(length)
+      const header = JSON.stringify({ files: { [name]: { size: 1, offset: '0' } } })
+      if (Buffer.byteLength(header) === 123) {
+        chosen = name
+        break
+      }
+    }
+    assert.notEqual(chosen, '', 'fixture with a 123-byte JSON header exists')
+    const archive = writeFixture(dir, { [chosen]: 'x' })
+    assert.equal(fs.readFileSync(archive)[12], 0x7b)
+    const opened = openAsarArchive(archive)
+    try {
+      assert.equal(opened.readFile(chosen), 'x')
+    } finally {
+      opened.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

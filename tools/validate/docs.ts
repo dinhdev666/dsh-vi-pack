@@ -31,7 +31,9 @@ const packages = meta.packages ?? []
 const packageTitles = packages.filter((pkg) => pkg.title).length
 const packageDescriptions = packages.filter((pkg) => pkg.description).length
 const host = readJsonObject<{ entries?: unknown[] }>(repoPath('extract', 'host-text.json'))
-const hostCount = Array.isArray(host.entries) ? host.entries.length : 0
+const hostCount = Array.isArray(host.entries)
+  ? host.entries.filter((entry) => entry !== null && typeof entry === 'object' && !(entry as { computable?: unknown }).computable).length
+  : 0
 const nsCount = manifest.length
 const keyCount = thousands(keys)
 const keyCountEnglish = String(keys).replace(/\B(?=(\d{3})+(?!\d))/g, ',')

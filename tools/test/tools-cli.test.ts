@@ -27,7 +27,7 @@ function makeFixture(): string {
     if (!fs.existsSync(source)) continue
     fs.cpSync(source, path.join(dir, entry), { recursive: true })
   }
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir')
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
   return dir
 }
 
@@ -135,6 +135,25 @@ test('manifest validator enforces documented dsh.client and keywords equality an
     assert.equal(missing.status, 1)
     assert.match(missing.stderr, /cordis\.patch\.yml is missing/)
     assert.doesNotMatch(missing.stderr, /Error: ENOENT/)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('manifest validator rejects null or primitive top-level manifests', () => {
+  const dir = makeFixture()
+  try {
+    const pluginFile = path.join(dir, 'plugin/package.json')
+    const pluginOriginal = fs.readFileSync(pluginFile, 'utf8')
+    for (const text of ['null\n', '[]\n', '"x"\n', '42\n']) {
+      fs.writeFileSync(pluginFile, text, 'utf8')
+      const result = run(dir, 'tools/validate/manifest.ts', ['--json'])
+      assert.equal(result.status, 1)
+      const parsed = JSON.parse(result.stdout) as { ok: boolean; problems: string[] }
+      assert.equal(parsed.ok, false)
+      assert(parsed.problems.some((line) => /top level must be a JSON object/.test(line)))
+    }
+    fs.writeFileSync(pluginFile, pluginOriginal, 'utf8')
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

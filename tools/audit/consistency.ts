@@ -53,7 +53,11 @@ if (unknown.length > 0) {
 const targets: ManifestFileEntry[] = selectNamespaces(manifest, only)
 
 // Flatten a nested object into { dotted.key: string }.
-const flatten = (obj: unknown, prefix: string = '', out: Record<string, unknown> = {}): Record<string, unknown> => {
+const flatten = (
+  obj: unknown,
+  prefix: string = '',
+  out: Record<string, unknown> = Object.create(null) as Record<string, unknown>,
+): Record<string, unknown> => {
   if (typeof obj === 'string') { out[prefix] = obj; return out }
   if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
     for (const k of Object.keys(obj)) flatten((obj as Record<string, unknown>)[k], prefix ? prefix + '.' + k : k, out)
