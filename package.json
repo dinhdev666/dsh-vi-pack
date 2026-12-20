@@ -19,11 +19,15 @@
   "main": "./plugin/index.js",
   "scripts": {
     "build": "node tools/build/client.ts",
-    "test": "node tools/test/client.ts",
-    "validate": "node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts",
-    "audit": "node tools/audit/vi.ts && node tools/audit/consistency.ts",
+    "test": "node tools/test/run.ts && node tools/test/client.ts",
+    "test:unit": "node tools/test/run.ts",
+    "validate": "node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts && node tools/validate/json.ts && node tools/validate/docs.ts",
+    "audit": "node tools/audit/vi.ts --strict && node tools/audit/consistency.ts --strict",
     "dataset": "node tools/extract/dataset.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "upstream:diff": "node tools/check/upstream.ts",
+    "coverage": "node tools/report/coverage.ts",
+    "release:bump": "node tools/release/bump.ts"
   },
   "exports": {
     ".": "./plugin/index.js",

@@ -11,9 +11,25 @@ import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { BUNDLE_DIR, MODULE_ID, SRC_DIR, dataChunks } from '../lib/bundle.ts'
-import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
+import {
+  checkHostText,
+  checkMetaText,
+  hostTextCoverage,
+  loadMetaSource,
+  metaCoverage,
+  readMetaTranslations,
+} from '../lib/meta.ts'
 import type { MetaPackage } from '../lib/meta.ts'
-import { enPath, loadFileManifest, packsPath, readJson, repoPath } from '../lib/repo.ts'
+import {
+  enPath,
+  loadFileManifest,
+  packsPath,
+  readJsonObject,
+  repoPath,
+  writeFileAtomic,
+} from '../lib/repo.ts'
 import { placeholderKey } from '../lib/text.ts'
 
 /** One namespace of the generated bundle: its Vietnamese dictionary, keyed by the English key. */
@@ -24,6 +40,25 @@ interface Section {
 
 /** Where `tsc` writes the compiled sources; `.tmp/` is git-ignored, so only the artifacts are committed. */
 const BUILD_DIR = '.tmp/dist'
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/build/client.ts [--allow-missing]',
+  description: 'Compile src/ and regenerate plugin/client.js, the translation chunk and plugin/index.js.',
+  flags: ['allow-missing'],
+  allowPositional: false,
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
 
 // Compile src/ with the stock compiler. `stdio: 'inherit'` keeps tsc's own diagnostics visible, so a
 // type error reads exactly as it would from `npm run build`.
@@ -48,41 +83,43 @@ const metaSource = loadMetaSource()
 const problems: string[] = []
 const sections: Section[] = []
 let keyTotal: number = 0
-const partial: boolean = process.argv.includes('--allow-missing')
+const partial: boolean = cli.flags.has('allow-missing')
 
 for (const entry of manifest) {
-  const en = readJson<Record<string, string>>(enPath(entry.file))
+  const en = readJsonObject<Record<string, string>>(enPath(entry.file))
   const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) {
     problems.push(`missing vi-packs/${entry.file}${partial ? ' (skipped)' : ''}`)
     continue
   }
-  let vi: Record<string, string>
+  let vi: Record<string, unknown>
   try {
-    vi = readJson<Record<string, string>>(viPath)
+    vi = readJsonObject<Record<string, unknown>>(viPath)
   } catch (e) {
-    problems.push(`invalid JSON in vi-packs/${entry.file}: ${(e as Error).message}`)
+    problems.push(`vi-packs/${entry.file}: ${(e as Error).message}`)
     continue
   }
   const enKeys = Object.keys(en)
+  const enKeySet = new Set(enKeys)
   for (const key of enKeys) {
-    if (!(key in vi)) {
+    if (!Object.hasOwn(vi, key)) {
       problems.push(`${entry.ns}: missing key ${key}`)
       continue
     }
-    if (typeof vi[key] !== 'string' || (vi[key].trim() === '' && en[key].trim() !== '')) {
+    const value = vi[key]
+    if (typeof value !== 'string' || (value.trim() === '' && en[key].trim() !== '')) {
       problems.push(`${entry.ns}/${key}: empty or non-string value`)
       continue
     }
-    if (placeholderKey(en[key]) !== placeholderKey(vi[key])) {
+    if (placeholderKey(en[key]) !== placeholderKey(value)) {
       problems.push(`${entry.ns}/${key}: placeholder mismatch`)
     }
   }
   for (const key of Object.keys(vi)) {
-    if (!(key in en)) problems.push(`${entry.ns}: extra key ${key}`)
+    if (!enKeySet.has(key)) problems.push(`${entry.ns}: extra key ${key}`)
   }
-  const dict: Record<string, string> = {}
-  for (const key of enKeys) if (key in vi) dict[key] = vi[key]
+  const dict: Record<string, string> = Object.create(null) as Record<string, string>
+  for (const key of enKeys) if (Object.hasOwn(vi, key) && typeof vi[key] === 'string') dict[key] = vi[key]
   keyTotal += Object.keys(dict).length
   sections.push({ ns: entry.ns, dict })
 }
@@ -125,6 +162,17 @@ for (const pkg of coverage.missingDescriptions) problems.push(`${pkg.name}: no V
 for (const conflict of coverage.conflicts) {
   problems.push(`${conflict.pkg}: ${conflict.role} ${JSON.stringify(conflict.english)} has two translations`)
 }
+for (const extra of coverage.extraFields) {
+  problems.push(`${extra.pkg}: ${extra.role} is translated but absent from extract/meta.json`)
+}
+for (const [name, { entry }] of readMeta.entries) {
+  if (typeof entry.title === 'string' && entry.title.trim() !== '') {
+    for (const message of checkMetaText(name, 'title', entry.title).problems) problems.push(message)
+  }
+  if (typeof entry.description === 'string' && entry.description.trim() !== '') {
+    for (const message of checkMetaText(name, 'description', entry.description).problems) problems.push(message)
+  }
+}
 
 const metaTitles: Record<string, string> = Object.fromEntries(coverage.titles)
 const metaDescriptions: Record<string, string> = Object.fromEntries(coverage.descriptions)
@@ -132,7 +180,8 @@ const metaDescriptions: Record<string, string> = Object.fromEntries(coverage.des
 // Host copy that reaches the GUI as an approval reason: the browser overlay resolves it by the
 // English original, so a shipped reason without a translation is a build failure.
 const host = hostTextCoverage()
-const hostText: Record<string, string> = {}
+const hostText: Record<string, string> = Object.create(null) as Record<string, string>
+for (const message of host.errors) problems.push(message)
 for (const template of host.missing) {
   problems.push(`host text: no Vietnamese translation for ${JSON.stringify(template)}`)
 }
@@ -141,8 +190,12 @@ for (const key of host.stale) {
 }
 for (const entry of host.source) {
   if (entry.computable) continue
-  const translation = host.part[entry.template]
-  if (typeof translation === 'string' && translation.trim() !== '') hostText[entry.template] = translation
+  const translation = Object.hasOwn(host.part, entry.template) ? host.part[entry.template] : undefined
+  if (typeof translation === 'string' && translation.trim() !== '') {
+    const hostProblems = checkHostText(entry.template, translation).problems
+    for (const message of hostProblems) problems.push(message)
+    if (!hostProblems.length) hostText[entry.template] = translation
+  }
 }
 
 const allProblems: string[] = partial ? problems.filter((p) => !p.startsWith('missing ')) : problems
@@ -196,7 +249,7 @@ const clientArtifact = `// Generated by tools/build/client.ts from src/client.ts
 const chunkArtifact = `// Generated by tools/build/client.ts from vi-packs/ and vi-meta/ — do not edit.\n` +
   `// Package-local chunk ${dataFileName}: the browser half loads it through require.async.\n` +
   `window.__ModuleLoader__.load({ id: ${JSON.stringify(MODULE_ID)}, chunk: ${JSON.stringify(dataFileName)}, ` +
-  `factory: () => (${dataJson}) });\n`
+  `factory: () => JSON.parse(${JSON.stringify(dataJson)}) });\n`
 const hostArtifact = `// Generated by tools/build/client.ts from src/index.ts — do not edit.\n${compiledHost}`
 
 if (/^\s*(?:import|export)\s/m.test(chunkArtifact)) {
@@ -208,13 +261,13 @@ if (!chunkArtifact.includes(`chunk: ${JSON.stringify(dataFileName)}`)) {
   process.exit(1)
 }
 
+writeFileAtomic(repoPath(BUNDLE_DIR, dataFileName), chunkArtifact)
+writeFileAtomic(repoPath(BUNDLE_DIR, 'client.js'), clientArtifact)
+writeFileAtomic(repoPath(BUNDLE_DIR, 'index.js'), hostArtifact)
 for (const name of dataChunks()) {
   if (name !== dataFileName) fs.unlinkSync(repoPath(BUNDLE_DIR, name))
 }
-
-fs.writeFileSync(repoPath(BUNDLE_DIR, 'client.js'), clientArtifact, 'utf8')
-fs.writeFileSync(repoPath(BUNDLE_DIR, dataFileName), chunkArtifact, 'utf8')
-fs.writeFileSync(repoPath(BUNDLE_DIR, 'index.js'), hostArtifact, 'utf8')
+fs.rmSync(repoPath('.tmp', 'dist'), { recursive: true, force: true })
 console.log(
   `build/client: ${sections.length} namespaces, ${keyTotal} keys, ` +
     `${Object.keys(metaTitles).length} package titles, ${Object.keys(metaDescriptions).length} descriptions, ` +

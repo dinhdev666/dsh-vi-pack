@@ -7,7 +7,29 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
 import { BUNDLE_DIR, MODULE_ID, dataChunks } from '../lib/bundle.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
 import { enPath, loadFileManifest, readJson, repoPath } from '../lib/repo.ts'
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/test/client.ts [--json]',
+  description: 'Smoke-test the generated browser entry, translation chunk and Host entry.',
+  flags: ['json'],
+  allowPositional: false,
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+const JSON_OUTPUT: boolean = cli.flags.has('json')
 
 const source: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'client.js'), 'utf8')
 const hostSource: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'index.js'), 'utf8')
@@ -26,12 +48,18 @@ const chunkName: string = chunkNames[0] ?? ''
 const chunkSource: string = chunkNames.length === 1 ? fs.readFileSync(repoPath(BUNDLE_DIR, chunkName), 'utf8') : ''
 
 const failed: string[] = []
+const checks: { ok: boolean; message: string }[] = []
 const assertOk = (condition: boolean, message: string): void => {
-  if (condition) console.log('  ok  ' + message)
-  else {
+  checks.push({ ok: condition, message })
+  if (condition) {
+    if (!JSON_OUTPUT) console.log('  ok  ' + message)
+  } else {
     failed.push(message)
-    console.log('  ERR ' + message)
+    if (!JSON_OUTPUT) console.log('  ERR ' + message)
   }
+}
+const section = (name: string): void => {
+  if (!JSON_OUTPUT) console.log(name)
 }
 
 /** Minimal Client locale service: language catalog with an English built-in, namespaced dicts, effects. */
@@ -99,7 +127,7 @@ function runScript(code: string, filename: string, load: (definition: ModuleDefi
   return warnings
 }
 
-console.log('artifact shape')
+section('artifact shape')
 // `@deepseek-ai/dsh-client-modules` concatenates every plugin client bundle into one classic
 // script, so a top-level `import`/`export` in the browser half would be a syntax error there.
 assertOk(!/^\s*(?:import|export)\s/m.test(source), 'client.js is a classic script (no top-level import/export)')
@@ -116,7 +144,7 @@ assertOk(
   `client.js names the chunk ${chunkName}`,
 )
 
-console.log('module re-execution')
+section('module re-execution')
 // HMR and an uninstall/reinstall in an open page execute the entry again in the same page realm.
 // Its declarations must stay private to that execution, and every run must register a new factory.
 const reloaded: ModuleDefinition[] = []
@@ -163,7 +191,7 @@ const rejectRequire: ClientRequire = createRequire(async (request: string): Prom
   throw new Error(`unexpected chunk request ${JSON.stringify(request)}`)
 })
 
-console.log('chunk registration')
+section('chunk registration')
 let chunkRegistration: ModuleDefinition | undefined
 if (chunkSource !== '') {
   const warnings = runScript(chunkSource, chunkName, (definition) => {
@@ -191,7 +219,7 @@ const warnings = runScript(source, 'client.js', (definition) => {
   loaded = definition
 })
 
-console.log('module registration')
+section('module registration')
 assertOk(loaded !== undefined, 'client.js calls __ModuleLoader__.load once')
 assertOk(loaded!.id === MODULE_ID, `bundle id is ${loaded!.id}`)
 assertOk(typeof loaded!.factory === 'function', 'factory is a function')
@@ -206,7 +234,7 @@ const requireStub: ClientRequire = createRequire(async (request: string): Promis
 
 const exports: BundleExports = loaded!.factory(requireStub)
 
-console.log('module face')
+section('module face')
 assertOk(Array.isArray(exports.inject) && exports.inject.includes('locale'), 'inject includes locale')
 assertOk(typeof exports.apply === 'function', 'apply is a function')
 assertOk(exports.LANGUAGE?.id === 'vi', 'language id is vi')
@@ -218,7 +246,7 @@ const expectedTotal = builtNamespaces.reduce((sum: number, ns: string): number =
 
 await exports.apply(ctx)
 
-console.log('registration effects')
+section('registration effects')
 assertOk(catalog.has('vi'), 'locale service received the vi language')
 assertOk(catalog.get('vi')!.fallback === 'en', 'vi falls back to en')
 assertOk(stub.state.active === 'vi', 'vi becomes the active locale in the stub')
@@ -227,7 +255,7 @@ assertOk(new Set(built).size === built.length, 'no namespace registered twice')
 assertOk(effects.length === builtNamespaces.length + 2, `created ${effects.length} effects`)
 assertOk(Object.keys(exports.DICTIONARIES).length === builtNamespaces.length, 'the module face carries the loaded dictionaries')
 
-console.log('package text')
+section('package text')
 const metaTitles = exports.META_TITLES
 const metaDescriptions = exports.META_DESCRIPTIONS
 assertOk(metaTitles !== null && typeof metaTitles === 'object', 'META_TITLES is an object')
@@ -251,7 +279,7 @@ stub.state.active = 'en'
 assertOk(locale.resolveText({ en: firstTitle }) === firstTitle, 'English locale ignores the overlay')
 stub.state.active = 'vi'
 
-console.log('host text')
+section('host text')
 const hostText = exports.HOST_TEXT
 assertOk(hostText !== null && typeof hostText === 'object', 'HOST_TEXT is an object')
 assertOk(
@@ -296,7 +324,7 @@ assertOk(badNamespaces.length === 0, `namespace key counts: ${badNamespaces.join
 assertOk(keyTotal === expectedTotal, `total keys ${keyTotal}`)
 assertOk(Object.values(exports.DICTIONARIES).every((d) => Object.values(d).every((v) => typeof v === 'string')), 'all values are strings')
 
-console.log('disposal')
+section('disposal')
 for (const dispose of effects) dispose()
 assertOk(!catalog.has('vi'), 'language removed after disposal')
 assertOk(locale.resolveText({ en: firstTitle }) === firstTitle, 'package text overlay removed after disposal')
@@ -308,7 +336,7 @@ assertOk(dicts.size === built.length, 'namespace maps retained, locale entries r
 
 // A chunk that cannot be loaded must not take the language pack down: the entry still registers the
 // language, every key falls back to English, and the failure is reported once.
-console.log('chunk fallback')
+section('chunk fallback')
 const fallback = createLocaleStub()
 let fallbackLoaded: ModuleDefinition | undefined
 const fallbackWarnings = runScript(source, 'client.js', (definition) => {
@@ -330,11 +358,158 @@ assertOk(fallback.effects.length === 1, 'only the language effect is created')
 assertOk(fallbackWarnings.length === 1, 'the failure is reported once')
 assertOk(fallback.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.', 'text falls back to English')
 
+section('chunk validation fallback')
+const malformedPayloads: [string, unknown][] = [
+  ['undefined', undefined],
+  ['null', null],
+  ['primitive', 42],
+  ['array', []],
+  ['empty object', {}],
+  ['null dictionaries', { ...data, DICTIONARIES: null }],
+  ['wrong dictionary value', { ...data, DICTIONARIES: { bad: { key: 1 } } }],
+  ['array host text', { ...data, HOST_TEXT: [] }],
+  ['wrong meta title value', { ...data, META_TITLES: { key: 1 } }],
+]
+let malformedIndex = 0
+for (const [label, payload] of malformedPayloads) {
+  malformedIndex++
+  const invalid = createLocaleStub()
+  let invalidLoaded: ModuleDefinition | undefined
+  const invalidWarnings = runScript(source, 'client.js', (definition) => {
+    invalidLoaded = definition
+  })
+  let invalidError: unknown
+  try {
+    await invalidLoaded!.factory(createRequire(async (): Promise<unknown> => payload)).apply(invalid.ctx)
+  } catch (error) {
+    invalidError = error
+  }
+  assertOk(invalidError === undefined, `${label}: apply resolves without throwing`)
+  assertOk(invalidWarnings.length === 1, `${label}: exactly one warning is emitted`)
+  assertOk(invalid.catalog.has('vi'), `${label}: language is still registered`)
+  assertOk(invalid.registered.length === 0, `${label}: no dictionaries are registered`)
+  assertOk(invalid.effects.length === 1, `${label}: only the language effect is created`)
+  if (malformedIndex === 1) {
+    assertOk(
+      invalid.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+      `${label}: text falls back to English`,
+    )
+  }
+}
+
+section('host template resilience')
+const resilient = createLocaleStub()
+let resilientLoaded: ModuleDefinition | undefined
+const resilientWarnings = runScript(source, 'client.js', (definition) => {
+  resilientLoaded = definition
+})
+const resilientData: BundleData = {
+  ...data,
+  HOST_TEXT: {
+    ...data.HOST_TEXT,
+    'Denied {first} and {second}': 'Từ chối {second} rồi {first}',
+    'Repeated {who} {who}': 'Lặp {who} {who}',
+  },
+}
+let resilientError: unknown
+try {
+  await resilientLoaded!.factory(createRequire(async (): Promise<unknown> => resilientData)).apply(resilient.ctx)
+} catch (error) {
+  resilientError = error
+}
+assertOk(resilientError === undefined, 'one unusable host template does not fail apply')
+assertOk(resilientWarnings.length === 1, 'the skipped host template is reported once')
+assertOk(
+  resilient.locale.resolveText({ en: 'Denied ONE and TWO' }) === 'Từ chối TWO rồi ONE',
+  'a host template may reorder placeholders',
+)
+assertOk(
+  resilient.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Tự động xem xét đã từ chối lệnh gọi này.',
+  'valid host templates still work beside a skipped one',
+)
+
+section('overlay lifecycle')
+const protoStub = createLocaleStub()
+const protoMethod = protoStub.locale.resolveText
+Reflect.deleteProperty(protoStub.locale, 'resolveText')
+Object.setPrototypeOf(protoStub.locale, { resolveText: protoMethod })
+const protoApi = loaded!.factory(requireStub)
+await protoApi.apply(protoStub.ctx)
+const protoTitle = Object.keys(protoApi.META_TITLES)[0]
+assertOk(protoStub.locale.resolveText({ en: protoTitle }) === protoApi.META_TITLES[protoTitle], 'prototype method is overlaid')
+assertOk(Object.hasOwn(protoStub.locale, 'resolveText'), 'the overlay installs an own method')
+protoStub.effects[protoStub.effects.length - 1]()
+assertOk(!Object.hasOwn(protoStub.locale, 'resolveText'), 'disposing removes the installed own method')
+assertOk(protoStub.locale.resolveText === protoMethod, 'disposing restores the inherited prototype method')
+
+const nestedStub = createLocaleStub()
+const nestedApi = loaded!.factory(requireStub)
+await nestedApi.apply(nestedStub.ctx)
+const nestedTitle = Object.keys(nestedApi.META_TITLES)[0]
+const firstWrapper = nestedStub.locale.resolveText
+let secondCalls = 0
+const secondWrapper = (text: LocalizedText): string | undefined => {
+  secondCalls++
+  return firstWrapper(text)
+}
+nestedStub.locale.resolveText = secondWrapper
+nestedStub.effects[nestedStub.effects.length - 1]()
+assertOk(nestedStub.locale.resolveText === secondWrapper, 'disposing does not overwrite a later wrapper')
+assertOk(nestedStub.locale.resolveText({ en: nestedTitle }) === nestedTitle, 'a later wrapper delegates past a disposed overlay')
+assertOk(secondCalls === 1, 'the later wrapper remains callable')
+assertOk(
+  nestedStub.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+  'host overlay is inactive after disposal',
+)
+
+section('concurrent instances')
+let resolveA: ((value: unknown) => void) | undefined
+let resolveB: ((value: unknown) => void) | undefined
+const deferredA: ClientRequire = createRequire(() => new Promise<unknown>((resolve) => { resolveA = resolve }))
+const deferredB: ClientRequire = createRequire(() => new Promise<unknown>((resolve) => { resolveB = resolve }))
+const apiA = loaded!.factory(deferredA)
+const apiB = loaded!.factory(deferredB)
+const stubA = createLocaleStub()
+const stubB = createLocaleStub()
+const pendingA = apiA.apply(stubA.ctx)
+const pendingB = apiB.apply(stubB.ctx)
+const onlyA: BundleData = { ...data, DICTIONARIES: { alpha: { key: 'A' } } }
+const onlyB: BundleData = { ...data, DICTIONARIES: { beta: { key: 'B' } } }
+resolveA!(onlyA)
+resolveB!(onlyB)
+await Promise.all([pendingA, pendingB])
+assertOk(stubA.registered.join(',') === 'alpha', 'instance A registers only its own dictionary')
+assertOk(stubB.registered.join(',') === 'beta', 'instance B registers only its own dictionary')
+assertOk(stubA.dicts.get('alpha')?.get('vi')?.key === 'A', 'instance A keeps its own data')
+assertOk(stubB.dicts.get('beta')?.get('vi')?.key === 'B', 'instance B keeps its own data')
+assertOk(apiA.DICTIONARIES.alpha?.key === 'A' && apiB.DICTIONARIES.beta?.key === 'B', 'module faces stay isolated')
+
+section('disposed fiber')
+let resolveDisposed: ((value: unknown) => void) | undefined
+const disposedApi = loaded!.factory(createRequire(() => new Promise<unknown>((resolve) => { resolveDisposed = resolve })))
+const disposedStub = createLocaleStub()
+disposedStub.ctx.fiber = { uid: 1 }
+const pendingDisposed = disposedApi.apply(disposedStub.ctx)
+disposedStub.ctx.fiber.uid = null
+resolveDisposed!(data)
+await pendingDisposed
+assertOk(disposedStub.catalog.has('vi'), 'a disposed load keeps the language registered in its dead scope')
+assertOk(disposedStub.registered.length === 0, 'a disposed load registers no dictionaries')
+assertOk(disposedStub.effects.length === 1, 'a disposed load creates only the language effect')
+assertOk(
+  disposedStub.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+  'a disposed load installs no overlay',
+)
+
 // The Host half is a module with one no-op export; importing it proves the artifact loads as ESM.
-console.log('host half')
+section('host half')
 const host: { apply?: () => undefined } = await import(pathToFileURL(repoPath(BUNDLE_DIR, 'index.js')).href)
 assertOk(typeof host.apply === 'function', 'index.js exports apply()')
 assertOk(host.apply?.() === undefined, 'apply() returns undefined')
 
-console.log(failed.length ? `\nFAIL (${failed.length})` : '\nOK')
+if (JSON_OUTPUT) {
+  console.log(JSON.stringify({ tool: 'test/client', ok: failed.length === 0, checks: checks.length, failed, results: checks }, null, 2))
+} else {
+  console.log(failed.length ? `\nFAIL (${failed.length})` : '\nOK')
+}
 process.exit(failed.length ? 1 : 0)

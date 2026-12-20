@@ -198,8 +198,9 @@ function readQuoted(text: string, start: number): { value: string; end: number }
   while (i < text.length) {
     const c = text[i]
     if (c === '\\') {
-      value += decodeEscape(text[i + 1])
-      i += 2
+      const escape = readEscape(text, i)
+      value += escape.value
+      i = escape.end
       continue
     }
     if (c === quote) return { value, end: i + 1 }
@@ -209,12 +210,43 @@ function readQuoted(text: string, start: number): { value: string; end: number }
   return { value, end: text.length }
 }
 
-/** Decode the escape sequence that follows a backslash. */
-function decodeEscape(c: string | undefined): string {
-  if (c === 'n') return '\n'
-  if (c === 't') return '\t'
-  if (c === 'r') return '\r'
-  return c ?? ''
+/** Decode one JavaScript escape sequence starting at its backslash. */
+function readEscape(text: string, start: number): { value: string; end: number } {
+  const c = text[start + 1]
+  if (c === undefined) return { value: '', end: start + 1 }
+  const simple: Record<string, string> = {
+    n: '\n',
+    t: '\t',
+    r: '\r',
+    b: '\b',
+    f: '\f',
+    v: '\v',
+    0: '\0',
+  }
+  if (c in simple) return { value: simple[c], end: start + 2 }
+  if (c === '\n') return { value: '', end: start + 2 }
+  if (c === '\r') return { value: '', end: text[start + 2] === '\n' ? start + 3 : start + 2 }
+  if (c === 'x') {
+    const digits = text.slice(start + 2, start + 4)
+    if (/^[0-9A-Fa-f]{2}$/.test(digits)) return { value: String.fromCharCode(parseInt(digits, 16)), end: start + 4 }
+    return { value: 'x', end: start + 2 }
+  }
+  if (c === 'u') {
+    if (text[start + 2] === '{') {
+      const close = text.indexOf('}', start + 3)
+      if (close > start + 3) {
+        const codePoint = Number.parseInt(text.slice(start + 3, close), 16)
+        if (Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff) {
+          return { value: String.fromCodePoint(codePoint), end: close + 1 }
+        }
+      }
+      return { value: 'u', end: start + 2 }
+    }
+    const digits = text.slice(start + 2, start + 6)
+    if (/^[0-9A-Fa-f]{4}$/.test(digits)) return { value: String.fromCharCode(parseInt(digits, 16)), end: start + 6 }
+    return { value: 'u', end: start + 2 }
+  }
+  return { value: c, end: start + 2 }
 }
 
 /** Read one template literal; interpolated identifiers become `{name}` placeholders. */
@@ -225,8 +257,9 @@ function readTemplate(text: string, start: number): { value: string; params: str
   while (i < text.length) {
     const c = text[i]
     if (c === '\\') {
-      value += decodeEscape(text[i + 1])
-      i += 2
+      const escape = readEscape(text, i)
+      value += escape.value
+      i = escape.end
       continue
     }
     if (c === '`') return { value, params, end: i + 1 }
@@ -358,9 +391,18 @@ function readObject(
       j++
       continue
     }
-    if (token.type === 'punct' && token.value === '.') {
-      // spread: `...expr`
-      j = readValue(tokens, j + 1, matches, limit, deep).end
+    const next1 = tokens[j + 1]
+    const next2 = tokens[j + 2]
+    if (
+      token.type === 'punct' &&
+      token.value === '.' &&
+      next1?.type === 'punct' &&
+      next1.value === '.' &&
+      next2?.type === 'punct' &&
+      next2.value === '.'
+    ) {
+      // spread: `...expr` — skip all three dots and the expression.
+      j = readValue(tokens, j + 3, matches, limit, deep).end
       continue
     }
     let key: string | undefined
@@ -368,8 +410,13 @@ function readObject(
       key = token.value
       j++
     } else if (token.type === 'punct' && token.value === '[') {
-      // computed key: skipped, its value is skipped too
-      j = readValue(tokens, j, matches, limit, deep).end
+      // computed key: skip `[expr]`, then the colon and value.
+      const keyEnd = readValue(tokens, j, matches, limit, deep).end
+      if (tokens[keyEnd]?.type === 'punct' && tokens[keyEnd].value === ':') {
+        j = readValue(tokens, keyEnd + 1, matches, limit, deep).end
+      } else {
+        j = keyEnd
+      }
       continue
     } else {
       // Not a key: step over the token instead of scanning for a value.
@@ -399,6 +446,19 @@ function readArray(tokens: Token[], i: number, matches: Map<number, number>, lim
     if (token.type === 'punct' && token.value === ']') return { end: j + 1, kind: 'array', items }
     if (token.type === 'punct' && token.value === ',') {
       j++
+      continue
+    }
+    const next1 = tokens[j + 1]
+    const next2 = tokens[j + 2]
+    if (
+      token.type === 'punct' &&
+      token.value === '.' &&
+      next1?.type === 'punct' &&
+      next1.value === '.' &&
+      next2?.type === 'punct' &&
+      next2.value === '.'
+    ) {
+      j = readValue(tokens, j + 3, matches, limit, true).end
       continue
     }
     const value = readValue(tokens, j, matches, limit, true)

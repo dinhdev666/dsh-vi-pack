@@ -1,8 +1,32 @@
-// Quality audit over translated packs: leftover English, glossary drift, spacing artifacts.
+// Quality audit over translated packs and vi-meta overlays: leftover English, glossary drift,
+// spacing artifacts, plus a low-signal advisory bucket for suspicious ASCII-only values.
 import fs from 'node:fs'
-import { enPath, loadFileManifest, packsPath, readJson, selectNamespaces } from '../lib/repo.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
+import { hostTextCoverage, loadMetaSource, readMetaTranslations } from '../lib/meta.ts'
+import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson, readJsonObject, selectNamespaces, unknownNamespaces } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
-import { stripPlaceholders } from '../lib/text.ts'
+import { TECHNICAL_WORDS, hasNoLetters, isTokenOnly, stripPlaceholders } from '../lib/text.ts'
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/audit/vi.ts [--strict] [--json] [namespace ...]',
+  description: 'Advisory quality audit for leftover English, glossary drift and spacing in vi-packs and vi-meta.',
+  flags: ['strict', 'json'],
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+const STRICT: boolean = cli.flags.has('strict')
+const JSON_OUTPUT: boolean = cli.flags.has('json')
 
 // The four finding buckets the audit prints, in print order. A type alias (not an interface) so
 // `Object.entries` below keeps the string[] value type.
@@ -14,7 +38,15 @@ type Findings = {
 }
 
 const manifest: ManifestFileEntry[] = loadFileManifest()
-const targets: ManifestFileEntry[] = selectNamespaces(manifest)
+const only = namespaceArgs(cli.positionals)
+const unknown = unknownNamespaces(manifest, only)
+if (unknown.length > 0) {
+  const message = `unknown namespace: ${unknown.join(', ')}`
+  if (JSON_OUTPUT) console.log(JSON.stringify({ tool: 'audit/vi', ok: false, error: message }, null, 2))
+  else console.error(message)
+  process.exit(1)
+}
+const targets: ManifestFileEntry[] = selectNamespaces(manifest, only)
 
 const ENGLISH_WORDS: Set<string> = new Set([
   'the', 'a', 'an', 'to', 'of', 'for', 'and', 'with', 'from', 'this', 'that', 'these',
@@ -41,45 +73,89 @@ const stripKeep = (value: string): string => KEEP_PHRASES.reduce((acc, re) => ac
 
 const findings: Findings = { english: [], glossary: [], spacing: [], ascii: [] }
 let checked: number = 0
+const readErrors: string[] = []
+
+/** Audit one Vietnamese value against its English source. */
+function auditValue(id: string, value: string, source: string): void {
+  checked++
+  // Inline code spans and allowed technical tokens must not count as leftover English.
+  const probe = stripKeep(stripPlaceholders(value)).replace(/`[^`]*`/g, ' ')
+  const asciiWords = ((probe.toLowerCase().match(/[\p{L}\p{M}]+/gu) || []) as string[]).filter((w) => /^[a-z][a-z'-]*$/.test(w))
+  const englishRun = asciiWords.filter((w) => ENGLISH_WORDS.has(w) && !TECHNICAL_WORDS.has(w))
+  if (englishRun.length >= 2) {
+    findings.english.push(`${id}: ${englishRun.join(' ')} :: ${value.slice(0, 110)}`)
+  }
+  for (const [term, expected] of GLOSSARY_TERMS) {
+    const match = probe.match(new RegExp(`\\b${term}s?\\b`))
+    if (match && !new RegExp(expected, 'i').test(value) && match[0] === match[0].toLowerCase()) {
+      findings.glossary.push(`${id}: "${match[0]}" :: ${value.slice(0, 110)}`)
+    }
+  }
+  if (/ {2,}/.test(value.replace(/\s*\n\s*/g, '\n')) && source.includes('  ')) {
+    findings.spacing.push(`${id}: double space :: ${value.slice(0, 90)}`)
+  }
+  if (/ [.,;:!?]/.test(value) && !/ [.,;:!?]/.test(source)) {
+    findings.spacing.push(`${id}: space before punctuation :: ${value.slice(0, 90)}`)
+  }
+  if (
+    value.length > 12 &&
+    !DIACRITIC.test(value) &&
+    /[a-zA-Z]{3,}/.test(value) &&
+    !/^https?:/.test(value) &&
+    !hasNoLetters(value) &&
+    !isTokenOnly(value) &&
+    !/\{[^}]+\}/.test(value)
+  ) {
+    findings.ascii.push(`${id} :: ${value.slice(0, 110)}`)
+  }
+}
 
 for (const entry of targets) {
   const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) continue
   // The English source is generated from the upstream dictionaries, so every value is a string.
   const en = readJson<Record<string, string>>(enPath(entry.file))
-  const vi = readJson<Record<string, unknown>>(viPath)
-  for (const [key, value] of Object.entries(vi)) {
+  let raw: Record<string, unknown>
+  try {
+    raw = readJsonObject<Record<string, unknown>>(viPath)
+  } catch (error) {
+    readErrors.push(`${entry.ns}: ${(error as Error).message}`)
+    continue
+  }
+  for (const [key, value] of Object.entries(raw)) {
     if (typeof value !== 'string') continue
-    checked++
-    const source = en[key] ?? ''
-    const probe = stripKeep(stripPlaceholders(value))
-    // Whole words (Unicode letters + combining marks); only pure-ASCII words can be English leftovers.
-    const asciiWords = ((probe.toLowerCase().match(/[\p{L}\p{M}]+/gu) || []) as string[]).filter((w) => /^[a-z][a-z'-]*$/.test(w))
-    const englishRun = asciiWords.filter((w) => ENGLISH_WORDS.has(w))
-    if (englishRun.length >= 2) {
-      findings.english.push(`${entry.ns}/${key}: ${englishRun.join(' ')} :: ${value.slice(0, 110)}`)
-    }
-    for (const [term, expected] of GLOSSARY_TERMS) {
-      const match = probe.match(new RegExp(`\\b${term}s?\\b`))
-      if (match && !new RegExp(expected, 'i').test(value) && match[0] === match[0].toLowerCase()) {
-        findings.glossary.push(`${entry.ns}/${key}: "${match[0]}" :: ${value.slice(0, 110)}`)
-      }
-    }
-    if (/ {2,}/.test(value.replace(/\s*\n\s*/g, '\n')) && source.includes('  ')) {
-      findings.spacing.push(`${entry.ns}/${key}: double space :: ${value.slice(0, 90)}`)
-    }
-    if (/ [.,;:!?]/.test(value) && !/ [.,;:!?]/.test(source)) {
-      findings.spacing.push(`${entry.ns}/${key}: space before punctuation :: ${value.slice(0, 90)}`)
-    }
-    if (value.length > 12 && !DIACRITIC.test(value) && /[a-zA-Z]{3,}/.test(value) && !/^https?:/.test(value)) {
-      findings.ascii.push(`${entry.ns}/${key} :: ${value.slice(0, 110)}`)
-    }
+    auditValue(`${entry.ns}/${key}`, value, en[key] ?? '')
   }
 }
 
-console.log(`audited ${checked} values`)
-for (const [name, list] of Object.entries(findings)) {
-  console.log(`\n${name.toUpperCase()} (${list.length}):`)
-  for (const line of list.slice(0, 40)) console.log('  ' + line)
-  if (list.length > 40) console.log(`  … ${list.length - 40} more`)
+// Audit the hand-written overlays as well: package titles/descriptions and Host copy.
+const metaSource = loadMetaSource()
+const byName = new Map((metaSource.packages ?? []).map((pkg) => [pkg.name, pkg] as const))
+const readMeta = readMetaTranslations(byName)
+for (const [name, { entry }] of readMeta.entries) {
+  const pkg = byName.get(name)
+  if (typeof entry.title === 'string') auditValue(`vi-meta/${name}/title`, entry.title, pkg?.title?.en ?? '')
+  if (typeof entry.description === 'string') {
+    auditValue(`vi-meta/${name}/description`, entry.description, pkg?.description?.en ?? '')
+  }
 }
+const host = hostTextCoverage()
+for (const [template, value] of Object.entries(host.part)) {
+  if (typeof value === 'string') auditValue(`vi-meta/host-text/${JSON.stringify(template)}`, value, template)
+}
+
+const blocking = findings.english.length + findings.glossary.length + findings.spacing.length
+const ok = readErrors.length === 0 && (!STRICT || blocking === 0)
+if (JSON_OUTPUT) {
+  console.log(JSON.stringify({ tool: 'audit/vi', ok, strict: STRICT, checked, findings, blocking, errors: readErrors }, null, 2))
+} else {
+  console.log(`audited ${checked} values`)
+  for (const [name, list] of Object.entries(findings)) {
+    console.log(`\n${name.toUpperCase()} (${list.length}):`)
+    for (const line of list.slice(0, 40)) console.log('  ' + line)
+    if (list.length > 40) console.log(`  … ${list.length - 40} more`)
+  }
+  if (STRICT && blocking > 0) console.error(`\naudit/vi: ${blocking} blocking finding(s) in strict mode`)
+  for (const error of readErrors) console.error(`audit/vi: ${error}`)
+}
+process.exit(ok ? 0 : 1)

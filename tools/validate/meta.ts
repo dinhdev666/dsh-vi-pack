@@ -6,10 +6,31 @@
 // placeholders. `--partial` reports the coverage without failing, so a batch can check its own file
 // while the other batches are still being written.
 import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
+import { checkHostText, checkMetaText } from '../lib/meta.ts'
 import type { MetaPackage, MetaProblem } from '../lib/meta.ts'
-import { CJK_META, placeholderNames } from '../lib/text.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
 
-const PARTIAL: boolean = process.argv.includes('--partial')
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/validate/meta.ts [--partial] [--json]',
+  description: 'Validate package titles/descriptions and Host copy against the upstream snapshots.',
+  flags: ['partial', 'json'],
+  allowPositional: false,
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+const PARTIAL: boolean = cli.flags.has('partial')
+const JSON_OUTPUT: boolean = cli.flags.has('json')
 
 const problems: string[] = []
 const warnings: string[] = []
@@ -54,31 +75,28 @@ for (const [name, { entry }] of translations) {
   if (typeof entry.title !== 'string' || entry.title.trim() === '') {
     if (pkg.title && !PARTIAL) problem(`${name}: missing title`)
   } else {
-    checkText(name, 'title', entry.title)
-    if (entry.title === pkg.title.en && !ALLOWED_UNTRANSLATED_TITLES.has(entry.title)) {
+    const checked = checkMetaText(name, 'title', entry.title)
+    for (const message of checked.problems) problem(message)
+    for (const message of checked.warnings) warn(message)
+    if (pkg.title && entry.title === pkg.title.en && !ALLOWED_UNTRANSLATED_TITLES.has(entry.title)) {
       warn(`${name}: title is still the English text ${JSON.stringify(entry.title)}`)
     }
     if (entry.title.length > 60) warn(`${name}: long title (${entry.title.length} chars)`)
   }
   if (entry.description !== undefined) {
     if (typeof entry.description !== 'string' || entry.description.trim() === '') {
-      if (!PARTIAL) problem(`${name}: description must be a non-empty string`)
+      // An empty optional field is harmless when the source package has no description; the
+      // builder ignores it too. A package that ships a description still needs a non-empty one.
+      if (pkg.description && !PARTIAL) problem(`${name}: description must be a non-empty string`)
     } else {
-      checkText(name, 'description', entry.description)
+      const checked = checkMetaText(name, 'description', entry.description)
+      for (const message of checked.problems) problem(message)
+      for (const message of checked.warnings) warn(message)
       if (entry.description.length > 240) warn(`${name}: long description (${entry.description.length} chars)`)
     }
   } else if (pkg.description && !PARTIAL) {
     problem(`${name}: missing description`)
   }
-}
-
-function checkText(name: string, field: string, value: string): void {
-  const where = `${name}: ${field}`
-  if (value !== value.trim()) problem(`${where}: leading or trailing whitespace`)
-  if (/\s{2,}/.test(value)) problem(`${where}: repeated whitespace`)
-  if (CJK_META.test(value)) problem(`${where}: contains CJK characters`)
-  if (/[{}]/.test(value)) problem(`${where}: must not contain placeholders`)
-  if (/[A-Za-z]\.[A-Za-z]/.test(value)) warn(`${where}: possible English abbreviation`)
 }
 
 // The browser overlay keys Vietnamese text by the English original, so a shipped package without a
@@ -95,11 +113,15 @@ for (const conflict of coverage.conflicts) {
       'give both packages the same wording',
   )
 }
+for (const extra of coverage.extraFields) {
+  problem(`${extra.pkg}: ${extra.role} is translated but absent from extract/meta.json`)
+}
 
 // Host copy that reaches the GUI as a reason (approval prompts) is keyed by the English template,
 // so a source template without a translation is a gap and a translation without a source template
 // is stale.
 const host = hostTextCoverage()
+for (const message of host.errors) problem(message)
 for (const entry of host.computable) {
   warn(`${entry.pkg}: ${JSON.stringify(entry.template)} has a computed interpolation and cannot be translated`)
 }
@@ -111,37 +133,56 @@ for (const key of host.stale) {
 }
 for (const entry of host.source) {
   if (entry.computable) continue
-  const vi = host.part[entry.template]
+  const vi = Object.hasOwn(host.part, entry.template) ? host.part[entry.template] : undefined
   if (typeof vi !== 'string' || vi.trim() === '') continue
-  const where = `host text ${JSON.stringify(entry.template)}`
-  if (vi !== vi.trim()) problem(`${where}: leading or trailing whitespace`)
-  if (/\s{2,}/.test(vi)) problem(`${where}: repeated whitespace`)
-  if (CJK_META.test(vi)) problem(`${where}: contains CJK characters`)
-  const expected = placeholderNames(entry.template)
-  const actual = placeholderNames(vi)
-  if (expected.join('\u0000') !== actual.join('\u0000')) {
-    problem(`${where}: placeholders differ (${expected.join(', ') || 'none'} vs ${actual.join(', ') || 'none'})`)
-  }
+  const checked = checkHostText(entry.template, vi)
+  for (const message of checked.problems) problem(message)
+  for (const message of checked.warnings) warn(message)
 }
 
-for (const warning of warnings) console.warn('warn  ' + warning)
-if (problems.length) {
-  console.error(`validate/meta: ${problems.length} problem(s)`)
-  for (const message of problems.slice(0, 80)) console.error('  ' + message)
-  process.exit(1)
-}
 const titleCount = packages.filter((pkg) => pkg.title && translations.get(pkg.name)?.entry.title).length
 const descriptionCount = packages.filter(
   (pkg) => pkg.description && translations.get(pkg.name)?.entry.description,
 ).length
-console.log(
-  `validate/meta: OK (${translations.size}/${packages.length} packages, ${titleCount} titles, ` +
-    `${descriptionCount} descriptions, ${host.source.length - host.missing.length}/${host.source.length} host texts` +
-    `${warnings.length ? `, ${warnings.length} warning(s)` : ''})`,
-)
-if (PARTIAL) {
+const hostTotal = host.source.filter((entry) => !entry.computable).length
+const hostCovered = hostTotal - host.missing.length
+if (JSON_OUTPUT) {
   console.log(
-    `partial: ${coverage.missingTitles.length} title(s), ${coverage.missingDescriptions.length} description(s) and ` +
-      `${host.missing.length} host text(s) still pending`,
+    JSON.stringify(
+      {
+        tool: 'validate/meta',
+        ok: problems.length === 0,
+        partial: PARTIAL,
+        packages: packages.length,
+        translations: translations.size,
+        titles: titleCount,
+        descriptions: descriptionCount,
+        hostTexts: hostTotal,
+        hostCovered,
+        problems,
+        warnings,
+      },
+      null,
+      2,
+    ),
   )
+} else {
+  for (const warning of warnings) console.warn('warn  ' + warning)
+  if (problems.length) {
+    console.error(`validate/meta: ${problems.length} problem(s)`)
+    for (const message of problems.slice(0, 80)) console.error('  ' + message)
+  } else {
+    console.log(
+      `validate/meta: OK (${translations.size}/${packages.length} packages, ${titleCount} titles, ` +
+        `${descriptionCount} descriptions, ${hostCovered}/${hostTotal} host texts` +
+        `${warnings.length ? `, ${warnings.length} warning(s)` : ''})`,
+    )
+    if (PARTIAL) {
+      console.log(
+        `partial: ${coverage.missingTitles.length} title(s), ${coverage.missingDescriptions.length} description(s) and ` +
+          `${host.missing.length} host text(s) still pending`,
+      )
+    }
+  }
 }
+process.exit(problems.length ? 1 : 0)

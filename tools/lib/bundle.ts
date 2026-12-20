@@ -1,7 +1,7 @@
 // Shared description of the shippable bundle: the directory that holds the generated artifacts,
 // the hand-maintained bundle files, and the two manifests that describe it.
 import fs from 'node:fs'
-import { readJson, repoPath } from './repo.ts'
+import { readJsonObject, repoPath } from './repo.ts'
 
 /** One bundle manifest: the install face of the package, as `package.json` records it. */
 export interface Manifest {
@@ -48,7 +48,7 @@ export const dataChunks = (): string[] =>
   fs.readdirSync(repoPath(BUNDLE_DIR)).filter((name) => DATA_CHUNK_PATTERN.test(name)).sort()
 
 // The root manifest, read from the repository.
-export const readRootManifest = (): Manifest => readJson<Manifest>(repoPath(ROOT_MANIFEST))
+export const readRootManifest = (): Manifest => readJsonObject<Manifest>(repoPath(ROOT_MANIFEST))
 
 // The bundle-directory manifest, read from the repository.
-export const readBundleManifest = (): Manifest => readJson<Manifest>(repoPath(BUNDLE_MANIFEST))
+export const readBundleManifest = (): Manifest => readJsonObject<Manifest>(repoPath(BUNDLE_MANIFEST))

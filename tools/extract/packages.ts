@@ -1,19 +1,41 @@
 // Extract package display metadata (title / description) from the installed DeepSeek Harness
 // build into extract/meta.json. Read-only generator: never hand-edit its output.
 //
-// Unlike tools/extract/dicts.ts, which reads through the asar-aware runtime, this script opens the
-// archive with the shared plain-Node reader because it walks every shipped package's locale files.
-// Plain `node` runs it.
-// Set DSH_APP_ASAR to the installed app.asar when DSH lives somewhere else.
+// Opens the archive with the shared plain-Node reader because it walks every shipped package's
+// locale files. Plain `node` runs it. Set DSH_APP_ASAR or pass --asar <path> when DSH lives
+// somewhere else.
 import fs from 'node:fs'
-import { extractPath, writeJson } from '../lib/repo.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
+import { compareText, extractPath, writeJson } from '../lib/repo.ts'
 import { openUpstreamArchive, UPSTREAM_ROOTS } from '../lib/asar.ts'
 import { readBinding } from '../lib/bundle-text.ts'
 import type { ValueEntry } from '../lib/bundle-text.ts'
 import type { MetaPackage, MetaTextField } from '../lib/meta.ts'
 
 const OUT: string = extractPath()
-const { nodeAt, readFile } = openUpstreamArchive()
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/extract/packages.ts [--asar <path>]',
+  description: 'Extract package titles/descriptions from the installed DSH build into extract/meta.json.',
+  options: ['asar'],
+  allowPositional: false,
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+
+const archive = openUpstreamArchive(cli.options.get('asar'))
+const { nodeAt, readFile } = archive
 
 /** One package row of extract/meta.json. */
 interface MetaEntry extends Omit<MetaPackage, 'title'> {
@@ -45,11 +67,19 @@ function getProperty(entries: ValueEntry[], key: string): ValueEntry[1] | undefi
 
 /** Read one package directory's display metadata, or undefined when it carries none. */
 function readMeta(dir: string): MetaEntry | undefined {
-  const manifest = JSON.parse(readFile(`${dir}/package.json`) ?? 'null') as PackageManifest | null
+  const parse = <T>(file: string, fallback: string): T => {
+    const text = readFile(file) ?? fallback
+    try {
+      return JSON.parse(text) as T
+    } catch (error) {
+      throw new Error(`${file}: invalid JSON (${(error as Error).message})`)
+    }
+  }
+  const manifest = parse<PackageManifest | null>(`${dir}/package.json`, 'null')
   if (!manifest || typeof manifest.name !== 'string') return undefined
-  const en = JSON.parse(readFile(`${dir}/locale/en.json`) ?? '{}') as LocaleFile
+  const en = parse<LocaleFile>(`${dir}/locale/en.json`, '{}')
   if (!en.meta || typeof en.meta !== 'object') return undefined
-  const zh = JSON.parse(readFile(`${dir}/locale/zh.json`) ?? '{}') as LocaleFile
+  const zh = parse<LocaleFile>(`${dir}/locale/zh.json`, '{}')
   const entry: MetaEntry = { name: manifest.name }
   if (typeof en.meta.title === 'string') {
     entry.title = { en: en.meta.title }
@@ -67,6 +97,13 @@ function readMeta(dir: string): MetaEntry | undefined {
 const packages: MetaEntry[] = []
 const seen = new Set<string>()
 
+/** Record a package once; installed packages are collected before the on-demand catalog. */
+function addPackage(entry: MetaEntry | undefined): void {
+  if (!entry || seen.has(entry.name)) return
+  seen.add(entry.name)
+  packages.push(entry)
+}
+
 /** Names of the child entries directly inside one archive directory. */
 function children(dir: string): string[] {
   return Object.keys(nodeAt(dir)?.files ?? {})
@@ -75,10 +112,7 @@ function children(dir: string): string[] {
 /** Record one package directory and the demo packages its skills templates ship. */
 function collect(dir: string): void {
   const entry = readMeta(dir)
-  if (entry && !seen.has(entry.name)) {
-    seen.add(entry.name)
-    packages.push(entry)
-  }
+  addPackage(entry)
   for (const skill of children(`${dir}/skills`)) {
     const templatesDir = `${dir}/skills/${skill}/templates`
     for (const template of children(templatesDir)) collect(`${templatesDir}/${template}`)
@@ -142,10 +176,11 @@ function mapOf(meta: { entries: ValueEntry[] }, key: string): MetaTextField | un
   return { ...map, en: map.en }
 }
 
-packages.push(...collectOnDemandCatalog())
-packages.sort((a: MetaEntry, b: MetaEntry): number => a.name.localeCompare(b.name))
+for (const entry of collectOnDemandCatalog()) addPackage(entry)
+packages.sort((a: MetaEntry, b: MetaEntry): number => compareText(a.name, b.name))
 
 const version = (JSON.parse(readFile('package.json') ?? '{}') as { version?: string }).version
+archive.close()
 fs.mkdirSync(OUT, { recursive: true })
 writeJson(extractPath('meta.json'), { appVersion: version ?? null, packages })
 

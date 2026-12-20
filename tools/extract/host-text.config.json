@@ -1,0 +1,24 @@
+{
+  "reasonPropertyPattern": "reason",
+  "specialTemplates": [
+    {
+      "pkg": "dsh-sandbox",
+      "requires": "escalationDisplayReason",
+      "property": "displayReason",
+      "regex": "escalation:\\s*\\(mode,\\s*justification\\)\\s*=>\\s*`([^`]+)`",
+      "params": ["mode", "justification"]
+    },
+    {
+      "pkg": "dsh-experimental-auto-review",
+      "property": "displayReason",
+      "regex": "denied:\\s*\"([^\"]*Auto review denied[^\"]*)\"",
+      "params": []
+    },
+    {
+      "pkg": "dsh-experimental-auto-review",
+      "property": "displayReason",
+      "regex": "deniedWithReason:\\s*\\(reason\\)\\s*=>\\s*`([^`]+)`",
+      "params": ["reason"]
+    }
+  ]
+}

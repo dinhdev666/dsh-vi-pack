@@ -13,7 +13,12 @@ Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việ
 - **Dự phòng:** `en`. Mọi khóa hoặc văn bản gói chưa được gói ngôn ngữ bao phủ sẽ giải thành tiếng Anh,
   nên giao diện không bao giờ hiển thị khóa thô. Nếu chunk dữ liệu không nạp được, gói vẫn khởi động:
   ngôn ngữ `vi` vẫn được đăng ký, không từ điển nào được thêm và mọi khóa rơi về tiếng Anh (kèm một
-  cảnh báo trong console).
+  cảnh báo trong console). Payload chunk cũng được kiểm tra hình dạng trước khi đăng ký; chunk trả
+  `undefined`, `null`, sai kiểu hoặc thiếu bản đồ dữ liệu được xử lý như lỗi nạp và chỉ cảnh báo một lần.
+  Một template Host không dùng được (ví dụ placeholder trùng tên) bị bỏ qua kèm cảnh báo thay vì làm
+  hỏng toàn bộ `apply`. Mỗi lần materialize giữ state riêng; lớp phủ `resolveText` chỉ khôi phục khi nó
+  vẫn là wrapper đang hoạt động, không ghi đè wrapper của plugin khác và xóa own property khi dispose
+  nếu phương thức gốc nằm trên prototype.
 - **Phần Host:** `index.js` cố ý để trống; toàn bộ hành vi nằm ở phía trình duyệt.
 
 ## Bố cục
@@ -37,7 +42,10 @@ Gói có hai giao diện cài đặt, và DSH đọc giao diện mà đích cài
 | `https://github.com/dinhdev666/dsh-vi-pack` | `package.json` ở gốc kho | Cài toàn bộ kho; manifest gốc khai báo `dsh.bundle` trỏ tới `plugin/cordis.patch.yml` và xuất các tệp của thư mục này |
 | `https://github.com/dinhdev666/dsh-vi-pack#path:/plugin` | `plugin/package.json` | Chỉ cài thư mục này, nên lượt tải nhỏ hơn |
 
-Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả và `dsh.client` phải đồng bộ; `node tools/validate/manifest.ts` sẽ thất bại khi chúng lệch.
+Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả, `type`, `keywords` và `dsh.client` phải đồng
+bộ; các cặp `exports` phải tương ứng sau khi thêm tiền tố `plugin/`, mọi mẫu wildcard phải khớp tệp thật,
+và `files` phải phủ các artifact bắt buộc (kể cả chunk dữ liệu và đủ bộ locale). `node tools/validate/manifest.ts`
+kiểm tra toàn bộ các điều kiện này và thất bại khi chúng lệch.
 
 Mỗi manifest cũng cần một điểm vào module ở gốc của nó (`main`, hoặc `index.js` bên cạnh manifest). Loader giải quyết module gói theo cách CommonJS (gốc gói, rồi `index.js`), nên manifest gốc chỉ có `exports` sẽ cài được nhưng kích hoạt thất bại với `failed to import: ... /index.js`.
 
@@ -62,9 +70,12 @@ dịch; **không chỉnh tay**.
 npm install                       # một lần: typescript + @types/node (devDependencies)
 node tools/validate/meta.ts       # độ phủ tiêu đề/mô tả gói và văn bản Host trong vi-meta/
 node tools/validate/vi.ts         # kiểm tra khớp khóa, placeholder, CJK, định dạng
-node tools/validate/manifest.ts   # package.json ở gốc và plugin/package.json vẫn mô tả một gói
+node tools/validate/manifest.ts   # hai manifest, exports, files và locale vẫn mô tả một gói
+node tools/validate/json.ts       # JSON chuẩn 2 khoảng trắng, LF, newline cuối, không khóa trùng
 node tools/build/client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi ba artifact
 node tools/test/client.ts         # giả lập dịch vụ locale của Client và chạy entry, chunk và phần Host
+npm test                          # unit test tools/lib + smoke test artifact
+node tools/audit/vi.ts --strict   # soát chất lượng bản dịch, trả mã lỗi khi còn finding cứng
 ```
 
 Quy tắc bản dịch và bảng thuật ngữ nằm trong [`GUIDE.md`](../GUIDE.md).

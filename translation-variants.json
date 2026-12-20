@@ -1,0 +1,133 @@
+{
+  "variants": [
+    {
+      "english": "Compact",
+      "allow": [
+        "Gọn",
+        "Nén"
+      ],
+      "reason": "Display density uses Gọn; compaction commands use Nén (see GUIDE.md)."
+    },
+    {
+      "english": "compact",
+      "allow": [
+        "Nén",
+        "nén"
+      ],
+      "reason": "Sentence-start and mid-sentence forms of the compaction verb."
+    },
+    {
+      "english": "Removed",
+      "allow": [
+        "Đã xóa",
+        "Đã gỡ"
+      ],
+      "reason": "Removing an item uses Xóa; removing a plugin or source can use Gỡ."
+    },
+    {
+      "english": "Mon",
+      "allow": [
+        "Thứ 2",
+        "thứ 2"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Tue",
+      "allow": [
+        "Thứ 3",
+        "thứ 3"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Wed",
+      "allow": [
+        "Thứ 4",
+        "thứ 4"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Thu",
+      "allow": [
+        "Thứ 5",
+        "thứ 5"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Fri",
+      "allow": [
+        "Thứ 6",
+        "thứ 6"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Sat",
+      "allow": [
+        "Thứ 7",
+        "thứ 7"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "Sun",
+      "allow": [
+        "Chủ nhật",
+        "chủ nhật"
+      ],
+      "reason": "Standalone weekday label vs weekday inside a schedule sentence."
+    },
+    {
+      "english": "interrupted",
+      "allow": [
+        "bị ngắt",
+        "đã gián đoạn"
+      ],
+      "reason": "User-interrupted request state vs a job state reported in statistics."
+    },
+    {
+      "english": "Remove",
+      "allow": [
+        "Gỡ",
+        "Xóa",
+        "Gỡ bỏ"
+      ],
+      "reason": "Plugin/action context uses Gỡ; data uses Xóa; shortcuts use Gỡ bỏ."
+    },
+    {
+      "english": "{minutes}m {seconds}s",
+      "allow": [
+        "{minutes}m {seconds}s",
+        "{minutes} phút {seconds} giây"
+      ],
+      "reason": "Compact duration format in panels vs expanded prose in subagent copy."
+    },
+    {
+      "english": "now",
+      "allow": [
+        "vừa xong",
+        "bây giờ"
+      ],
+      "reason": "Relative-time label vừa xong vs time-now wording bây giờ."
+    },
+    {
+      "english": "Files",
+      "allow": [
+        "Files",
+        "Tệp"
+      ],
+      "reason": "macOS Files app name vs generic files label."
+    },
+    {
+      "english": "en",
+      "allow": [
+        "en",
+        "vi"
+      ],
+      "reason": "Locale codes and language identifiers, not UI prose."
+    }
+  ]
+}

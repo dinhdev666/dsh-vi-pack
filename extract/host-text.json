@@ -4,18 +4,18 @@
       "pkg": "dsh-experimental-auto-review",
       "file": "index.js",
       "property": "displayReason",
-      "template": "Auto review denied this call: {reason}",
-      "params": [
-        "reason"
-      ],
+      "template": "Auto review denied this call.",
+      "params": [],
       "computable": false
     },
     {
       "pkg": "dsh-experimental-auto-review",
       "file": "index.js",
       "property": "displayReason",
-      "template": "Auto review denied this call.",
-      "params": [],
+      "template": "Auto review denied this call: {reason}",
+      "params": [
+        "reason"
+      ],
       "computable": false
     },
     {
