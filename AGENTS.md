@@ -6,7 +6,7 @@ anything, then read [`GUIDE.md`](GUIDE.md) for translation rules.
 ## What this repository is
 
 A Vietnamese (`vi`) locale pack for the **DeepSeek Harness (DSH)**. The repository holds
-six different kinds of files, and each has a different edit policy:
+seven different kinds of files, and each has a different edit policy:
 
 1. **`extract/` — generated, read-only.** Locale dictionaries pulled out of an installed DSH build
    (`app.asar`) plus derived artifacts (`manifest.json`, `dicts-v2.json`, `summary-v2.txt`,
@@ -45,6 +45,10 @@ six different kinds of files, and each has a different edit policy:
    remains the install face of the subdirectory spec
    (`<repository-url>#path:/plugin`), which downloads this folder alone;
    `node tools/validate/manifest.ts` keeps the two in sync.
+7. **`translation-variants.json` — hand-written audit policy.** Each entry approves one English
+   source string's contextual Vietnamese renderings and records why they legitimately differ.
+   `tools/audit/consistency.ts --strict` fails on a new rendering not listed here; review a variant
+   before adding it, and never use the file to hide unexplained drift.
 
 Current baseline: **91 namespaces, 5,450 keys**, plus **315 package titles and 120 descriptions**
 (313 and 120 distinct English strings — two pairs of packages share one English title, and the
@@ -77,11 +81,12 @@ unless explicitly asked.
   `node tools/build/client.ts`. Bundle behaviour belongs in `src/`; translation wording belongs in
   `vi-packs/` and `vi-meta/`.
 - **Two manifests, one bundle.** The repository-root `package.json` and `plugin/package.json` describe
-  the same package: keep their name, version, description, keywords, and `dsh.client` identical, and
-  the root one pointing into `plugin/`. Each manifest needs a module entry at its own root (`main`, or
-  an `index.js` beside the manifest): the Loader resolves the bundle module the CommonJS way, so a
-  manifest with only `exports` installs and then fails to activate. `node tools/validate/manifest.ts`
-  checks exactly that.
+  the same package: keep their name, version, description, type, keywords, and `dsh.client` identical,
+  keep exports aligned after the root's `plugin/` prefix, and keep every required artifact in `files`.
+  Each manifest needs a module entry at its own root (`main`, or an `index.js` beside the manifest):
+  the Loader resolves the bundle module the CommonJS way, so a manifest with only `exports` installs
+  and then fails to activate. `node tools/validate/manifest.ts` checks all of that, plus the wrapper
+  patch and locale files.
 - **Never edit `extract/`.** It is a snapshot of the upstream DSH locale data. If it looks wrong,
   re-run the extraction scripts.
 - **Same keys, same order, same placeholders.** No added, removed, renamed, or reordered keys;
@@ -94,7 +99,8 @@ unless explicitly asked.
   it.
 - **Keep technical tokens verbatim** and follow the glossary in `GUIDE.md`. Terminology is settled
   repo-wide: change a term only by sweeping every pack, not one file.
-- **JSON hygiene:** UTF-8, 2-space indentation, exactly one trailing newline, no trailing spaces.
+- **JSON hygiene:** UTF-8, 2-space indentation, exactly one trailing newline, no trailing spaces, no
+  duplicate keys. `node tools/validate/json.ts` enforces it for translation data and snapshots.
 - **No tooling churn.** Do not reformat unrelated packs, do not rename scripts or restructure
   `tools/` as a side effect of another task. Shared code that two scripts need belongs in
   `tools/lib/`, not copied into each of them. Adding a dependency is allowed when the task needs it
@@ -121,11 +127,20 @@ node tools/validate/vi.ts                    # strict check: parity, placeholder
 node tools/validate/vi.ts <ns> [...]         # scope to specific namespaces
 node tools/validate/meta.ts                  # strict check: package titles/descriptions coverage
 node tools/validate/meta.ts --partial        # same checks, missing entries reported, not failed
-node tools/validate/manifest.ts              # strict check: the two bundle manifests describe one bundle
-node tools/audit/vi.ts                       # soft check: leftover English, glossary drift, spacing
+node tools/validate/manifest.ts              # strict check: manifests, exports, files and locale describe one bundle
+node tools/validate/json.ts                  # strict check: canonical JSON, LF, final newline, no duplicate keys
+node tools/validate/docs.ts                  # strict check: baseline counts quoted in docs match snapshots
+node tools/audit/vi.ts                       # soft check: leftover English, glossary drift, spacing (packs + vi-meta)
 node tools/audit/consistency.ts              # soft check: same English source, differing Vietnamese wording across namespaces
+node tools/audit/vi.ts --strict              # fail on English/glossary/spacing findings
+node tools/audit/consistency.ts --strict     # fail on unapproved variant groups (allowlist: translation-variants.json)
 node tools/build/client.ts                   # compile src/ and regenerate plugin/client.js + plugin/client.data.*.js + plugin/index.js
 node tools/test/client.ts                    # smoke-test the artifacts (entry, chunk, Host half) against a stubbed locale service
+npm test                                     # unit tests under tools/test/*.test.ts, then the artifact smoke test
+npm run test:unit                            # only the tools/lib and CLI unit tests
+node tools/check/upstream.ts                 # extract installed DSH to temp dir and diff against extract/ (--asar, --allow-drift, --json, --keep)
+node tools/report/coverage.ts                # coverage report (--json, --markdown, --out, --check)
+node tools/release/bump.ts patch --dry-run   # preview bumping both manifests and package-lock.json
 node tools/extract/dicts.ts                  # re-extract locales from the installed DSH build
 node tools/extract/packages.ts                # re-extract package titles/descriptions into extract/meta.json
 node tools/extract/host-text.ts              # re-extract Host reason texts into extract/host-text.json
@@ -133,12 +148,13 @@ node tools/extract/dataset.ts                # rebuild extract/en/*.json + manif
 npm run typecheck                            # tsc --noEmit over tools/ and src/
 ```
 
-`tools/extract/dicts.ts` reads JSON straight out of `app.asar`, and `tools/extract/packages.ts` and
-`tools/extract/host-text.ts` read the same archive with a plain-`node` reader, so all three need the
-installed build: they find the default Windows/macOS install themselves; set `DSH_APP_ASAR` to the
-installed `app.asar` when DSH lives somewhere else. The dictionary script must run under an
-asar-aware runtime (the Electron-as-node interpreter shipped with the DSH runtime); the metadata
-and Host-text scripts run under plain `node`.
+All three extraction scripts (`dicts.ts`, `packages.ts`, `host-text.ts`) run under plain `node` and
+read `app.asar` through the shared reader in `tools/lib/asar.ts`. They need the installed build and
+auto-detect default Windows/macOS/Linux paths; pass `--asar <path>` or set `DSH_APP_ASAR` when DSH
+lives somewhere else. The reader validates archive bounds, reads complete buffers, and exposes
+`close()`; scripts close it when finished. `tools/extract/host-text.config.json` configures the
+property pattern and special templates the Host-copy scanner looks for, and missing known templates
+produce a warning and non-zero exit instead of silently disappearing.
 
 ## Working recipes
 
@@ -178,12 +194,14 @@ A change is complete only when all of the following hold:
 1. `node tools/validate/vi.ts` prints `OK` (zero errors).
 2. `node tools/validate/meta.ts` prints `OK` (every shipped package title/description and every
    Host reason template covered).
-3. `node tools/validate/manifest.ts` prints `OK` (both bundle manifests describe one bundle).
+3. `node tools/validate/manifest.ts`, `node tools/validate/json.ts` and `node tools/validate/docs.ts`
+   print `OK`.
 4. `node tools/build/client.ts` succeeds; `plugin/client.js` and the `plugin/client.data.*.js` chunk
    it names match the current `vi-packs/` and `vi-meta/`.
-5. `node tools/test/client.ts` prints `OK`.
-6. `node tools/audit/vi.ts` and `node tools/audit/consistency.ts` raise no *new* findings versus
-   the previous state; fix what your change introduced, leave pre-existing findings alone unless asked.
+5. `npm test` passes (unit tests under `tools/test/*.test.ts` plus `tools/test/client.ts`).
+6. `node tools/audit/vi.ts --strict` and `node tools/audit/consistency.ts --strict` pass with no
+   blocking findings. Approved contextual variants belong in `translation-variants.json` with a reason;
+   do not silence new drift by adding it to the allowlist without review.
 7. Any prose that quotes counts, paths, or commands still matches reality.
 
 ## Pitfalls
@@ -193,8 +211,8 @@ A change is complete only when all of the following hold:
   run from any working directory; do not reintroduce hard-coded roots. The one external path is the
   installed DSH build read by the three extraction scripts (`tools/extract/dicts.ts`,
   `tools/extract/packages.ts`, `tools/extract/host-text.ts`): `tools/lib/asar.ts` auto-detects the
-  default Windows/macOS install and accepts `DSH_APP_ASAR` (path to the installed `app.asar`)
-  otherwise.
+  default Windows/macOS/Linux installs and accepts `--asar <path>` or `DSH_APP_ASAR` (path to the
+  installed `app.asar`) otherwise.
 - **The bundle is compiled, the tools are not.** `src/*.ts` is TypeScript that `tsc` compiles to
   `.tmp/dist/`; `tools/build/client.ts` then writes `plugin/client.js`,
   `plugin/client.data.<revision>.js` and `plugin/index.js`. The artifacts are the shipped files, so
@@ -228,6 +246,15 @@ A change is complete only when all of the following hold:
 - **Dependencies are allowed but minimal.** `typescript` and `@types/node` are devDependencies the
   build needs; `tools/lib/asar.ts` still carries its own small `app.asar` reader, so the tools
   themselves run on `node:` builtins alone. Adding another dependency needs a reason in the change.
+- **Runtime state is per materialization.** `src/client.ts` keeps loaded maps and compiled Host
+  templates inside each factory call, validates the chunk payload before registering effects, skips an
+  unusable Host template with one warning, and restores `locale.resolveText` only when its own wrapper
+  is still current. Keep these guards when changing the runtime; `tools/test/client.ts` covers malformed
+  chunks, template skipping, prototype restoration, nested wrappers and concurrent instances.
+- **Tools share one CLI and parser layer.** `tools/lib/cli.ts` provides strict `--help`/`--json`/option
+  parsing for scripts; `tools/lib/js-literal.ts` owns the JavaScript literal/argument reader used by
+  extraction; `tools/lib/json-hygiene.ts` checks canonical JSON and duplicate keys. Add unit tests in
+  `tools/test/*.test.ts` and run them through `npm test`.
 - **Package and Host text is matched by its English wording, not by package name or key.**
   `tools/build/client.ts` turns both `vi-meta/` families into English → Vietnamese maps, so an upstream
   wording change silently disables the translation until `tools/extract/packages.ts` (or
@@ -255,13 +282,12 @@ already used in the most places (the majority form) and change the outliers to i
 Do not invent a third variant to settle a tie. Keep the chosen form consistent
 across every namespace that shares the English string.
 
-**Before declaring a batch done, run both checks.** `node tools/audit/vi.ts` flags
-leftover English, glossary drift and spacing artifacts. `node tools/audit/consistency.ts`
-groups every namespace value by its English source and reports English strings with more
-than one distinct Vietnamese rendering across namespaces — that is the check that
-catches drift such as `Gọn` vs `Nén` for `Compact`. Fix what your change
-introduced; leave pre-existing findings alone unless asked. Both accept namespace
-arguments to scope the check.
+**Before declaring a batch done, run both checks.** `node tools/audit/vi.ts --strict` flags
+leftover English, glossary drift and spacing artifacts in packs and `vi-meta`, plus an
+advisory ASCII bucket. `node tools/audit/consistency.ts --strict` groups every namespace
+value by its English source and reports English strings with more than one distinct
+Vietnamese rendering not covered by `translation-variants.json`. Both accept namespace
+arguments to scope the check and reject unknown names with exit status 1.
 
 **Contextual variants are legitimate and should stay.** Not every difference is a
 bug. The audit is a starting point for judgment, not a rule to flatten everything:

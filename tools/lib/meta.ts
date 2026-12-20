@@ -10,7 +10,8 @@
 // which Host template is missing or stale — so that logic lives here once instead of being repeated
 // in `tools/build/client.ts` and `tools/validate/meta.ts`.
 import fs from 'node:fs'
-import { extractPath, metaPath, readJson } from './repo.ts'
+import { extractPath, metaPath, readJson, readJsonObject } from './repo.ts'
+import { CJK_META, placeholderNames } from './text.ts'
 
 /** One localized field of an installed package: the English wording plus its translations. */
 export interface MetaTextField {
@@ -22,7 +23,7 @@ export interface MetaTextField {
 /** One installed package as `extract/meta.json` records it. */
 export interface MetaPackage {
   name: string
-  title: MetaTextField
+  title?: MetaTextField
   description?: MetaTextField
 }
 
@@ -77,7 +78,47 @@ const readMetaPart = (file: string): MetaPart => readJson<MetaPart>(metaPath(fil
 // The Host copy overlay, or an empty object when it has not been written yet.
 const readHostTextPart = (): HostTextPart => {
   const file = metaPath(HOST_TEXT_FILE)
-  return fs.existsSync(file) ? readJson<HostTextPart>(file) : {}
+  return fs.existsSync(file) ? readJsonObject<HostTextPart>(file) : {}
+}
+
+/** Problems and advisory warnings found while checking one package title or description. */
+export interface TextCheck {
+  problems: string[]
+  warnings: string[]
+}
+
+/** Check one package title/description value with the rules shared by the validator and builder. */
+export const checkMetaText = (name: string, field: 'title' | 'description', value: string): TextCheck => {
+  const where = `${name}: ${field}`
+  const problems: string[] = []
+  const warnings: string[] = []
+  if (value !== value.trim()) problems.push(`${where}: leading or trailing whitespace`)
+  if (/\s{2,}/.test(value)) problems.push(`${where}: repeated whitespace`)
+  if (CJK_META.test(value)) problems.push(`${where}: contains CJK characters`)
+  if (/[{}]/.test(value)) problems.push(`${where}: must not contain placeholders`)
+  if (/[A-Za-z]\.[A-Za-z]/.test(value)) warnings.push(`${where}: possible English abbreviation`)
+  return { problems, warnings }
+}
+
+/** Check one Host translation against its English template. */
+export const checkHostText = (template: string, value: string): TextCheck => {
+  const where = `host text ${JSON.stringify(template)}`
+  const problems: string[] = []
+  const warnings: string[] = []
+  if (value !== value.trim()) problems.push(`${where}: leading or trailing whitespace`)
+  if (/\s{2,}/.test(value)) problems.push(`${where}: repeated whitespace`)
+  if (CJK_META.test(value)) problems.push(`${where}: contains CJK characters`)
+  const expected = placeholderNames(template)
+  const actual = placeholderNames(value)
+  const repeated = [...new Set(expected.filter((name, index) => expected.indexOf(name) !== index))]
+  if (repeated.length > 0) problems.push(`${where}: template repeats placeholder(s) ${repeated.join(', ')}`)
+  if (expected.join('\u0000') !== actual.join('\u0000')) {
+    problems.push(`${where}: placeholders differ (${expected.join(', ') || 'none'} vs ${actual.join(', ') || 'none'})`)
+  }
+  const placeholderPattern = /\{[A-Za-z_$][\w$]*\}/g
+  if (/[{}]/.test(value.replace(placeholderPattern, ''))) problems.push(`${where}: stray braces in translation`)
+  if (/[{}]/.test(template.replace(placeholderPattern, ''))) problems.push(`${where}: stray braces in template`)
+  return { problems, warnings }
 }
 
 /** One package entry read from a part file, together with the file it came from. */
@@ -165,6 +206,7 @@ interface MetaCoverage {
   missingTitles: MetaPackage[]
   missingDescriptions: MetaPackage[]
   conflicts: MetaTextConflict[]
+  extraFields: { pkg: string; role: 'title' | 'description' }[]
 }
 
 /**
@@ -180,6 +222,7 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
   const missingTitles: MetaPackage[] = []
   const missingDescriptions: MetaPackage[] = []
   const conflicts: MetaTextConflict[] = []
+  const extraFields: { pkg: string; role: 'title' | 'description' }[] = []
   for (const pkg of packages) {
     const translation: Partial<MetaPart[string]> = entries.get(pkg.name)?.entry ?? {}
     if (pkg.title) {
@@ -188,6 +231,8 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
       else if (titles.has(pkg.title.en) && titles.get(pkg.title.en) !== value) {
         conflicts.push({ role: 'title', english: pkg.title.en, kept: titles.get(pkg.title.en)!, other: value, pkg: pkg.name })
       } else titles.set(pkg.title.en, value)
+    } else if (typeof translation.title === 'string' && translation.title.trim() !== '') {
+      extraFields.push({ pkg: pkg.name, role: 'title' })
     }
     if (pkg.description) {
       const value = translation.description
@@ -201,9 +246,11 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
           pkg: pkg.name,
         })
       } else descriptions.set(pkg.description.en, value)
+    } else if (typeof translation.description === 'string' && translation.description.trim() !== '') {
+      extraFields.push({ pkg: pkg.name, role: 'description' })
     }
   }
-  return { titles, descriptions, missingTitles, missingDescriptions, conflicts }
+  return { titles, descriptions, missingTitles, missingDescriptions, conflicts, extraFields }
 }
 
 /** The Host copy overlay resolved against the English snapshot. */
@@ -213,6 +260,7 @@ interface HostTextCoverage {
   computable: HostTextEntry[]
   missing: string[]
   stale: string[]
+  errors: string[]
 }
 
 /**
@@ -223,8 +271,23 @@ interface HostTextCoverage {
  * separately so the callers can warn about them instead of failing.
  */
 export const hostTextCoverage = (): HostTextCoverage => {
-  const source = loadHostTextSource().entries ?? []
-  const part = readHostTextPart()
+  const errors: string[] = []
+  let source: HostTextEntry[] = []
+  let sourceOk = true
+  try {
+    const parsed = loadHostTextSource()
+    if (!Array.isArray(parsed.entries)) throw new Error('entries must be an array')
+    source = parsed.entries
+  } catch (error) {
+    sourceOk = false
+    errors.push(`extract/host-text.json: ${(error as Error).message}`)
+  }
+  let part: HostTextPart = {}
+  try {
+    part = readHostTextPart()
+  } catch (error) {
+    errors.push(`vi-meta/host-text.json: ${(error as Error).message}`)
+  }
   const computable: HostTextEntry[] = []
   const missing: string[] = []
   for (const entry of source) {
@@ -232,9 +295,9 @@ export const hostTextCoverage = (): HostTextCoverage => {
       computable.push(entry)
       continue
     }
-    const translation = part[entry.template]
+    const translation = Object.hasOwn(part, entry.template) ? part[entry.template] : undefined
     if (typeof translation !== 'string' || translation.trim() === '') missing.push(entry.template)
   }
-  const stale = Object.keys(part).filter((key) => !source.some((entry) => entry.template === key))
-  return { source, part, computable, missing, stale }
+  const stale = sourceOk ? Object.keys(part).filter((key) => !source.some((entry) => entry.template === key)) : []
+  return { source, part, computable, missing, stale, errors }
 }

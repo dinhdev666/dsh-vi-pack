@@ -18,9 +18,42 @@ export const placeholderKey = (text: string): string => placeholders(text).join(
 export const placeholderNames = (text: string): string[] =>
   [...text.matchAll(/\{([A-Za-z_$][\w$]*)\}/g)].map((match) => match[1]).sort()
 
+// Technical tokens and loanwords that may legitimately stay identical to English.
+export const TECHNICAL_WORDS: Set<string> = new Set([
+  'ok', 'json', 'html', 'markdown', 'pdf', 'csv', 'yaml', 'toml', 'mcp', 'cli', 'api',
+  'url', 'uri', 'uuid', 'ssh', 'sftp', 'pty', 'git', 'diff', 'tab', 'enter', 'esc',
+  'escape', 'ctrl', 'shift', 'alt', 'mod', 'command', 'cmd', 'backspace', 'space',
+  'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'deepseek', 'dsh', 'cordis', 'ptc',
+  'plugin', 'agent', 'shell', 'token', 'workspace', 'web', 'ui', 'id', 'http', 'https',
+  'ws', 'css', 'js', 'ts', 'tsx', 'jsx', 'node', 'npm', 'pnpm', 'react', 'vs', 'code',
+  'python', 'bash', 'zsh', 'powershell', 'pwsh', 'x', 'k', 'm', 'gb', 'mb', 'kb', 'ms',
+  's', 'px', 'h', 'vi', 'en', 'zh', 'aa', 'ai', 'tts', 'stt', 'asr', 'mime', 'utf',
+  'macos', 'windows', 'linux', 'wsl', 'slot', 'factory', 'dom',
+  'base64', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'pptx', 'mp3',
+  'wav', 'opus', 'rtl', 'ltr', 'app', 'pro', 'max', 'plus', 'auto', 'none',
+  'terminal', 'hugging', 'face', 'hf', 'mirror', 'exp', 'openai', 'anthropic', 'ollama',
+  'lmstudio', 'vllm', 'sglang', 'groq', 'mistral', 'qwen', 'llama', 'gemini', 'azure',
+  'google', 'bing', 'deepl', 'yandex', 'chat', 'completions', 'responses', 'messages',
+  'gateway', 'example', 'v', 'endpoint', 'harness', 'utc', 'grep', 'glob',
+])
+
 // Replace every {...} and {{...}} run with a replacement string, keeping the rest of the text.
 export const stripPlaceholders = (text: string, replacement: string = ' '): string =>
   text.replace(/\{\{[^}]*\}\}|\{[^}]*\}/g, replacement)
+
+// Values with no letters outside placeholders (e.g. "{percent}%") need no translation either.
+export const hasNoLetters = (value: string): boolean => !/[A-Za-zÀ-ỹ]/.test(stripPlaceholders(value, ''))
+
+// A value made only of allowed tokens, numbers, units, and punctuation needs no translation.
+export const isTokenOnly = (value: string): boolean => {
+  if (/^https?:\/\/\S+$/i.test(value.trim())) return true
+  // Identifiers, slugs, and path-like literals (e.g. "dsh-plugin-whale-pet", "v{version}" is covered by words).
+  if (/^[\w.@/-]+$/.test(value.trim()) && /[./_@-]/.test(value)) return true
+  const bare = stripPlaceholders(value).replace(/\[\^?[^\]]*\]/g, ' ')
+  if (bare.trim() === '') return true
+  const words = (bare.match(/[A-Za-z]+/g) || []) as string[]
+  return words.every((w) => TECHNICAL_WORDS.has(w.toLowerCase()))
+}
 
 // The two validators scan deliberately different CJK ranges, and both must stay exactly as they
 // were before this module existed: CJK_VI (tools/validate/vi.ts) starts at U+3000 (CJK symbols and

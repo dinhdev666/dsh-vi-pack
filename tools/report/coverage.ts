@@ -1,0 +1,167 @@
+// Read-only translation coverage report in human, JSON or Markdown form. `--check` fails when any
+// shipped namespace key, package title/description or Host copy lacks a translation.
+import fs from 'node:fs'
+import path from 'node:path'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
+import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
+import { compareText, enPath, loadFileManifest, packsPath, readJsonObject, repoPath, writeFileAtomic } from '../lib/repo.ts'
+import { placeholderKey } from '../lib/text.ts'
+
+interface NamespaceReport {
+  ns: string
+  file: string
+  keys: number
+  missing: number
+  extra: number
+  placeholderMismatches: number
+}
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/report/coverage.ts [--json|--markdown] [--out <path>] [--check]',
+  description: 'Report translation coverage for namespaces, package display text and Host copy.',
+  flags: ['json', 'markdown', 'check'],
+  options: ['out'],
+  allowPositional: false,
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+if (cli.flags.has('json') && cli.flags.has('markdown')) {
+  reportCliError(new Error('--json and --markdown cannot be combined'), DEFINITION)
+  process.exit(2)
+}
+
+const manifest = loadFileManifest()
+const namespaces: NamespaceReport[] = []
+let keyTotal = 0
+let missingTotal = 0
+let extraTotal = 0
+let mismatchTotal = 0
+for (const entry of manifest) {
+  const en = readJsonObject<Record<string, string>>(enPath(entry.file))
+  const enKeys = Object.keys(en)
+  keyTotal += enKeys.length
+  const viPath = packsPath(entry.file)
+  if (!fs.existsSync(viPath)) {
+    namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing: enKeys.length, extra: 0, placeholderMismatches: 0 })
+    missingTotal += enKeys.length
+    continue
+  }
+  const vi = readJsonObject<Record<string, unknown>>(viPath)
+  const viKeySet = new Set(Object.keys(vi))
+  let missing = 0
+  let mismatches = 0
+  for (const key of enKeys) {
+    if (
+      !Object.hasOwn(vi, key) ||
+      typeof vi[key] !== 'string' ||
+      (vi[key].trim() === '' && en[key].trim() !== '')
+    ) {
+      missing++
+      continue
+    }
+    if (placeholderKey(en[key]) !== placeholderKey(vi[key] as string)) mismatches++
+  }
+  const extra = Object.keys(vi).filter((key) => !Object.hasOwn(en, key)).length
+  missingTotal += missing
+  extraTotal += extra
+  mismatchTotal += mismatches
+  namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing, extra, placeholderMismatches: mismatches })
+}
+namespaces.sort((a, b) => compareText(a.ns, b.ns))
+
+const metaSource = loadMetaSource()
+const packages = metaSource.packages ?? []
+const byName = new Map(packages.map((pkg) => [pkg.name, pkg] as const))
+const readMeta = readMetaTranslations(byName)
+const coverage = metaCoverage(packages, readMeta.entries)
+const host = hostTextCoverage()
+const hostSource = host.source.filter((entry) => !entry.computable)
+const packageTitles = packages.filter((pkg) => pkg.title).length
+const packageDescriptions = packages.filter((pkg) => pkg.description).length
+const hostCovered = hostSource.length - host.missing.length
+const gaps =
+  missingTotal +
+  extraTotal +
+  mismatchTotal +
+  coverage.missingTitles.length +
+  coverage.missingDescriptions.length +
+  coverage.extraFields.length +
+  coverage.conflicts.length +
+  host.missing.length +
+  host.errors.length +
+  readMeta.problems.length
+
+const report = {
+  tool: 'report/coverage',
+  ok: gaps === 0,
+  namespaces: {
+    total: namespaces.length,
+    complete: namespaces.filter((row) => row.missing === 0 && row.extra === 0 && row.placeholderMismatches === 0).length,
+    keys: keyTotal,
+    missing: missingTotal,
+    extra: extraTotal,
+    placeholderMismatches: mismatchTotal,
+    detail: namespaces.filter((row) => row.missing > 0 || row.extra > 0 || row.placeholderMismatches > 0),
+  },
+  packages: {
+    total: packages.length,
+    titles: { total: packageTitles, covered: packageTitles - coverage.missingTitles.length },
+    descriptions: { total: packageDescriptions, covered: packageDescriptions - coverage.missingDescriptions.length },
+    extraFields: coverage.extraFields,
+    problems: readMeta.problems.length + coverage.conflicts.length,
+  },
+  host: {
+    total: hostSource.length,
+    covered: hostCovered,
+    missing: host.missing,
+    errors: host.errors,
+  },
+  gaps,
+}
+
+let output: string
+if (cli.flags.has('json')) {
+  output = JSON.stringify(report, null, 2) + '\n'
+} else if (cli.flags.has('markdown')) {
+  const lines = [
+    '# Translation coverage',
+    '',
+    `- Namespaces: ${report.namespaces.complete}/${namespaces.length}, keys ${keyTotal - missingTotal}/${keyTotal}`,
+    `- Package titles: ${report.packages.titles.covered}/${packageTitles}`,
+    `- Package descriptions: ${report.packages.descriptions.covered}/${packageDescriptions}`,
+    `- Host texts: ${report.host.covered}/${report.host.total}`,
+    `- Gaps: ${gaps}`,
+  ]
+  if (report.namespaces.detail.length > 0) {
+    lines.push('', '## Incomplete namespaces', '', '| Namespace | Missing | Extra | Placeholder mismatches |', '|---|---:|---:|---:|')
+    for (const row of report.namespaces.detail) {
+      lines.push(`| ${row.ns} | ${row.missing} | ${row.extra} | ${row.placeholderMismatches} |`)
+    }
+  }
+  output = lines.join('\n') + '\n'
+} else {
+  output = [
+    `namespaces: ${report.namespaces.complete}/${namespaces.length} complete, keys ${keyTotal - missingTotal}/${keyTotal}`,
+    `packages: ${report.packages.titles.covered}/${packageTitles} titles, ${report.packages.descriptions.covered}/${packageDescriptions} descriptions`,
+    `host text: ${hostCovered}/${hostSource.length}`,
+    `gaps: ${gaps}`,
+  ].join('\n') + '\n'
+}
+
+const out = cli.options.get('out')
+if (out) {
+  writeFileAtomic(path.isAbsolute(out) ? out : repoPath(out), output)
+  console.log(`report/coverage: wrote ${out}`)
+} else process.stdout.write(output)
+if (cli.flags.has('check') && gaps > 0) process.exitCode = 1

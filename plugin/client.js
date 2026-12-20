@@ -41,37 +41,59 @@ const LANGUAGE = Object.freeze({ id: 'vi', label: 'Tiếng Việt', fallback: 'e
 const INJECT = ['locale'];
 /** One `{name}` interpolation placeholder in Host copy. */
 const HOST_PLACEHOLDER = /\{[A-Za-z_$][\w$]*\}/;
-/**
- * Translation data, bound once the chunk arrives.
- *
- * The module body runs before any asynchronous work, so these start empty and `apply` fills them
- * before it registers a dictionary or installs the package-text overlay.
- */
-let DICTIONARIES = {};
-let HOST_TEXT = {};
-let META_TITLES = {};
-let META_DESCRIPTIONS = {};
-let HOST_TEXT_TEMPLATES = [];
+/** Log a pack warning; used once per chunk failure and once per unusable Host template. */
+function warn(message, error) {
+    if (error === undefined)
+        console.warn(message);
+    else
+        console.warn(message, error);
+}
+/** Whether a loaded value is a plain object map. */
+function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+/** Whether a loaded value is an object whose own values are all strings. */
+function isStringMap(value) {
+    return isRecord(value) && Object.values(value).every((entry) => typeof entry === 'string');
+}
+/** Validate the chunk payload before touching any locale effect or API field. */
+function validateBundleData(value) {
+    if (!isRecord(value))
+        return undefined;
+    const dictionaries = value.DICTIONARIES;
+    if (!isRecord(dictionaries) || !Object.values(dictionaries).every(isStringMap))
+        return undefined;
+    if (!isStringMap(value.HOST_TEXT))
+        return undefined;
+    if (!isStringMap(value.META_TITLES))
+        return undefined;
+    if (!isStringMap(value.META_DESCRIPTIONS))
+        return undefined;
+    return value;
+}
 /**
  * Load the translation chunk through the module table.
  *
- * A missing, unregistered or failing chunk is not fatal: the pack then registers only the language
- * and every key resolves through the English fallback.
+ * A missing, unregistered, malformed or failing chunk is not fatal: the pack then registers only
+ * the language and every key resolves through the English fallback. Exactly one warning is logged.
  *
  * @param require - the module-table require the factory received
- * @returns the translation data, or undefined when the chunk could not be loaded
+ * @returns the translation data, or undefined when the chunk could not be loaded or validated
  */
 async function loadBundleData(require) {
+    let raw;
     try {
-        const data = await require.async(DATA_CHUNK);
-        if (data === null || typeof data !== 'object')
-            return undefined;
-        return data;
+        raw = await require.async(DATA_CHUNK);
     }
     catch (error) {
-        console.warn(`dsh-vi-pack: could not load ${DATA_CHUNK}; falling back to English`, error);
+        warn(`dsh-vi-pack: could not load ${DATA_CHUNK}; falling back to English`, error);
         return undefined;
     }
+    const data = validateBundleData(raw);
+    if (data === undefined) {
+        warn(`dsh-vi-pack: invalid or missing data in ${DATA_CHUNK}; falling back to English`);
+    }
+    return data;
 }
 /**
  * Build the matcher for one Host text template.
@@ -99,17 +121,29 @@ function hostTextPattern(template) {
 }
 /** Escape the literal parts of a template so they match verbatim. */
 function escapeHostText(text) {
-    return text.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 /**
  * Compile the Host text templates from the loaded data.
  *
- * @returns one matcher per template that carries a placeholder
+ * One unusable template (for example one that repeats a placeholder name) must not take the other
+ * dictionaries and templates down with it, so each pattern is compiled in its own guard.
+ *
+ * @returns one matcher per template that carries a placeholder and compiles cleanly
  */
-function buildHostTextTemplates() {
-    return Object.entries(HOST_TEXT)
-        .filter(([source]) => HOST_PLACEHOLDER.test(source))
-        .map(([source, text]) => ({ pattern: hostTextPattern(source), text }));
+function buildHostTextTemplates(hostText) {
+    const templates = [];
+    for (const [source, text] of Object.entries(hostText)) {
+        if (!HOST_PLACEHOLDER.test(source))
+            continue;
+        try {
+            templates.push({ pattern: hostTextPattern(source), text });
+        }
+        catch (error) {
+            warn(`dsh-vi-pack: skipping unusable host text template ${JSON.stringify(source)}`, error);
+        }
+    }
+    return templates;
 }
 /**
  * Translate Host copy that reaches the GUI through locale.resolveText.
@@ -120,15 +154,15 @@ function buildHostTextTemplates() {
  * @param text - the Host language map
  * @returns the Vietnamese wording, or undefined when the pack does not cover it
  */
-function localizeHostText(text) {
+function localizeHostText(state, text) {
     const english = text.en;
     // The caller only reaches this after checking `text.en` is a string; the guard keeps the matcher
     // honest about the language map it accepts.
     if (typeof english !== 'string')
         return undefined;
-    if (Object.hasOwn(HOST_TEXT, english))
-        return HOST_TEXT[english];
-    for (const template of HOST_TEXT_TEMPLATES) {
+    if (Object.hasOwn(state.hostText, english))
+        return state.hostText[english];
+    for (const template of state.hostTemplates) {
         const match = template.pattern.exec(english);
         if (!match)
             continue;
@@ -143,33 +177,52 @@ function localizeHostText(text) {
  * so a language pack cannot reach them through a namespace. The documented entry point for
  * that text is `locale.resolveText`; this wrapper extends it while the pack is loaded and
  * restores it on dispose. Maps that already carry `vi`, and every other language, pass through.
+ *
+ * Restoration is cooperative: if another plugin wraps resolveText after this one, disposing this
+ * pack leaves that wrapper in place and only marks this layer inactive. If resolveText originally
+ * came from the service prototype, the own property installed here is deleted on disposal.
  */
-function localizePackageText(ctx) {
+function localizePackageText(ctx, state) {
     const locale = ctx.locale;
     const original = locale.resolveText;
     if (typeof original !== 'function' || typeof locale.getLocale !== 'function')
         return () => { };
+    const hadOwn = Object.hasOwn(locale, 'resolveText');
+    let disposed = false;
     const resolve = (text) => original.call(locale, text);
-    locale.resolveText = function (text) {
+    const installed = function (text) {
+        if (disposed)
+            return resolve(text);
         if (text === null || typeof text !== 'object' || typeof text.en !== 'string')
             return resolve(text);
         if (typeof text.vi === 'string' || locale.getLocale().active !== LANGUAGE.id)
             return resolve(text);
-        if (Object.hasOwn(META_TITLES, text.en))
-            return META_TITLES[text.en];
-        if (Object.hasOwn(META_DESCRIPTIONS, text.en))
-            return META_DESCRIPTIONS[text.en];
-        const host = localizeHostText(text);
+        if (Object.hasOwn(state.metaTitles, text.en))
+            return state.metaTitles[text.en];
+        if (Object.hasOwn(state.metaDescriptions, text.en))
+            return state.metaDescriptions[text.en];
+        const host = localizeHostText(state, text);
         if (host !== undefined)
             return host;
         return resolve(text);
     };
+    locale.resolveText = installed;
     return () => {
-        locale.resolveText = original;
+        if (disposed)
+            return;
+        disposed = true;
+        if (locale.resolveText !== installed)
+            return;
+        if (hadOwn)
+            locale.resolveText = original;
+        else
+            Reflect.deleteProperty(locale, 'resolveText');
     };
 }
 /**
  * Assemble the module definition the Client module system loads.
+ *
+ * Each factory call owns its state, so two materializations or reloads cannot overwrite each other.
  *
  * @returns the module definition, whose `apply` loads the translation chunk and registers the
  *   language, every namespace dictionary and the package/Host text overlay on the locale service
@@ -178,6 +231,15 @@ function createModule() {
     return {
         id: MODULE_ID,
         factory: (require) => {
+            const api = {
+                LANGUAGE,
+                DICTIONARIES: {},
+                HOST_TEXT: {},
+                META_TITLES: {},
+                META_DESCRIPTIONS: {},
+                inject: INJECT,
+                apply,
+            };
             /** Register the language, then the dictionaries and the overlay once the chunk has arrived. */
             async function apply(ctx) {
                 ctx.effect(() => ctx.locale.addLanguage(LANGUAGE), 'dsh-vi-pack: language');
@@ -186,26 +248,19 @@ function createModule() {
                 // attach effects to a dead scope.
                 if (data === undefined || ctx.fiber?.uid === null)
                     return;
-                DICTIONARIES = data.DICTIONARIES;
-                HOST_TEXT = data.HOST_TEXT;
-                META_TITLES = data.META_TITLES;
-                META_DESCRIPTIONS = data.META_DESCRIPTIONS;
-                HOST_TEXT_TEMPLATES = buildHostTextTemplates();
-                for (const ns of Object.keys(DICTIONARIES)) {
-                    ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, DICTIONARIES[ns]), 'dsh-vi-pack: ' + ns);
+                const state = {
+                    dictionaries: data.DICTIONARIES,
+                    hostText: data.HOST_TEXT,
+                    metaTitles: data.META_TITLES,
+                    metaDescriptions: data.META_DESCRIPTIONS,
+                    hostTemplates: buildHostTextTemplates(data.HOST_TEXT),
+                };
+                for (const ns of Object.keys(state.dictionaries)) {
+                    ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, state.dictionaries[ns]), 'dsh-vi-pack: ' + ns);
                 }
-                ctx.effect(() => localizePackageText(ctx), 'dsh-vi-pack: package text');
+                ctx.effect(() => localizePackageText(ctx, state), 'dsh-vi-pack: package text');
                 Object.assign(api, data);
             }
-            const api = {
-                LANGUAGE,
-                DICTIONARIES,
-                HOST_TEXT,
-                META_TITLES,
-                META_DESCRIPTIONS,
-                inject: INJECT,
-                apply,
-            };
             return api;
         },
     };

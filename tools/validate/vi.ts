@@ -1,50 +1,40 @@
 // Validate Vietnamese packs against the English source dictionaries.
 // Usage: node tools/validate/vi.ts [namespace ...]
 import fs from 'node:fs'
-import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson } from '../lib/repo.ts'
+import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
+import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
+import { enPath, loadFileManifest, namespaceArgs, packsPath, readJsonObject } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
-import { CJK_VI, placeholderKey, stripPlaceholders } from '../lib/text.ts'
+import { CJK_VI, hasNoLetters, isTokenOnly, placeholderKey } from '../lib/text.ts'
+
+const DEFINITION: CliDefinition = {
+  usage: 'node tools/validate/vi.ts [--json] [namespace ...]',
+  description: 'Strictly validate Vietnamese packs against the English source dictionaries.',
+  flags: ['json'],
+}
+
+let cli: ParsedCli
+try {
+  cli = parseCli(process.argv.slice(2), DEFINITION)
+} catch (error) {
+  reportCliError(error, DEFINITION)
+  process.exit(2)
+}
+if (cli.help) {
+  console.log(formatHelp(DEFINITION))
+  process.exit(0)
+}
+const JSON_OUTPUT = cli.flags.has('json')
 
 const manifest: ManifestFileEntry[] = loadFileManifest()
 const byNs = new Map<string, ManifestFileEntry>(manifest.map((m) => [m.ns, m] as const))
 
-const args: string[] = namespaceArgs()
+const args: string[] = namespaceArgs(cli.positionals)
 const targets: ManifestFileEntry[] = args.length
   ? args.map((ns) => byNs.get(ns) || { ns, file: ns + '.json' })
   : manifest
 
-// Technical tokens and loanwords that may legitimately stay identical to English.
-const ALLOWED_WORDS: Set<string> = new Set([
-  'ok', 'json', 'html', 'markdown', 'pdf', 'csv', 'yaml', 'toml', 'mcp', 'cli', 'api',
-  'url', 'uri', 'uuid', 'ssh', 'sftp', 'pty', 'git', 'diff', 'tab', 'enter', 'esc',
-  'escape', 'ctrl', 'shift', 'alt', 'mod', 'command', 'cmd', 'backspace', 'space',
-  'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'deepseek', 'dsh', 'cordis', 'ptc',
-  'plugin', 'agent', 'shell', 'token', 'workspace', 'web', 'ui', 'id', 'http', 'https',
-  'ws', 'css', 'js', 'ts', 'tsx', 'jsx', 'node', 'npm', 'pnpm', 'react', 'vs', 'code',
-  'python', 'bash', 'zsh', 'powershell', 'pwsh', 'x', 'k', 'm', 'gb', 'mb', 'kb', 'ms',
-  's', 'px', 'h', 'vi', 'en', 'zh', 'aa', 'ai', 'tts', 'stt', 'asr', 'mime', 'utf',
-  'macos', 'windows', 'linux', 'wsl', 'slot', 'factory', 'dom',
-  'base64', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'pptx', 'mp3',
-  'wav', 'opus', 'rtl', 'ltr', 'app', 'pro', 'max', 'plus', 'auto', 'none',
-  'terminal', 'hugging', 'face', 'hf', 'mirror', 'exp', 'openai', 'anthropic', 'ollama',
-  'lmstudio', 'vllm', 'sglang', 'groq', 'mistral', 'qwen', 'llama', 'gemini', 'azure',
-  'google', 'bing', 'deepl', 'yandex', 'chat', 'completions', 'responses', 'messages',
-  'gateway', 'example', 'v', 'endpoint', 'harness', 'utc', 'grep', 'glob',
-])
 const IDENTICAL_KEY_ALLOW: RegExp[] = [/badge\.label$/, /\.title$/, /^common\.json\.label$/]
-
-// A value made only of allowed tokens, numbers, units, and punctuation needs no translation.
-const isTokenOnly = (value: string): boolean => {
-  if (/^https?:\/\/\S+$/i.test(value.trim())) return true
-  // Identifiers, slugs, and path-like literals (e.g. "dsh-plugin-whale-pet", "v{version}" is covered by words).
-  if (/^[\w.@/-]+$/.test(value.trim()) && /[./_@-]/.test(value)) return true
-  const bare = stripPlaceholders(value).replace(/\[\^?[^\]]*\]/g, ' ')
-  if (bare.trim() === '') return true
-  const words = (bare.match(/[A-Za-z]+/g) || []) as string[]
-  return words.every((w) => ALLOWED_WORDS.has(w.toLowerCase()))
-}
-// Values with no letters outside placeholders (e.g. "{percent}%") need no translation either.
-const hasNoLetters = (value: string): boolean => !/[A-Za-zÀ-ỹ]/.test(stripPlaceholders(value, ''))
 
 const errors: string[] = []
 const warnings: string[] = []
@@ -61,32 +51,40 @@ for (const target of targets) {
   }
   // The English source is generated from the upstream dictionaries, so every value is a string;
   // the translation is untrusted and its value types are checked below.
-  const en = readJson<Record<string, string>>(enSource)
+  let en: Record<string, string>
+  try {
+    en = readJsonObject<Record<string, string>>(enSource)
+  } catch (e) {
+    errors.push(`${ns}: ${(e as Error).message}`)
+    continue
+  }
   if (!fs.existsSync(viPath)) {
     errors.push(`${ns}: missing vi-packs/${file}`)
     continue
   }
   let vi: Record<string, unknown>
   try {
-    vi = readJson<Record<string, unknown>>(viPath)
+    vi = readJsonObject<Record<string, unknown>>(viPath)
   } catch (e) {
-    errors.push(`${ns}: invalid JSON (${(e as Error).message})`)
+    errors.push(`${ns}: ${(e as Error).message}`)
     continue
   }
   stats.files++
   const enKeys = Object.keys(en)
   const viKeys = Object.keys(vi)
+  const enKeySet = new Set(enKeys)
+  const viKeySet = new Set(viKeys)
   stats.keys += enKeys.length
   if (enKeys.length !== viKeys.length) errors.push(`${ns}: key count en=${enKeys.length} vi=${viKeys.length}`)
-  for (const key of enKeys) if (!(key in vi)) errors.push(`${ns}: missing key ${key}`)
-  for (const key of viKeys) if (!(key in en)) errors.push(`${ns}: extra key ${key}`)
+  for (const key of enKeys) if (!Object.hasOwn(vi, key)) errors.push(`${ns}: missing key ${key}`)
+  for (const key of viKeys) if (!enKeySet.has(key)) errors.push(`${ns}: extra key ${key}`)
 
-  const ordered = viKeys.filter((k) => enKeys.includes(k))
-  const enOrder = enKeys.filter((k) => viKeys.includes(k))
+  const ordered = viKeys.filter((k) => enKeySet.has(k))
+  const enOrder = enKeys.filter((k) => viKeySet.has(k))
   if (ordered.join('\u0000') !== enOrder.join('\u0000')) warnings.push(`${ns}: key order differs from source`)
 
   for (const key of enKeys) {
-    if (!(key in vi)) continue
+    if (!Object.hasOwn(vi, key)) continue
     const src = en[key]
     const dst = vi[key]
     if (typeof dst !== 'string') {
@@ -130,16 +128,20 @@ for (const target of targets) {
   }
 }
 
-console.log(`checked ${stats.files} file(s), ${stats.keys} keys`)
-if (errors.length) {
-  console.log(`\nERRORS (${errors.length}):`)
-  for (const e of errors.slice(0, 200)) console.log('  ' + e)
-  if (errors.length > 200) console.log(`  … ${errors.length - 200} more`)
+if (JSON_OUTPUT) {
+  console.log(JSON.stringify({ tool: 'validate/vi', ok: errors.length === 0, files: stats.files, keys: stats.keys, errors, warnings }, null, 2))
+} else {
+  console.log(`checked ${stats.files} file(s), ${stats.keys} keys`)
+  if (errors.length) {
+    console.log(`\nERRORS (${errors.length}):`)
+    for (const e of errors.slice(0, 200)) console.log('  ' + e)
+    if (errors.length > 200) console.log(`  … ${errors.length - 200} more`)
+  }
+  if (warnings.length) {
+    console.log(`\nWARNINGS (${warnings.length}):`)
+    for (const w of warnings.slice(0, 80)) console.log('  ' + w)
+    if (warnings.length > 80) console.log(`  … ${warnings.length - 80} more`)
+  }
+  console.log(errors.length ? '\nFAIL' : '\nOK')
 }
-if (warnings.length) {
-  console.log(`\nWARNINGS (${warnings.length}):`)
-  for (const w of warnings.slice(0, 80)) console.log('  ' + w)
-  if (warnings.length > 80) console.log(`  … ${warnings.length - 80} more`)
-}
-console.log(errors.length ? '\nFAIL' : '\nOK')
 process.exit(errors.length ? 1 : 0)

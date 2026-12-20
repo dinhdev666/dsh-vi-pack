@@ -31,8 +31,9 @@ mà Harness phát hành.
 | `tsconfig.json` / `tsconfig.build.json` | Cấu hình TypeScript: `tsconfig.json` là cấu hình typecheck (`npm run typecheck`, chạy trên `tools/` và `src/`), `tsconfig.build.json` là cấu hình emit mà `tools/build/client.ts` dùng để biên dịch `src/` ra `.tmp/dist/` |
 | `package-lock.json` | Khóa phiên bản `typescript` và `@types/node` (devDependencies) để `npm install` cho ra cùng một bản build |
 | `.gitignore` / `.gitattributes` | Bỏ qua `.tmp/`, `node_modules/` và rác OS/editor; cố định line ending LF cho toàn bộ tệp để pack, tool và validator không lệch nhau giữa các nền tảng |
-| `tools/` | Toàn bộ pipeline, chia theo vai trò: `extract/` (trích xuất + dựng dataset), `build/` (sinh bundle), `validate/` (kiểm tra cứng), `audit/` (soát mềm), `test/` (smoke test), `lib/` (helper dùng chung) |
-| `tools/lib/` | Helper dùng chung của `tools/`: gốc repo và đọc/ghi JSON (`repo.ts`), regex placeholder & CJK (`text.ts`), dữ liệu `vi-meta` và độ phủ bản dịch (`meta.ts`), đọc `app.asar` (`asar.ts`), thư mục bundle và hai manifest (`bundle.ts`), đọc bản đồ ngôn ngữ trong bundle JavaScript (`bundle-text.ts`) |
+| `tools/` | Toàn bộ pipeline, chia theo vai trò: `extract/` (trích xuất + dựng dataset), `build/` (sinh bundle), `validate/` (kiểm tra cứng), `audit/` (soát mềm), `test/` (unit test + smoke test), `check/` (so drift upstream), `report/` (báo cáo độ phủ), `release/` (bump version), `lib/` (helper dùng chung) |
+| `tools/lib/` | Helper dùng chung của `tools/`: gốc repo, đọc/ghi JSON an toàn và ghi atomic (`repo.ts`), regex placeholder/CJK và từ kỹ thuật (`text.ts`), dữ liệu `vi-meta`, kiểm tra và độ phủ bản dịch (`meta.ts`), đọc `app.asar` có kiểm tra header và đóng fd (`asar.ts`), thư mục bundle và hai manifest (`bundle.ts`), đọc bản đồ ngôn ngữ trong bundle JavaScript (`bundle-text.ts`), parser literal JavaScript (`js-literal.ts`), CLI dùng chung (`cli.ts`), kiểm tra JSON hygiene (`json-hygiene.ts`), allowlist biến thể dịch (`variants.ts`), so sánh snapshot upstream (`upstream.ts`), semver (`release.ts`) |
+| `translation-variants.json` | Allowlist các biến thể dịch theo ngữ cảnh đã được chấp nhận cho `tools/audit/consistency.ts` (kèm lý do); biến thể mới ngoài danh sách làm audit `--strict` thất bại |
 | `GUIDE.md` | Quy tắc dịch, định dạng, glossary thuật ngữ thống nhất |
 | `AGENTS.md` | Quy ước cho agent lập trình làm việc trong repo này |
 | `CONTRIBUTING.md` | Hướng dẫn đóng góp |
@@ -119,14 +120,16 @@ DSH đã cài (app.asar)
 Chỉ cần chạy lại các bước trích xuất khi DSH cập nhật từ điển gốc:
 
 ```bash
-node tools/extract/dicts.ts      # đọc locale từ bundle DSH đã cài (cần Electron-as-node để mở app.asar)
+node tools/extract/dicts.ts      # đọc locale từ bundle DSH đã cài (Node thuần, dùng reader app.asar dùng chung)
 node tools/extract/dataset.ts    # tách extract/en/*.json + manifest.json
 node tools/extract/packages.ts       # đọc tên/mô tả gói vào extract/meta.json (chạy bằng node thường)
 node tools/extract/host-text.ts  # đọc lời nhắc phê duyệt vào extract/host-text.json (node thường)
 ```
 
 Các script trong `tools/` viết bằng **TypeScript** và chạy trực tiếp bằng Node 22.18+ (bản 24.x/26.x)
-nhờ cơ chế type stripping: bản thân tool không cần bước build.
+nhờ cơ chế type stripping: bản thân tool không cần bước build. Cả ba script trích xuất
+(`dicts.ts`, `packages.ts`, `host-text.ts`) đọc `app.asar` bằng Node thuần; dùng `--asar <path>` hoặc
+biến môi trường `DSH_APP_ASAR` khi DSH nằm ngoài đường dẫn mặc định.
 Riêng bundle thì có build: `src/*.ts` là nguồn TypeScript của gói, được `tsc` biên dịch ra `.tmp/dist/`
 rồi `tools/build/client.ts` ghép dữ liệu dịch vào để ghi ra `plugin/client.js`,
 `plugin/client.data.<revision>.js` (chunk dữ liệu) và `plugin/index.js`.
@@ -141,11 +144,17 @@ node tools/validate/vi.ts                       # toàn bộ 91 namespace
 node tools/validate/vi.ts chat conversation     # chỉ định namespace
 node tools/validate/meta.ts                     # toàn bộ 315 tiêu đề, 120 mô tả gói, 3 lời nhắc phê duyệt
 node tools/validate/meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
-node tools/validate/manifest.ts                 # package.json ở gốc và plugin/package.json vẫn mô tả một gói
-node tools/audit/vi.ts                          # soát tiếng Anh sót, glossary, khoảng trắng
-node tools/audit/consistency.ts                 # soát cùng một câu tiếng Anh nhưng dịch khác nhau giữa các namespace
+node tools/validate/manifest.ts                 # hai manifest, exports, files và locale vẫn mô tả đúng một gói
+node tools/validate/json.ts                     # định dạng JSON chuẩn, LF, newline cuối, không khóa trùng
+node tools/validate/docs.ts                     # số liệu baseline trong tài liệu khớp snapshot
+node tools/audit/vi.ts --strict                 # soát tiếng Anh sót, glossary, khoảng trắng (cả vi-meta)
+node tools/audit/consistency.ts --strict        # drift dịch giữa các namespace, trừ biến thể đã duyệt
 node tools/build/client.ts                      # biên dịch src/ và sinh lại plugin/client.js + plugin/client.data.*.js + plugin/index.js
 node tools/test/client.ts                       # smoke test các artifact (entry, chunk, nửa host) với locale service giả lập
+npm test                                        # unit test tools/lib + smoke test artifact
+node tools/check/upstream.ts                    # so snapshot extract/ với bản DSH đang cài (không sửa repo)
+node tools/report/coverage.ts                   # báo cáo độ phủ dịch (--json, --markdown, --out, --check)
+node tools/release/bump.ts patch --dry-run      # xem trước bump version ở hai manifest + package-lock
 npm run typecheck                               # tsc --noEmit cho tools/ và src/
 ```
 
@@ -154,7 +163,10 @@ so với bản tiếng Anh, hoặc khi một gói đang có trong DSH chưa có 
 `tools/test/client.ts` nạp `plugin/client.js` và chunk `plugin/client.data.<revision>.js` trong `node:vm` và
 `plugin/index.js` như một module, kiểm tra hình dạng artifact (nửa client là classic script, nửa host là
 module, không còn TypeScript), số namespace, số khóa từng namespace, ngôn ngữ dự phòng, lớp phủ tên/mô tả
-gói, việc dọn dẹp effect, và trường hợp chunk không nạp được thì lùi về tiếng Anh.
+gói, việc dọn dẹp effect, chunk sai/hỏng lùi về tiếng Anh với đúng một cảnh báo, template Host lỗi bị bỏ qua
+mà không làm hỏng `apply`, wrapper `resolveText` khôi phục hợp tác khi dispose, và hai instance tải đồng
+thời giữ state riêng. `npm test` chạy thêm bộ unit test trong `tools/test/*.test.ts` cho parser, JSON
+hygiene, coverage, CLI, release và các validator.
 
 ## Chất lượng bản dịch
 
@@ -164,14 +176,19 @@ gói, việc dọn dẹp effect, và trường hợp chunk không nạp được
   hai gói dùng chung một chuỗi tiếng Anh nhưng dịch khác nhau, và lời nhắc phê duyệt thiếu bản dịch,
   sai placeholder hoặc không còn trong bản trích xuất.
 - `tools/validate/manifest.ts` — lỗi cứng: `package.json` ở gốc kho và `plugin/package.json` phải mô tả
-  cùng một gói (tên, version, mô tả, `type`), mọi `exports`/`dsh.bundle.patch` trỏ tới đường dẫn cụ thể
-  phải có tệp thật (mục `./package.json` và các mẫu có `*` như `./locale/*.json` được bỏ qua vì không
-  trỏ tới một tệp duy nhất), mỗi manifest phải có điểm vào module ở gốc của nó, và
-  `plugin/locale/*.json` phải giữ `meta.title`.
-- `tools/audit/vi.ts` — soát mềm: cụm tiếng Anh còn sót, lệch glossary, lỗi khoảng trắng, chuỗi ASCII
-  không dấu đáng ngờ.
+  cùng một gói (tên, version, mô tả, `type`, `keywords`, `dsh.client`), các cặp export tương ứng giữa
+  hai manifest, mọi `exports`/`dsh.bundle.patch` trỏ tới đường dẫn hoặc mẫu wildcard có tệp thật, `files`
+  phủ đủ artifact bắt buộc (kể cả chunk dữ liệu), mỗi manifest phải có điểm vào module ở gốc của nó, và
+  `plugin/locale/*.json` phải đủ bộ ngôn ngữ với `meta.title`/`meta.description`.
+- `tools/validate/json.ts` — lỗi cứng: JSON không đúng định dạng chuẩn 2 khoảng trắng/LF/một newline cuối,
+  có BOM/tab/khoảng trắng thừa hoặc khóa trùng trong cùng object.
+- `tools/validate/docs.ts` — lỗi cứng: các số liệu baseline được trích trong tài liệu không còn khớp snapshot.
+- `tools/audit/vi.ts` — soát mềm cả `vi-packs/` lẫn `vi-meta/`: cụm tiếng Anh còn sót, lệch glossary, lỗi
+  khoảng trắng, chuỗi ASCII không dấu đáng ngờ (bucket tư vấn). `--strict` fail khi còn finding thuộc
+  English/glossary/spacing; token kỹ thuật và code span không bị tính nhầm.
 - `tools/audit/consistency.ts` — soát mềm: cùng một câu tiếng Anh nhưng được dịch khác nhau ở các
-  namespace; biến thể theo ngữ cảnh là hợp lệ nên đây là gợi ý để xem lại, không phải lỗi.
+  namespace; biến thể theo ngữ cảnh đã duyệt nằm trong `translation-variants.json`, `--strict` fail khi
+  xuất hiện nhóm drift mới chưa duyệt.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
 Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.4** — 91/91 namespace dịch đủ 5.450 khóa;
@@ -205,9 +222,11 @@ Trạng thái hiện tại: đối chiếu với **DSH 0.3.0-rc.4** — 91/91 na
   để thấy bản dịch mới.
 - `tools/**/*.ts` tự suy ra gốc repo từ vị trí script (qua `tools/lib/repo.ts`) nên clone ở đâu cũng
   chạy được và chạy được từ mọi thư mục; helper dùng chung nằm ở `tools/lib/`, các script chỉ giữ
-  logic riêng. Riêng `tools/extract/dicts.ts`, `tools/extract/packages.ts` và `tools/extract/host-text.ts`
-  cần bản DSH đã cài: các script tự dò bản cài mặc định trên Windows/macOS (code trong `tools/lib/asar.ts`), nếu
-  DSH nằm chỗ khác thì đặt biến môi trường `DSH_APP_ASAR` trỏ tới `app.asar`.
+  logic riêng. Các script CLI đều hỗ trợ `--help`, từ chối flag lạ và nhiều script có `--json`. Ba script
+  `tools/extract/dicts.ts`, `tools/extract/packages.ts` và `tools/extract/host-text.ts` cần bản DSH đã cài
+  nhưng đều chạy bằng Node thuần: tự dò đường dẫn mặc định trên Windows/macOS/Linux (code trong
+  `tools/lib/asar.ts`), hoặc nhận `--asar <path>` / biến môi trường `DSH_APP_ASAR`. `tools/check/upstream.ts`
+  trích xuất vào thư mục tạm rồi so với `extract/`, không sửa dữ liệu đã commit.
 - Tên sản phẩm, thuật ngữ kỹ thuật (`JSON`, `Markdown`, `MCP`, tổ hợp phím, tên model…) được giữ
   nguyên tiếng Anh theo quy ước trong `GUIDE.md`.
 - Id row mà bundle chèn vào cây Loader là `dsh-vi-pack` (trước là `locale-vi`); Plugin Manager hiện
