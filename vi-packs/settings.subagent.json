@@ -28,7 +28,7 @@
   "subagentModelSelectionChoose": "Khi bật, agent có thể chọn nhà cung cấp, mô hình và mức suy luận cho từng agent con trong số các mô hình được cấp phép bên dưới. Thay đổi có hiệu lực ngay với mọi phiên.",
   "subagentModelSelectionAllowed": "Mô hình agent có thể chọn",
   "subagentModelSelectionLoading": "Đang tải mô hình…",
-  "subagentModelSelectionLoadFailed": "Không thể tải mô hình.",
+  "subagentModelSelectionLoadFailed": "Không thể tải mô hình",
   "subagentModelSelectionRetry": "Thử lại",
   "subagentModelSelectionPartial": "Không thể tải một số nhà cung cấp mô hình; các lựa chọn đã lưu vẫn có thể xóa.",
   "subagentModelSelectionUnavailable": "Hiện không khả dụng",

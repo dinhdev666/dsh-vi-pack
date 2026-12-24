@@ -36,9 +36,6 @@
     "title": "Cộng tác nhóm",
     "description": "Quản lý bảng tác vụ chia sẻ cho cây agent con."
   },
-  "@deepseek-ai/dsh-agent-tool-presentation": {
-    "title": "Cách hiển thị lệnh gọi công cụ"
-  },
   "@deepseek-ai/dsh-api-gateway": {
     "title": "Cổng gọi từ xa"
   },
@@ -72,6 +69,9 @@
   },
   "@deepseek-ai/dsh-authorization": {
     "title": "Dịch vụ quy trình cấp quyền"
+  },
+  "@deepseek-ai/dsh-auxiliary-model": {
+    "title": "Mô hình phụ trợ"
   },
   "@deepseek-ai/dsh-bash-local": {
     "title": "Thực thi Bash cục bộ",
@@ -129,6 +129,10 @@
   },
   "@deepseek-ai/dsh-client-ui-chat": {
     "title": "Hiển thị nội dung trò chuyện"
+  },
+  "@deepseek-ai/dsh-client-ui-code-viewer": {
+    "title": "Trình xem mã",
+    "description": "Hiển thị mã nguồn chỉ đọc với tô sáng cú pháp, tìm kiếm trong tệp và nút sao chép."
   },
   "@deepseek-ai/dsh-client-ui-commands": {
     "title": "Giao diện chọn lệnh"
@@ -287,11 +291,12 @@
   "@deepseek-ai/dsh-client-ui-user-questions": {
     "title": "Giao diện hỏi đáp người dùng"
   },
-  "@deepseek-ai/dsh-client-ui-workflow-run": {
-    "title": "Hiển thị khi chạy quy trình"
-  },
   "@deepseek-ai/dsh-client-ui-workspace": {
     "title": "Giao diện chọn không gian làm việc"
+  },
+  "@deepseek-ai/dsh-client-ui-worktree": {
+    "title": "Tùy chọn worktree",
+    "description": "Cho phép phiên mới bắt đầu trong worktree Git, hiển thị quá trình tạo và khôi phục worktree trong cuộc trò chuyện, đồng thời thêm cài đặt worktree."
   },
   "@deepseek-ai/dsh-command-compact": {
     "title": "Lệnh nén ngữ cảnh"

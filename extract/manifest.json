@@ -60,6 +60,16 @@
     "placeholderKeys": 49
   },
   {
+    "ns": "codeViewer",
+    "pkg": "dsh-client-ui-code-viewer",
+    "file": "codeViewer.json",
+    "keys": 19,
+    "maxLength": 35,
+    "longestKey": "partial",
+    "multiLineKeys": 0,
+    "placeholderKeys": 1
+  },
+  {
     "ns": "command",
     "pkg": "dsh-client-ui-commands",
     "file": "command.json",
@@ -93,7 +103,7 @@
     "ns": "connectors",
     "pkg": "dsh-client-ui-connectors",
     "file": "connectors.json",
-    "keys": 131,
+    "keys": 137,
     "maxLength": 139,
     "longestKey": "stdio.enableBody",
     "multiLineKeys": 0,
@@ -113,7 +123,7 @@
     "ns": "conversation",
     "pkg": "dsh-client-ui-conversation",
     "file": "conversation.json",
-    "keys": 418,
+    "keys": 411,
     "maxLength": 158,
     "longestKey": "error.sessionInUse",
     "multiLineKeys": 0,
@@ -133,11 +143,11 @@
     "ns": "cotTranslation",
     "pkg": "dsh-experimental-client-ui-cot-translation",
     "file": "cotTranslation.json",
-    "keys": 32,
-    "maxLength": 262,
-    "longestKey": "paidNotice",
+    "keys": 33,
+    "maxLength": 253,
+    "longestKey": "modelNotice",
     "multiLineKeys": 0,
-    "placeholderKeys": 1
+    "placeholderKeys": 2
   },
   {
     "ns": "creationRecommendations",
@@ -163,7 +173,7 @@
     "ns": "cuaPermissions",
     "pkg": "dsh-cua",
     "file": "cuaPermissions.json",
-    "keys": 82,
+    "keys": 84,
     "maxLength": 353,
     "longestKey": "approvalRiskNotice",
     "multiLineKeys": 1,
@@ -243,11 +253,11 @@
     "ns": "execHost",
     "pkg": "dsh-client-ui-exec-host",
     "file": "execHost.json",
-    "keys": 24,
-    "maxLength": 171,
-    "longestKey": "bootstrapFailed",
+    "keys": 43,
+    "maxLength": 211,
+    "longestKey": "nodeBootstrapFailed",
     "multiLineKeys": 0,
-    "placeholderKeys": 18
+    "placeholderKeys": 20
   },
   {
     "ns": "feedback",
@@ -283,11 +293,11 @@
     "ns": "forgePanel",
     "pkg": "dsh-experimental-client-ui-forge",
     "file": "forgePanel.json",
-    "keys": 695,
-    "maxLength": 148,
-    "longestKey": "settings.retainOnArchive.description",
+    "keys": 618,
+    "maxLength": 135,
+    "longestKey": "review.browserDrafts",
     "multiLineKeys": 1,
-    "placeholderKeys": 234
+    "placeholderKeys": 221
   },
   {
     "ns": "goal",
@@ -363,7 +373,7 @@
     "ns": "model",
     "pkg": "dsh-client-ui-model-selection",
     "file": "model.json",
-    "keys": 23,
+    "keys": 24,
     "maxLength": 158,
     "longestKey": "error.sessionInUse",
     "multiLineKeys": 0,
@@ -403,11 +413,11 @@
     "ns": "pluginManager",
     "pkg": "dsh-client-ui-plugin-manager",
     "file": "pluginManager.json",
-    "keys": 306,
+    "keys": 329,
     "maxLength": 450,
     "longestKey": "installDoneOtherVersion",
     "multiLineKeys": 0,
-    "placeholderKeys": 75
+    "placeholderKeys": 74
   },
   {
     "ns": "pluginMarket",
@@ -493,7 +503,7 @@
     "ns": "schedule.manager",
     "pkg": "dsh-client-ui-schedule",
     "file": "schedule.manager.json",
-    "keys": 248,
+    "keys": 252,
     "maxLength": 401,
     "longestKey": "recommend.weeklyReview.prompt",
     "multiLineKeys": 1,
@@ -543,17 +553,17 @@
     "ns": "sessionPanel",
     "pkg": "dsh-client-ui-session-panel",
     "file": "sessionPanel.json",
-    "keys": 38,
-    "maxLength": 49,
-    "longestKey": "toggle.unavailable",
+    "keys": 47,
+    "maxLength": 63,
+    "longestKey": "project.moreUnavailable",
     "multiLineKeys": 0,
-    "placeholderKeys": 16
+    "placeholderKeys": 19
   },
   {
     "ns": "settings",
     "pkg": "dsh-client-ui-settings-general",
     "file": "settings.json",
-    "keys": 76,
+    "keys": 75,
     "maxLength": 207,
     "longestKey": "desktop.channel.unlock.description",
     "multiLineKeys": 1,
@@ -563,7 +573,7 @@
     "ns": "settings.account",
     "pkg": "dsh-client-ui-settings-account",
     "file": "settings.account.json",
-    "keys": 93,
+    "keys": 99,
     "maxLength": 226,
     "longestKey": "onboardingIntroduction",
     "multiLineKeys": 0,
@@ -603,7 +613,7 @@
     "ns": "settings.models",
     "pkg": "dsh-client-ui-settings-models",
     "file": "settings.models.json",
-    "keys": 174,
+    "keys": 193,
     "maxLength": 756,
     "longestKey": "welcomeBody",
     "multiLineKeys": 1,
@@ -663,7 +673,7 @@
     "ns": "settings.webSearch",
     "pkg": "dsh-client-ui-settings-web-search",
     "file": "settings.webSearch.json",
-    "keys": 44,
+    "keys": 45,
     "maxLength": 152,
     "longestKey": "searchAutoHint",
     "multiLineKeys": 0,
@@ -713,9 +723,9 @@
     "ns": "sidebarCodePreview",
     "pkg": "dsh-client-ui-sidebar-documentpreview",
     "file": "sidebarCodePreview.json",
-    "keys": 3,
-    "maxLength": 6,
-    "longestKey": "copied",
+    "keys": 1,
+    "maxLength": 4,
+    "longestKey": "title",
     "multiLineKeys": 0,
     "placeholderKeys": 0
   },
@@ -773,11 +783,11 @@
     "ns": "sidebarPdf",
     "pkg": "dsh-client-ui-sidebar-documentpreview",
     "file": "sidebarPdf.json",
-    "keys": 15,
+    "keys": 20,
     "maxLength": 76,
     "longestKey": "password",
     "multiLineKeys": 0,
-    "placeholderKeys": 3
+    "placeholderKeys": 6
   },
   {
     "ns": "sidebarRight",
@@ -788,16 +798,6 @@
     "longestKey": "tab.unavailable",
     "multiLineKeys": 0,
     "placeholderKeys": 0
-  },
-  {
-    "ns": "sidebarSourcePreview",
-    "pkg": "dsh-client-ui-sidebar-documentpreview",
-    "file": "sidebarSourcePreview.json",
-    "keys": 21,
-    "maxLength": 40,
-    "longestKey": "selectionLimited",
-    "multiLineKeys": 0,
-    "placeholderKeys": 1
   },
   {
     "ns": "sidebarTerminal",
@@ -890,23 +890,23 @@
     "placeholderKeys": 26
   },
   {
-    "ns": "workflowRun",
-    "pkg": "dsh-client-ui-workflow-run",
-    "file": "workflowRun.json",
-    "keys": 18,
-    "maxLength": 19,
-    "longestKey": "statusCount.interrupted",
-    "multiLineKeys": 0,
-    "placeholderKeys": 9
-  },
-  {
     "ns": "workspace",
     "pkg": "dsh-client-ui-workspace",
     "file": "workspace.json",
-    "keys": 137,
+    "keys": 149,
     "maxLength": 214,
     "longestKey": "archive.confirm.desc",
     "multiLineKeys": 0,
     "placeholderKeys": 33
+  },
+  {
+    "ns": "worktreeUi",
+    "pkg": "dsh-client-ui-worktree",
+    "file": "worktreeUi.json",
+    "keys": 91,
+    "maxLength": 148,
+    "longestKey": "settings.retainOnArchive.description",
+    "multiLineKeys": 0,
+    "placeholderKeys": 14
   }
 ]

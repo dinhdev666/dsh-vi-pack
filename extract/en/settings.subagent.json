@@ -28,7 +28,7 @@
   "subagentModelSelectionChoose": "When enabled, agents can choose a provider, model, and reasoning effort for each Subagent from the authorized models below. Changes apply immediately to every session.",
   "subagentModelSelectionAllowed": "Models agents may choose",
   "subagentModelSelectionLoading": "Loading models…",
-  "subagentModelSelectionLoadFailed": "Models could not be loaded.",
+  "subagentModelSelectionLoadFailed": "Models could not be loaded",
   "subagentModelSelectionRetry": "Retry",
   "subagentModelSelectionPartial": "Some model providers could not be loaded; saved choices remain removable.",
   "subagentModelSelectionUnavailable": "Currently unavailable",

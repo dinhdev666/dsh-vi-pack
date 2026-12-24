@@ -48,7 +48,7 @@
   },
   "@deepseek-ai/dsh-experimental-client-ui-forge": {
     "title": "Bảng yêu cầu thay đổi",
-    "description": "Hiển thị yêu cầu thay đổi của phiên trong bảng phiên và cho phép phiên mới bắt đầu trong worktree."
+    "description": "Hiển thị yêu cầu thay đổi của phiên trong bảng phiên."
   },
   "@deepseek-ai/dsh-experimental-client-ui-stats": {
     "title": "Xem thống kê",
@@ -93,10 +93,6 @@
   "@deepseek-ai/dsh-experimental-plugin-market-bundle": {
     "title": "Chỉ mục plugin tuỳ chỉnh",
     "description": "Thêm thẻ Khám phá vào Plugin, nơi bạn duyệt và cài đặt plugin từ các chỉ mục plugin bạn thêm vào."
-  },
-  "@deepseek-ai/dsh-experimental-ralph-bundle": {
-    "title": "Vòng lặp Ralph",
-    "description": "Yêu cầu một vòng lặp Ralph với mục tiêu, và agent sẽ bắt đầu một agent mới xử lý nó từng vòng cho đến khi mục tiêu đạt được, có điểm chặn được báo cáo hoặc chạm giới hạn số vòng."
   },
   "@deepseek-ai/dsh-experimental-session-inspector": {
     "title": "Nhật ký phiên",

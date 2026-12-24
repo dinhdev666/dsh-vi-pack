@@ -1,8 +1,8 @@
 {
   "launcher": "Trình kiểm tra NodeJS và bản ghi CPU của Host",
   "launcherUnread": "Trình kiểm tra NodeJS và bản ghi CPU của Host, {count} chưa xem",
-  "heading": "Các điểm nghẽn đã ghi nhận",
-  "empty": "Không có điểm nghẽn nào được ghi nhận",
+  "heading": "Các lần treo đã ghi nhận",
+  "empty": "Không có lần treo nào được ghi nhận",
   "loading": "Đang tải bản ghi",
   "failed": "Không thể tải bản ghi",
   "refresh": "Làm mới",

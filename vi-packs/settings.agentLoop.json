@@ -2,7 +2,7 @@
   "title": "Vòng lặp agent",
   "description": "Điều khiển cách agent gửi lệnh gọi công cụ.",
   "maxParallel": "Lệnh gọi công cụ song song",
-  "maxParallelHint": "Giới hạn trên cho số lệnh gọi an toàn song song chạy cùng lúc trong một bước.",
+  "maxParallelHint": "Giới hạn trên cho số lệnh gọi an toàn chạy song song cùng lúc trong một bước.",
   "overridden": "Đã ghi đè",
   "reset": "Đặt lại về mặc định",
   "readOnly": "Bản triển khai này lưu cài đặt ở chế độ chỉ đọc.",
