@@ -23,7 +23,7 @@
   },
   "@deepseek-ai/dsh-client-ui-connectors": {
     "title": "Trình kết nối",
-    "description": "Thêm thẻ Trình kết nối vào Plugin để xem, cài đặt và mở các trình kết nối chính thức."
+    "description": "Cài đặt và mở trình kết nối chính thức từ nhóm Trình kết nối trong Plugin, hoặc thêm máy chủ MCP tùy chỉnh."
   },
   "@deepseek-ai/dsh-client-ui-device-info": {
     "title": "Thông tin thiết bị",
@@ -34,7 +34,7 @@
   },
   "@deepseek-ai/dsh-client-ui-exec-host": {
     "title": "Giao diện máy chủ thực thi",
-    "description": "Thêm tuỳ chọn phiên mới để chạy lệnh gọi công cụ của phiên trên một máy chủ thực thi đã đăng ký, trong thư mục đã chọn."
+    "description": "Thêm thư mục trên một máy chủ đã đăng ký làm không gian làm việc, để các phiên của nó chạy lệnh gọi công cụ tại máy chủ đó."
   },
   "@deepseek-ai/dsh-client-ui-office-frame-forwarding": {
     "title": "Xem trước Office gốc",
@@ -91,6 +91,10 @@
   "@deepseek-ai/dsh-exec-host": {
     "title": "Máy chủ thực thi",
     "description": "Chạy hàm trên các máy chủ thực thi do nhà cung cấp đóng góp, với callback được định kiểu gọi về dsh gốc."
+  },
+  "@deepseek-ai/dsh-exec-host-policy": {
+    "title": "Máy chủ thực thi công cụ",
+    "description": "Giới hạn lệnh gọi công cụ của phiên trong các máy chủ thực thi đã thêm cho phiên, và cho phép mô hình chuyển đổi giữa các máy chủ đó."
   },
   "@deepseek-ai/dsh-exec-host-ssh": {
     "title": "Máy chủ thực thi qua SSH",
@@ -180,10 +184,6 @@
   "@deepseek-ai/dsh-tool-document": {
     "title": "Công cụ Office",
     "description": "Cho agent xem các trang tài liệu dưới dạng ảnh, chuyển tài liệu sang định dạng khác và tính lại bảng tính."
-  },
-  "@deepseek-ai/dsh-tool-exec-host": {
-    "title": "Máy chủ thực thi công cụ",
-    "description": "Cho mô hình chạy công cụ tệp trên một máy chủ thực thi đã đăng ký khác."
   },
   "@deepseek-ai/dsh-tool-registry-native": {
     "title": "Thực thi công cụ gốc",

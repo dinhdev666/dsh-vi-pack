@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.3.0-rc.4",
+  "appVersion": "0.4.0-alpha.1",
   "packages": [
     {
       "name": "@deepseek-ai/cordis-plugin-timer",
@@ -95,13 +95,6 @@
       }
     },
     {
-      "name": "@deepseek-ai/dsh-agent-tool-presentation",
-      "title": {
-        "en": "agent-tool-presentation",
-        "zh": "工具调用方式"
-      }
-    },
-    {
       "name": "@deepseek-ai/dsh-api-gateway",
       "title": {
         "en": "api-gateway",
@@ -191,6 +184,13 @@
       "title": {
         "en": "authorization",
         "zh": "授权流程服务"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-auxiliary-model",
+      "title": {
+        "en": "Auxiliary models",
+        "zh": "辅助模型"
       }
     },
     {
@@ -368,6 +368,17 @@
       }
     },
     {
+      "name": "@deepseek-ai/dsh-client-ui-code-viewer",
+      "title": {
+        "en": "Code viewer",
+        "zh": "代码查看器"
+      },
+      "description": {
+        "en": "Display read-only source code with syntax highlighting, in-file search, and copy controls.",
+        "zh": "以只读方式展示源码，提供语法高亮、文件内查找与复制控件。"
+      }
+    },
+    {
       "name": "@deepseek-ai/dsh-client-ui-commands",
       "title": {
         "en": "ui-commands",
@@ -392,8 +403,8 @@
         "zh": "连接器"
       },
       "description": {
-        "en": "Adds a Connectors tab to Plugins for viewing, installing, and opening the official connectors.",
-        "zh": "在“插件”页新增“连接器”标签，可查看、安装和打开官方连接器。"
+        "en": "Install and open official connectors from the Connectors group in Plugins, or add custom MCP servers.",
+        "zh": "在“插件”页的“连接器”分组中安装和打开官方连接器，也可添加自定义 MCP 服务器。"
       }
     },
     {
@@ -485,8 +496,8 @@
         "zh": "主机"
       },
       "description": {
-        "en": "Add a New Session option that runs the Session's tool calls on a registered execution host, in a chosen directory.",
-        "zh": "新增一个新建会话选项，让会话的工具调用在选定目录里、一台已注册的执行主机上运行。"
+        "en": "Add a folder on a registered host as a workspace, so its Sessions run their tool calls there.",
+        "zh": "把已注册主机上的文件夹添加为工作区，该工作区的会话在那里运行工具调用。"
       }
     },
     {
@@ -884,17 +895,21 @@
       }
     },
     {
-      "name": "@deepseek-ai/dsh-client-ui-workflow-run",
-      "title": {
-        "en": "ui-workflow-run",
-        "zh": "工作流运行展示"
-      }
-    },
-    {
       "name": "@deepseek-ai/dsh-client-ui-workspace",
       "title": {
         "en": "ui-workspace",
         "zh": "工作区选择界面"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-worktree",
+      "title": {
+        "en": "Worktree option",
+        "zh": "工作树选项"
+      },
+      "description": {
+        "en": "Lets a new Session start in a Git worktree, shows the worktree's creation and restoration in the conversation, and adds the worktree settings.",
+        "zh": "让新会话可以在 Git 工作树中开始，在对话中显示工作树的创建与恢复，并提供工作树设置。"
       }
     },
     {
@@ -1106,6 +1121,17 @@
       }
     },
     {
+      "name": "@deepseek-ai/dsh-exec-host-policy",
+      "title": {
+        "en": "Tool execution hosts",
+        "zh": "工具执行主机"
+      },
+      "description": {
+        "en": "Limit a Session's tool calls to the execution hosts added for it, and let the model switch among them.",
+        "zh": "把会话的工具调用限制在为它添加的执行主机上，并让模型在这些主机之间切换。"
+      }
+    },
+    {
       "name": "@deepseek-ai/dsh-exec-host-ssh",
       "title": {
         "en": "Execution host over SSH",
@@ -1178,8 +1204,8 @@
         "zh": "变更请求面板"
       },
       "description": {
-        "en": "Shows a Session's change requests in the Session panel and lets a new Session start in a worktree.",
-        "zh": "在会话面板中显示会话的变更请求，并让新会话可以在工作树中开始。"
+        "en": "Shows a Session's change requests in the Session panel.",
+        "zh": "在会话面板中显示会话的变更请求。"
       }
     },
     {
@@ -1301,17 +1327,6 @@
       "description": {
         "en": "Adds a Discover tab to Plugins, where you browse and install plugins from plugin indexes you add.",
         "zh": "在插件页添加“发现”标签页，从你添加的插件索引中浏览和安装插件。"
-      }
-    },
-    {
-      "name": "@deepseek-ai/dsh-experimental-ralph-bundle",
-      "title": {
-        "en": "Ralph loops",
-        "zh": "Ralph 循环"
-      },
-      "description": {
-        "en": "Ask for a Ralph loop with a goal, and the agent starts a fresh agent on it round after round until the goal is met, a blocker is reported, or the round limit is reached.",
-        "zh": "要求用 Ralph 循环完成一个目标后，智能体会一轮接一轮地启动新的智能体处理它，直到目标达成、报告受阻或达到轮次上限。"
       }
     },
     {
@@ -1801,6 +1816,13 @@
       }
     },
     {
+      "name": "@deepseek-ai/dsh-progress-updates",
+      "title": {
+        "en": "Progress updates",
+        "zh": "进度更新"
+      }
+    },
+    {
       "name": "@deepseek-ai/dsh-ptc-runtime-node",
       "title": {
         "en": "ptc-runtime-node",
@@ -1946,6 +1968,17 @@
       "title": {
         "en": "session-data-persisted",
         "zh": "持久化会话数据"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-session-environment",
+      "title": {
+        "en": "Session environment directories",
+        "zh": "会话环境目录"
+      },
+      "description": {
+        "en": "Keep a session's other directories in step with the saved environment it follows, let workspace-write modify files under them, and list them for the model.",
+        "zh": "让会话的其余目录与它跟随的已保存环境保持一致，在 workspace-write 下允许修改这些目录里的文件，并把它们列给模型。"
       }
     },
     {
@@ -2344,17 +2377,6 @@
       }
     },
     {
-      "name": "@deepseek-ai/dsh-tool-exec-host",
-      "title": {
-        "en": "Tool execution hosts",
-        "zh": "工具执行主机"
-      },
-      "description": {
-        "en": "Let the model run file tools on another registered execution host.",
-        "zh": "让模型在其他已注册的执行主机上运行文件工具。"
-      }
-    },
-    {
       "name": "@deepseek-ai/dsh-tool-fs",
       "title": {
         "en": "tool-fs",
@@ -2401,13 +2423,6 @@
       "title": {
         "en": "tool-pwsh-persistent",
         "zh": "持久 PowerShell 工具"
-      }
-    },
-    {
-      "name": "@deepseek-ai/dsh-tool-ralph",
-      "title": {
-        "en": "tool-ralph",
-        "zh": "Ralph 迭代工具"
       }
     },
     {
@@ -2523,13 +2538,6 @@
       }
     },
     {
-      "name": "@deepseek-ai/dsh-tool-workflow",
-      "title": {
-        "en": "tool-workflow",
-        "zh": "工作流工具"
-      }
-    },
-    {
       "name": "@deepseek-ai/dsh-tool-workspace-dependencies",
       "title": {
         "en": "Workspace dependencies",
@@ -2619,13 +2627,6 @@
       "title": {
         "en": "web-search-deepseek",
         "zh": "DeepSeek 网页搜索"
-      }
-    },
-    {
-      "name": "@deepseek-ai/dsh-workflow-ptc",
-      "title": {
-        "en": "workflow-ptc",
-        "zh": "工作流执行引擎"
       }
     },
     {

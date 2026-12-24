@@ -2,6 +2,8 @@
   "computerUse": "Computer use",
   "computerUseDescription": "Allow the agent to directly control applications on your computer.",
   "enableComputerUse": "Enable computer use",
+  "failedEnable": "Could not enable",
+  "failedDisable": "Could not disable",
   "intro": "Automate actions in apps you choose, often in the background without bringing them to the foreground. {caution}",
   "introCaution": "Make sure the app allows automation, and use caution.",
   "ptcRecommendation": "We recommend using PTC mode so the agent can operate apps and call other tools in the same program. You can set it as the default in Settings → Agent presets.",

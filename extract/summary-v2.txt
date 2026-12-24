@@ -1,5 +1,5 @@
 entries=728
-EN KEYS=5450
+EN KEYS=5542
 namespaces=91
 account.notifications|de = 1
 account.notifications|en = 1
@@ -49,6 +49,14 @@ chat|ja = 222
 chat|pt = 222
 chat|ru = 222
 chat|zh = 222
+codeViewer|de = 19
+codeViewer|en = 19
+codeViewer|es = 19
+codeViewer|fr = 19
+codeViewer|ja = 19
+codeViewer|pt = 19
+codeViewer|ru = 19
+codeViewer|zh = 19
 command|de = 28
 command|en = 28
 command|es = 28
@@ -73,14 +81,14 @@ connectorAccount|ja = 5
 connectorAccount|pt = 5
 connectorAccount|ru = 5
 connectorAccount|zh = 5
-connectors|de = 131
-connectors|en = 131
-connectors|es = 131
-connectors|fr = 131
-connectors|ja = 131
-connectors|pt = 131
-connectors|ru = 131
-connectors|zh = 131
+connectors|de = 137
+connectors|en = 137
+connectors|es = 137
+connectors|fr = 137
+connectors|ja = 137
+connectors|pt = 137
+connectors|ru = 137
+connectors|zh = 137
 contextMenu|de = 2
 contextMenu|en = 2
 contextMenu|es = 2
@@ -89,14 +97,14 @@ contextMenu|ja = 2
 contextMenu|pt = 2
 contextMenu|ru = 2
 contextMenu|zh = 2
-conversation|de = 418
-conversation|en = 418
-conversation|es = 418
-conversation|fr = 418
-conversation|ja = 418
-conversation|pt = 418
-conversation|ru = 418
-conversation|zh = 418
+conversation|de = 411
+conversation|en = 411
+conversation|es = 411
+conversation|fr = 411
+conversation|ja = 411
+conversation|pt = 411
+conversation|ru = 411
+conversation|zh = 411
 cordis|de = 51
 cordis|en = 51
 cordis|es = 51
@@ -105,14 +113,14 @@ cordis|ja = 51
 cordis|pt = 51
 cordis|ru = 51
 cordis|zh = 51
-cotTranslation|de = 32
-cotTranslation|en = 32
-cotTranslation|es = 32
-cotTranslation|fr = 32
-cotTranslation|ja = 32
-cotTranslation|pt = 32
-cotTranslation|ru = 32
-cotTranslation|zh = 32
+cotTranslation|de = 33
+cotTranslation|en = 33
+cotTranslation|es = 33
+cotTranslation|fr = 33
+cotTranslation|ja = 33
+cotTranslation|pt = 33
+cotTranslation|ru = 33
+cotTranslation|zh = 33
 creationRecommendations|de = 52
 creationRecommendations|en = 52
 creationRecommendations|es = 52
@@ -129,14 +137,14 @@ cuaActions|ja = 69
 cuaActions|pt = 69
 cuaActions|ru = 69
 cuaActions|zh = 69
-cuaPermissions|de = 82
-cuaPermissions|en = 82
-cuaPermissions|es = 82
-cuaPermissions|fr = 82
-cuaPermissions|ja = 82
-cuaPermissions|pt = 82
-cuaPermissions|ru = 82
-cuaPermissions|zh = 82
+cuaPermissions|de = 84
+cuaPermissions|en = 84
+cuaPermissions|es = 84
+cuaPermissions|fr = 84
+cuaPermissions|ja = 84
+cuaPermissions|pt = 84
+cuaPermissions|ru = 84
+cuaPermissions|zh = 84
 deepseekChatImport|de = 56
 deepseekChatImport|en = 56
 deepseekChatImport|es = 56
@@ -193,14 +201,14 @@ entryCustomization|ja = 7
 entryCustomization|pt = 7
 entryCustomization|ru = 7
 entryCustomization|zh = 7
-execHost|de = 24
-execHost|en = 24
-execHost|es = 24
-execHost|fr = 24
-execHost|ja = 24
-execHost|pt = 24
-execHost|ru = 24
-execHost|zh = 24
+execHost|de = 43
+execHost|en = 43
+execHost|es = 43
+execHost|fr = 43
+execHost|ja = 43
+execHost|pt = 43
+execHost|ru = 43
+execHost|zh = 43
 feedback|de = 19
 feedback|en = 19
 feedback|es = 19
@@ -225,14 +233,14 @@ fileDrag|ja = 1
 fileDrag|pt = 1
 fileDrag|ru = 1
 fileDrag|zh = 1
-forgePanel|de = 695
-forgePanel|en = 695
-forgePanel|es = 695
-forgePanel|fr = 695
-forgePanel|ja = 695
-forgePanel|pt = 695
-forgePanel|ru = 695
-forgePanel|zh = 695
+forgePanel|de = 618
+forgePanel|en = 618
+forgePanel|es = 618
+forgePanel|fr = 618
+forgePanel|ja = 618
+forgePanel|pt = 618
+forgePanel|ru = 618
+forgePanel|zh = 618
 goal|de = 12
 goal|en = 12
 goal|es = 12
@@ -289,14 +297,14 @@ messageQuotes|ja = 1
 messageQuotes|pt = 1
 messageQuotes|ru = 1
 messageQuotes|zh = 1
-model|de = 23
-model|en = 23
-model|es = 23
-model|fr = 23
-model|ja = 23
-model|pt = 23
-model|ru = 23
-model|zh = 23
+model|de = 24
+model|en = 24
+model|es = 24
+model|fr = 24
+model|ja = 24
+model|pt = 24
+model|ru = 24
+model|zh = 24
 open-in-app|de = 59
 open-in-app|en = 59
 open-in-app|es = 59
@@ -321,14 +329,14 @@ plan|ja = 16
 plan|pt = 16
 plan|ru = 16
 plan|zh = 16
-pluginManager|de = 306
-pluginManager|en = 306
-pluginManager|es = 306
-pluginManager|fr = 306
-pluginManager|ja = 306
-pluginManager|pt = 306
-pluginManager|ru = 306
-pluginManager|zh = 306
+pluginManager|de = 329
+pluginManager|en = 329
+pluginManager|es = 329
+pluginManager|fr = 329
+pluginManager|ja = 329
+pluginManager|pt = 329
+pluginManager|ru = 329
+pluginManager|zh = 329
 pluginMarket|de = 95
 pluginMarket|en = 95
 pluginMarket|es = 95
@@ -393,14 +401,14 @@ schedule.catalog|ja = 76
 schedule.catalog|pt = 76
 schedule.catalog|ru = 76
 schedule.catalog|zh = 76
-schedule.manager|de = 248
-schedule.manager|en = 248
-schedule.manager|es = 248
-schedule.manager|fr = 248
-schedule.manager|ja = 248
-schedule.manager|pt = 248
-schedule.manager|ru = 248
-schedule.manager|zh = 248
+schedule.manager|de = 252
+schedule.manager|en = 252
+schedule.manager|es = 252
+schedule.manager|fr = 252
+schedule.manager|ja = 252
+schedule.manager|pt = 252
+schedule.manager|ru = 252
+schedule.manager|zh = 252
 secretMask|de = 2
 secretMask|en = 2
 secretMask|es = 2
@@ -433,22 +441,22 @@ sessionAutoResume|ja = 26
 sessionAutoResume|pt = 26
 sessionAutoResume|ru = 26
 sessionAutoResume|zh = 26
-sessionPanel|de = 38
-sessionPanel|en = 38
-sessionPanel|es = 38
-sessionPanel|fr = 38
-sessionPanel|ja = 38
-sessionPanel|pt = 38
-sessionPanel|ru = 38
-sessionPanel|zh = 38
-settings.account|de = 93
-settings.account|en = 93
-settings.account|es = 93
-settings.account|fr = 93
-settings.account|ja = 93
-settings.account|pt = 93
-settings.account|ru = 93
-settings.account|zh = 93
+sessionPanel|de = 47
+sessionPanel|en = 47
+sessionPanel|es = 47
+sessionPanel|fr = 47
+sessionPanel|ja = 47
+sessionPanel|pt = 47
+sessionPanel|ru = 47
+sessionPanel|zh = 47
+settings.account|de = 99
+settings.account|en = 99
+settings.account|es = 99
+settings.account|fr = 99
+settings.account|ja = 99
+settings.account|pt = 99
+settings.account|ru = 99
+settings.account|zh = 99
 settings.agentLoop|de = 12
 settings.agentLoop|en = 12
 settings.agentLoop|es = 12
@@ -473,14 +481,14 @@ settings.locale|ja = 1
 settings.locale|pt = 1
 settings.locale|ru = 1
 settings.locale|zh = 1
-settings.models|de = 174
-settings.models|en = 174
-settings.models|es = 174
-settings.models|fr = 174
-settings.models|ja = 174
-settings.models|pt = 174
-settings.models|ru = 174
-settings.models|zh = 174
+settings.models|de = 193
+settings.models|en = 193
+settings.models|es = 193
+settings.models|fr = 193
+settings.models|ja = 193
+settings.models|pt = 193
+settings.models|ru = 193
+settings.models|zh = 193
 settings.permission|de = 12
 settings.permission|en = 12
 settings.permission|es = 12
@@ -521,22 +529,22 @@ settings.theme|ja = 25
 settings.theme|pt = 25
 settings.theme|ru = 25
 settings.theme|zh = 25
-settings.webSearch|de = 44
-settings.webSearch|en = 44
-settings.webSearch|es = 44
-settings.webSearch|fr = 44
-settings.webSearch|ja = 44
-settings.webSearch|pt = 44
-settings.webSearch|ru = 44
-settings.webSearch|zh = 44
-settings|de = 76
-settings|en = 76
-settings|es = 76
-settings|fr = 76
-settings|ja = 76
-settings|pt = 76
-settings|ru = 76
-settings|zh = 76
+settings.webSearch|de = 45
+settings.webSearch|en = 45
+settings.webSearch|es = 45
+settings.webSearch|fr = 45
+settings.webSearch|ja = 45
+settings.webSearch|pt = 45
+settings.webSearch|ru = 45
+settings.webSearch|zh = 45
+settings|de = 75
+settings|en = 75
+settings|es = 75
+settings|fr = 75
+settings|ja = 75
+settings|pt = 75
+settings|ru = 75
+settings|zh = 75
 shortcuts.layout|de = 1
 shortcuts.layout|en = 1
 shortcuts.layout|es = 1
@@ -561,14 +569,14 @@ sidebarBrowser|ja = 26
 sidebarBrowser|pt = 26
 sidebarBrowser|ru = 26
 sidebarBrowser|zh = 26
-sidebarCodePreview|de = 3
-sidebarCodePreview|en = 3
-sidebarCodePreview|es = 3
-sidebarCodePreview|fr = 3
-sidebarCodePreview|ja = 3
-sidebarCodePreview|pt = 3
-sidebarCodePreview|ru = 3
-sidebarCodePreview|zh = 3
+sidebarCodePreview|de = 1
+sidebarCodePreview|en = 1
+sidebarCodePreview|es = 1
+sidebarCodePreview|fr = 1
+sidebarCodePreview|ja = 1
+sidebarCodePreview|pt = 1
+sidebarCodePreview|ru = 1
+sidebarCodePreview|zh = 1
 sidebarDocumentPreview|de = 22
 sidebarDocumentPreview|en = 22
 sidebarDocumentPreview|es = 22
@@ -609,14 +617,14 @@ sidebarOffice|ja = 15
 sidebarOffice|pt = 15
 sidebarOffice|ru = 15
 sidebarOffice|zh = 15
-sidebarPdf|de = 15
-sidebarPdf|en = 15
-sidebarPdf|es = 15
-sidebarPdf|fr = 15
-sidebarPdf|ja = 15
-sidebarPdf|pt = 15
-sidebarPdf|ru = 15
-sidebarPdf|zh = 15
+sidebarPdf|de = 20
+sidebarPdf|en = 20
+sidebarPdf|es = 20
+sidebarPdf|fr = 20
+sidebarPdf|ja = 20
+sidebarPdf|pt = 20
+sidebarPdf|ru = 20
+sidebarPdf|zh = 20
 sidebarRight|de = 38
 sidebarRight|en = 38
 sidebarRight|es = 38
@@ -625,14 +633,6 @@ sidebarRight|ja = 38
 sidebarRight|pt = 38
 sidebarRight|ru = 38
 sidebarRight|zh = 38
-sidebarSourcePreview|de = 21
-sidebarSourcePreview|en = 21
-sidebarSourcePreview|es = 21
-sidebarSourcePreview|fr = 21
-sidebarSourcePreview|ja = 21
-sidebarSourcePreview|pt = 21
-sidebarSourcePreview|ru = 21
-sidebarSourcePreview|zh = 21
 sidebarTerminal|de = 39
 sidebarTerminal|en = 39
 sidebarTerminal|es = 39
@@ -713,22 +713,22 @@ voice-input|ja = 142
 voice-input|pt = 142
 voice-input|ru = 142
 voice-input|zh = 142
-workflowRun|de = 18
-workflowRun|en = 18
-workflowRun|es = 18
-workflowRun|fr = 18
-workflowRun|ja = 18
-workflowRun|pt = 18
-workflowRun|ru = 18
-workflowRun|zh = 18
-workspace|de = 137
-workspace|en = 137
-workspace|es = 137
-workspace|fr = 137
-workspace|ja = 137
-workspace|pt = 137
-workspace|ru = 137
-workspace|zh = 137
+workspace|de = 149
+workspace|en = 149
+workspace|es = 149
+workspace|fr = 149
+workspace|ja = 149
+workspace|pt = 149
+workspace|ru = 149
+workspace|zh = 149
+worktreeUi|de = 91
+worktreeUi|en = 91
+worktreeUi|es = 91
+worktreeUi|fr = 91
+worktreeUi|ja = 91
+worktreeUi|pt = 91
+worktreeUi|ru = 91
+worktreeUi|zh = 91
 --- report ---
 cordis: NO locale.register site
 cordis-plugin-group: NO locale.register site
@@ -747,7 +747,6 @@ dsh-agent-loop: NO locale.register site
 dsh-agent-preset: NO locale.register site
 dsh-agent-preset-registry: NO locale.register site
 dsh-agent-team: NO locale.register site
-dsh-agent-tool-presentation: NO locale.register site
 dsh-anonymous-user-id: NO locale.register site
 dsh-api-gateway: NO locale.register site
 dsh-api-job-controller: NO locale.register site
@@ -763,6 +762,7 @@ dsh-atomic-write: NO locale.register site
 dsh-attachment: NO locale.register site
 dsh-attachment-local: NO locale.register site
 dsh-authorization: NO locale.register site
+dsh-auxiliary-model: NO locale.register site
 dsh-base: NO locale.register site
 dsh-bash-local: NO locale.register site
 dsh-bash-sandbox: NO locale.register site
@@ -820,6 +820,7 @@ dsh-desktop-host: NO locale.register site
 dsh-device-hub: NO locale.register site
 dsh-error: NO locale.register site
 dsh-exec-host: NO locale.register site
+dsh-exec-host-policy: NO locale.register site
 dsh-exec-host-ssh: NO locale.register site
 dsh-exec-host-ssh-config: NO locale.register site
 dsh-experimental-api-speech-to-text: NO locale.register site
@@ -833,7 +834,6 @@ dsh-experimental-forge-session: NO locale.register site
 dsh-experimental-inspector-profile: NO locale.register site
 dsh-experimental-liveshare-protocol: NO locale.register site
 dsh-experimental-plugin-market-bundle: NO locale.register site
-dsh-experimental-ralph-bundle: NO locale.register site
 dsh-experimental-session-search: NO locale.register site
 dsh-experimental-session-titles-bundle: NO locale.register site
 dsh-experimental-speech-to-text: NO locale.register site
@@ -904,6 +904,7 @@ dsh-plugin-market: NO locale.register site
 dsh-plugin-market-index: NO locale.register site
 dsh-plugin-package-inventory-deepseek: NO locale.register site
 dsh-plugin-recommendations: NO locale.register site
+dsh-progress-updates: NO locale.register site
 dsh-ptc-runtime: NO locale.register site
 dsh-ptc-runtime-node: NO locale.register site
 dsh-pwsh-local: NO locale.register site
@@ -928,6 +929,7 @@ dsh-session: NO locale.register site
 dsh-session-checkpoint-policy: NO locale.register site
 dsh-session-data: NO locale.register site
 dsh-session-data-persisted: NO locale.register site
+dsh-session-environment: NO locale.register site
 dsh-session-format: NO locale.register site
 dsh-session-format-catalog: NO locale.register site
 dsh-session-format-v0-to-v1: NO locale.register site
@@ -989,7 +991,6 @@ dsh-tool-bash-persistent: NO locale.register site
 dsh-tool-call-timeout-policy: NO locale.register site
 dsh-tool-cordis: NO locale.register site
 dsh-tool-document: NO locale.register site
-dsh-tool-exec-host: NO locale.register site
 dsh-tool-fs: NO locale.register site
 dsh-tool-fs-search: NO locale.register site
 dsh-tool-goal: NO locale.register site
@@ -997,7 +998,6 @@ dsh-tool-jobs: NO locale.register site
 dsh-tool-present: NO locale.register site
 dsh-tool-pwsh: NO locale.register site
 dsh-tool-pwsh-persistent: NO locale.register site
-dsh-tool-ralph: NO locale.register site
 dsh-tool-registry-native: NO locale.register site
 dsh-tool-registry-ptc: NO locale.register site
 dsh-tool-schedule: NO locale.register site
@@ -1010,7 +1010,6 @@ dsh-tool-subagent-control: NO locale.register site
 dsh-tool-terminal: NO locale.register site
 dsh-tool-todo: NO locale.register site
 dsh-tool-web: NO locale.register site
-dsh-tool-workflow: NO locale.register site
 dsh-tool-workspace-dependencies: NO locale.register site
 dsh-tools: NO locale.register site
 dsh-typert-loader: NO locale.register site
@@ -1034,8 +1033,6 @@ dsh-web-deepseek-api: NO locale.register site
 dsh-web-fetch-http: NO locale.register site
 dsh-web-search-deepseek: NO locale.register site
 dsh-win32-process: NO locale.register site
-dsh-workflow: NO locale.register site
-dsh-workflow-ptc: NO locale.register site
 dsh-working-directory: NO locale.register site
 dsh-working-directory-context: NO locale.register site
 dsh-workspace: NO locale.register site

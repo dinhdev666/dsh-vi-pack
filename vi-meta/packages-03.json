@@ -36,6 +36,9 @@
     "title": "Đề xuất plugin",
     "description": "Khi bạn hỏi cách làm điều gì trong ứng dụng này hoặc nói thiếu một khả năng, đề xuất plugin tích hợp cung cấp nó bên dưới câu trả lời; nhấn Bật sẽ kích hoạt plugin cho mọi cuộc hội thoại, và bạn có thể tắt trên trang Plugin."
   },
+  "@deepseek-ai/dsh-progress-updates": {
+    "title": "Cập nhật tiến độ"
+  },
   "@deepseek-ai/dsh-ptc-runtime-node": {
     "title": "Runtime PTC trên Node"
   },
@@ -69,6 +72,10 @@
   },
   "@deepseek-ai/dsh-session-checkpoint-policy": {
     "title": "Điểm kiểm tra phiên"
+  },
+  "@deepseek-ai/dsh-session-environment": {
+    "title": "Thư mục môi trường phiên",
+    "description": "Giữ cho các thư mục khác của phiên luôn khớp với môi trường đã lưu mà phiên theo, cho phép workspace-write sửa tệp trong các thư mục đó và liệt kê chúng cho mô hình."
   },
   "@deepseek-ai/dsh-session-log-deepseek": {
     "title": "Tải lên nhật ký phiên DeepSeek"
@@ -221,9 +228,6 @@
   "@deepseek-ai/dsh-tool-pwsh-persistent": {
     "title": "Công cụ PowerShell thường trực"
   },
-  "@deepseek-ai/dsh-tool-ralph": {
-    "title": "Công cụ lặp Ralph"
-  },
   "@deepseek-ai/dsh-tool-schedule": {
     "title": "Công cụ tác vụ tự động",
     "description": "Tạo, xem, cập nhật và xoá tác vụ tự động."
@@ -254,9 +258,6 @@
   },
   "@deepseek-ai/dsh-tool-web": {
     "title": "Công cụ tìm kiếm và đọc web"
-  },
-  "@deepseek-ai/dsh-tool-workflow": {
-    "title": "Công cụ quy trình"
   },
   "@deepseek-ai/dsh-tool-workspace-dependencies": {
     "title": "Phụ thuộc không gian làm việc",
@@ -291,9 +292,6 @@
   },
   "@deepseek-ai/dsh-web-search-deepseek": {
     "title": "Tìm kiếm web DeepSeek"
-  },
-  "@deepseek-ai/dsh-workflow-ptc": {
-    "title": "Bộ máy thực thi quy trình"
   },
   "@deepseek-ai/dsh-working-directory": {
     "title": "Thư mục làm việc phiên",

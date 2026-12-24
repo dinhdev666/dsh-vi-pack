@@ -22,6 +22,6 @@
   "hover.owner": "Người phụ trách: {name}",
   "blocked": "Bị chặn bởi phụ thuộc",
   "status.pending": "Đang chờ",
-  "status.in_progress": "Đang làm",
+  "status.in_progress": "Đang thực hiện",
   "status.completed": "Hoàn tất"
 }

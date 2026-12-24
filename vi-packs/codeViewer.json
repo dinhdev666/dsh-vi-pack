@@ -8,16 +8,14 @@
   "find": "Tìm",
   "next": "Tiếp",
   "previous": "Trước",
-  "all": "Chọn tất cả kết quả khớp",
   "matchCase": "Phân biệt chữ hoa chữ thường",
   "regexp": "Biểu thức chính quy",
   "wholeWord": "Toàn bộ từ",
   "close": "Đóng tìm kiếm",
   "currentMatch": "Kết quả khớp hiện tại",
   "onLine": "Trên dòng",
+  "matchCount": "{current}/{total}",
+  "noResults": "Không có kết quả",
   "partial": "Tìm kiếm chỉ gồm nội dung đã tải",
-  "highlightFailed": "Không tải được phần tô sáng cú pháp.",
-  "selectionLimited": "Chỉ chọn {count} kết quả khớp đầu tiên.",
-  "settings.title": "Bật xem trước tệp mới",
-  "settings.error": "Không thể lưu cài đặt này. Hãy thử lại."
+  "highlightFailed": "Không tải được phần tô sáng cú pháp."
 }
