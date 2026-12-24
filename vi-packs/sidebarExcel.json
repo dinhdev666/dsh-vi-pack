@@ -2,7 +2,7 @@
   "title": "Bảng tính",
   "language": "vi",
   "loading": "Đang kết xuất tài liệu...",
-  "invalid": "Không thể mở bảng tính này. Hãy kiểm tra định dạng, nội dung hoặc khả năng bảo vệ bằng mật khẩu.",
+  "invalid": "Không thể mở bảng tính này. Hãy kiểm tra định dạng, nội dung hoặc xem tệp có được bảo vệ bằng mật khẩu không.",
   "tooLarge": "Sổ làm việc này vượt quá giới hạn kích thước xem trước.",
   "timeout": "Đã hết thời gian chờ khi mở sổ làm việc này. Hãy thử tệp nhỏ hơn.",
   "encoding": "Không thể đọc bảng mã văn bản này. Hãy lưu tệp dạng UTF-8 hoặc UTF-16 có BOM rồi thử lại.",

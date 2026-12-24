@@ -151,7 +151,7 @@
   "message.context.instructions.removed": "đã bỏ",
   "message.context.catalog.replaced": "Danh mục thay thế",
   "message.context.catalog.more": "… thêm {count}",
-  "message.context.snapshot.supersedes": "Thay thế các ảnh chụp trước đó",
+  "message.context.snapshot.supersedes": "Thay thế các bản chụp trước đó",
   "message.context.relay.from": "Từ phiên {session}",
   "message.context.recall.counts": "Giữ {retained} · bỏ {omitted}",
   "message.context.recall.truncated": "đã cắt bớt",

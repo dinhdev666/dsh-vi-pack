@@ -50,8 +50,8 @@ seven different kinds of files, and each has a different edit policy:
    `tools/audit/consistency.ts --strict` fails on a new rendering not listed here; review a variant
    before adding it, and never use the file to hide unexplained drift.
 
-Current baseline: **91 namespaces, 5,450 keys**, plus **315 package titles and 120 descriptions**
-(313 and 120 distinct English strings — two pairs of packages share one English title, and the
+Current baseline: **91 namespaces, 5,542 keys**, plus **314 package titles and 122 descriptions**
+(312 and 122 distinct English strings — two pairs of packages share one English title, and the
 overlay keys translations by that English string) and **3 Host reason texts**. Treat any deviation
 from these numbers as a signal to investigate, not to "fix" by editing counts in prose.
 

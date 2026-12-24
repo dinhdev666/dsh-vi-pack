@@ -15,7 +15,7 @@
   "status.superseded": "Có bản chạy mới hơn",
   "run.removed": "Gói này không còn tồn tại",
   "run.superseded": "Có thẻ chạy mới hơn ở bên dưới",
-  "panel.hint": "Điều khiển chạy nằm trong bảng Cordis phía trên Cài đặt",
+  "panel.hint": "Các nút điều khiển chạy nằm trong bảng Cordis phía trên Cài đặt",
   "panel.plugins.aria": "Plugin Cordis",
   "panel.approvals.aria": "Phê duyệt Cordis",
   "panel.trigger": "Plugin Cordis",

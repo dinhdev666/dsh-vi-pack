@@ -1,9 +1,9 @@
 {
   "heading": "Trang cá nhân hóa",
   "location": "Thêm vào",
-  "creationInfo": "Cách hoạt động của việc tạo và mức sử dụng token",
+  "creationInfo": "Cách tạo và mức sử dụng token",
   "creationMethod": "Chế độ Creator tạo một trang mới mà bạn có thể xóa bất cứ lúc nào.",
-  "creationCost": "Việc tạo có thể mất một khoảng thời gian và sử dụng một số lượng lớn token.",
+  "creationCost": "Quá trình tạo có thể mất một lúc và dùng nhiều token.",
   "creationBackground": "Bấm Tạo để bắt đầu chạy nền. Bạn có thể tiếp tục trò chuyện ở đây.",
   "initialContent": "Bắt đầu bằng",
   "expandContent": "Xem toàn bộ nội dung",

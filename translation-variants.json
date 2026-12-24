@@ -128,6 +128,14 @@
         "vi"
       ],
       "reason": "Locale codes and language identifiers, not UI prose."
+    },
+    {
+      "english": "Dismissed",
+      "allow": [
+        "Đã bỏ qua",
+        "Đã bị thu hồi"
+      ],
+      "reason": "Dismissing a suggestion or request uses Đã bỏ qua; dismissing a code review revokes its approval, so forgePanel uses Đã bị thu hồi."
     }
   ]
 }

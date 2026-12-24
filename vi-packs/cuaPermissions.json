@@ -2,6 +2,8 @@
   "computerUse": "Điều khiển máy tính",
   "computerUseDescription": "Cho phép agent điều khiển trực tiếp các ứng dụng trên máy tính của bạn.",
   "enableComputerUse": "Bật điều khiển máy tính",
+  "failedEnable": "Không thể bật",
+  "failedDisable": "Không thể tắt",
   "intro": "Tự động hóa thao tác trong các ứng dụng bạn chọn, thường chạy nền mà không cần đưa ứng dụng lên trước. {caution}",
   "introCaution": "Hãy chắc chắn ứng dụng cho phép tự động hóa và thận trọng khi dùng.",
   "ptcRecommendation": "Nên dùng chế độ PTC để agent có thể thao tác ứng dụng và gọi các công cụ khác trong cùng một chương trình. Bạn có thể đặt làm mặc định trong Cài đặt → Preset agent.",

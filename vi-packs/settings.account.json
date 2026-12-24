@@ -7,7 +7,7 @@
   "onboardingIntroduction": "DeepSeek Harness làm việc trong một thư mục cục bộ và dùng công cụ để đọc, ghi tệp trên máy tính của bạn. Nó có thể giúp bạn nghiên cứu và sắp xếp thông tin, tạo tài liệu và bảng tính, viết mã, khắc phục sự cố, v.v.",
   "onboardingStart": "Bắt đầu",
   "onboardingCredit": "Nạp tiền",
-  "onboardingCreditDescription": "DeepSeek Harness tính phí dựa trên số token mà mô hình và công cụ sử dụng. Hãy nạp tiền trước để tác vụ của bạn chạy liên tục, không bị gián đoạn. Số dư chỉ được dùng khi agent đang làm việc với một tác vụ.",
+  "onboardingCreditDescription": "DeepSeek Harness tính phí dựa trên số token mà mô hình và công cụ sử dụng. Hãy nạp tiền trước để tác vụ của bạn chạy liên tục, không bị gián đoạn. Số dư chỉ được dùng khi agent đang thực hiện một tác vụ.",
   "onboardingTopUp": "Nạp tiền",
   "onboardingLater": "Tiếp",
   "onboardingFundedTopUp": "Nạp tiền",
@@ -91,5 +91,11 @@
   "topUp": "Nạp tiền",
   "quotaTitle": "Không có số dư khả dụng",
   "quotaDescription": "DeepSeek Harness không thể bắt đầu tác vụ mới bằng tài khoản này khi không có số dư. Bạn có muốn nạp thêm? Bạn cũng có thể nạp sau trong Cài đặt → Tài khoản.",
-  "quotaTopUp": "Nạp tiền"
+  "quotaTopUp": "Nạp tiền",
+  "greetingMorning": "Chào buổi sáng, hãy để sự tò mò dẫn lối",
+  "greetingCreateToday": "Hôm nay bạn muốn tạo gì?",
+  "greetingDeepDive": "Đến lúc khám phá thật sâu rồi",
+  "greetingWelcomeBack": "Chào mừng quay lại, bạn có ý tưởng mới nào không?",
+  "greetingEvening": "Hãy cùng khám phá giới hạn của trí tuệ",
+  "greetingLateNight": "Đêm nay bạn đang nghĩ gì?"
 }
