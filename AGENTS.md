@@ -130,6 +130,7 @@ node tools/validate/meta.ts --partial        # same checks, missing entries repo
 node tools/validate/manifest.ts              # strict check: manifests, exports, files and locale describe one bundle
 node tools/validate/json.ts                  # strict check: canonical JSON, LF, final newline, no duplicate keys
 node tools/validate/docs.ts                  # strict check: baseline counts quoted in docs match snapshots
+node tools/validate/commits.ts <range>       # strict check: Conventional Commit subjects in a git revision range
 node tools/audit/vi.ts                       # soft check: leftover English, glossary drift, spacing (packs + vi-meta)
 node tools/audit/consistency.ts              # soft check: same English source, differing Vietnamese wording across namespaces
 node tools/audit/vi.ts --strict              # fail on English/glossary/spacing findings
@@ -203,6 +204,7 @@ A change is complete only when all of the following hold:
    blocking findings. Approved contextual variants belong in `translation-variants.json` with a reason;
    do not silence new drift by adding it to the allowlist without review.
 7. Any prose that quotes counts, paths, or commands still matches reality.
+8. Commit subjects follow Conventional Commits; `node tools/validate/commits.ts <range>` passes (CI runs it on every pull request and pushed range).
 
 ## Pitfalls
 
