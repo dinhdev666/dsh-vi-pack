@@ -216,7 +216,7 @@
   "installDetailsNoOutput": "Chi tiết chưa nhận được đầu ra terminal nào từ lần cài này.",
   "installVersion": "Phiên bản {version}",
   "installSubjectPath": "Thư mục cục bộ",
-  "installSubjectGit": "Kho Git",
+  "installSubjectGit": "Kho lưu trữ Git",
   "installSubjectTarball": "Gói tar",
   "installLocation": "Cài vào {dir}",
   "installLogPath": "Nhật ký đầy đủ: {path}",

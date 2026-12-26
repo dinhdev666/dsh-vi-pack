@@ -33,7 +33,7 @@
     "title": "Bộ bố cục dock"
   },
   "@deepseek-ai/dsh-client-ui-exec-host": {
-    "title": "Giao diện máy chủ thực thi",
+    "title": "Máy chủ",
     "description": "Thêm thư mục trên một máy chủ đã đăng ký làm không gian làm việc, để các phiên của nó chạy lệnh gọi công cụ tại máy chủ đó."
   },
   "@deepseek-ai/dsh-client-ui-office-frame-forwarding": {
@@ -44,7 +44,7 @@
     "title": "Thành phần giao diện"
   },
   "@deepseek-ai/dsh-client-ui-react": {
-    "title": "Runtime React",
+    "title": "Môi trường chạy React",
     "description": "Cung cấp React, React DOM và ảo hoá danh sách cho plugin trình duyệt."
   },
   "@deepseek-ai/dsh-client-ui-read-aloud": {
@@ -79,7 +79,7 @@
   },
   "@deepseek-ai/dsh-cua-mcp": {
     "title": "Máy chủ MCP điều khiển máy tính",
-    "description": "Cung cấp điều khiển máy tính cho Codex, Claude Code và các ứng dụng MCP khác qua profile cua-mcp: cua_run_code chạy chương trình thường trú trên ứng dụng máy tính, cua_reset xoá chúng."
+    "description": "Cung cấp điều khiển máy tính cho Codex, Claude Code và các máy khách MCP khác qua profile cua-mcp: cua_run_code chạy chương trình thường trú trên ứng dụng máy tính, cua_reset xoá chúng."
   },
   "@deepseek-ai/dsh-deepseek-auth": {
     "title": "Xác thực yêu cầu DeepSeek"
@@ -146,7 +146,7 @@
   },
   "@deepseek-ai/dsh-sandbox-policy-git": {
     "title": "Quyền Git cho worktree liên kết",
-    "description": "Cho phép phiên làm việc trong worktree Git liên kết được stage và commit dưới workspace-write bằng cách cấp quyền ghi vào thư mục Git của kho lưu trữ."
+    "description": "Cho phép phiên làm việc trong worktree Git liên kết được đưa vào chỉ mục và commit dưới workspace-write bằng cách cấp quyền ghi vào thư mục Git của kho lưu trữ."
   },
   "@deepseek-ai/dsh-session-auto-resume": {
     "title": "Tự động tiếp tục phiên",
@@ -163,7 +163,7 @@
   },
   "@deepseek-ai/dsh-shared-texture": {
     "title": "Texture chia sẻ",
-    "description": "Cho plugin Host quyền riêng trình bày khung hình GPU trong cửa sổ Desktop và mở cầu nối texture của trình kết xuất cho plugin Client."
+    "description": "Cho plugin Host quyền độc quyền trình bày khung hình GPU trong cửa sổ Desktop và mở cầu nối texture của trình kết xuất cho plugin Client."
   },
   "@deepseek-ai/dsh-speech-to-text-deepseek": {
     "title": "Nhận dạng giọng nói qua đám mây DeepSeek",
@@ -174,7 +174,7 @@
     "description": "Định tuyến văn bản đọc to tới dịch vụ tổng hợp giọng nói."
   },
   "@deepseek-ai/dsh-text-to-speech-deepseek": {
-    "title": "Tổng hợp giọng nói DeepSeek",
+    "title": "Tổng hợp giọng nói trên đám mây DeepSeek",
     "description": "Tổng hợp giọng nói bằng dịch vụ đám mây DeepSeek qua đăng nhập tài khoản hoặc API key DeepSeek."
   },
   "@deepseek-ai/dsh-timeline": {
@@ -199,7 +199,7 @@
   },
   "@deepseek-ai/dsh-upstream-skills": {
     "title": "Kỹ năng thượng nguồn ứng dụng CLI",
-    "description": "Tải xuống các tệp kỹ năng thượng nguồn mà mỗi plugin ứng dụng CLI ghim từ kho GitHub của nhà cung cấp và liệt kê kỹ năng đầu vào của plugin khi chúng đã sẵn sàng."
+    "description": "Tải xuống các tệp kỹ năng thượng nguồn mà mỗi plugin ứng dụng CLI ghim từ kho GitHub của nhà cung cấp và liệt kê kỹ năng khởi đầu của plugin khi chúng đã sẵn sàng."
   },
   "@deepseek-ai/dsh-working-directory-context": {
     "title": "Ngữ cảnh thư mục làm việc",

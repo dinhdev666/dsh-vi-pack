@@ -1,6 +1,6 @@
 # Gói ngôn ngữ Tiếng Việt cho DeepSeek Harness
 
-Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việt hoá DeepSeek Harness bằng từ điển Tiếng Việt cho tất cả 91 namespace locale mà Harness phát hành (5.542 khóa, đối chiếu DSH 0.4.0-alpha.1), cùng 314 tiêu đề và 122 mô tả gói hiển thị trong danh sách plugin, và 3 lời nhắc phê duyệt mà Host gửi kèm yêu cầu quyền.
+Thêm `Tiếng Việt (vi)` vào **Settings → General → Language** và Việt hoá DeepSeek Harness bằng từ điển Tiếng Việt cho tất cả 91 namespace locale mà Harness phát hành (5.545 khóa, đối chiếu DSH 0.4.0-alpha.2), cùng 317 tiêu đề và 123 mô tả gói hiển thị trong danh sách plugin, và 3 lời nhắc phê duyệt mà Host gửi kèm yêu cầu quyền.
 
 - **Gói client:** `client.js` đăng ký `vi` qua `ctx.locale.addLanguage`, nạp chunk dữ liệu
   `client.data.<revision>.js` bằng `require.async`, sau đó đăng ký một từ điển cho mỗi namespace bằng

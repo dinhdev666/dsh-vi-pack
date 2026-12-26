@@ -59,7 +59,7 @@
   "branchName.invalid": "Git không chấp nhận tên nhánh này",
   "creation.title": "Đang tạo worktree",
   "creation.failed": "Không tạo được worktree",
-  "creation.stopped": "Tạo worktree đã dừng",
+  "creation.stopped": "Đã dừng tạo worktree",
   "creation.fetch": "Tải {branch}",
   "creation.prepare": "Tạo nhánh",
   "creation.checkout": "Checkout tệp",

@@ -127,7 +127,7 @@
   "message.systemPromptUpdate": "Cập nhật lời nhắc hệ thống",
   "message.systemSection.added": "Đã thêm {name}",
   "message.systemSection.updated": "Đã cập nhật {name}",
-  "message.systemSection.cleared": "Đã xóa {name}",
+  "message.systemSection.cleared": "Đã xóa hết {name}",
   "message.systemSection.reordered": "Đã sắp xếp lại {name}",
   "message.systemSection.removed": "Đã gỡ {name}",
   "message.systemSection.unchanged": "Không đổi {name}",

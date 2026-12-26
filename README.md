@@ -4,8 +4,8 @@ Gói ngôn ngữ tiếng Việt cho **DeepSeek Harness (DSH)**: thêm `Tiếng V
 **Settings → General → Language** và dịch giao diện bằng bộ từ điển phủ toàn bộ namespace locale
 mà Harness phát hành.
 
-- **91 namespace, 5.542 khóa** trên 77 gói client của DSH.
-- **314 tiêu đề và 122 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
+- **91 namespace, 5.545 khóa** trên 77 gói client của DSH.
+- **317 tiêu đề và 123 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
   *More* của các gói chưa cài) và **Settings → Plugins → Built-in plugins**. Phần chữ này do Host
   dựng từ `locale/en.json` của từng gói nên không nằm trong namespace nào; gói ngôn ngữ bổ sung bản
   dịch trong `vi-meta/` và phủ lên `ctx.locale.resolveText`.
@@ -142,7 +142,7 @@ Các lệnh dùng hằng ngày (chạy từ thư mục gốc repo):
 ```bash
 node tools/validate/vi.ts                       # toàn bộ 91 namespace
 node tools/validate/vi.ts chat conversation     # chỉ định namespace
-node tools/validate/meta.ts                     # toàn bộ 314 tiêu đề, 122 mô tả gói, 3 lời nhắc phê duyệt
+node tools/validate/meta.ts                     # toàn bộ 317 tiêu đề, 123 mô tả gói, 3 lời nhắc phê duyệt
 node tools/validate/meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
 node tools/validate/manifest.ts                 # hai manifest, exports, files và locale vẫn mô tả đúng một gói
 node tools/validate/json.ts                     # định dạng JSON chuẩn, LF, newline cuối, không khóa trùng
@@ -191,8 +191,8 @@ hygiene, coverage, CLI, release và các validator.
   xuất hiện nhóm drift mới chưa duyệt.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
-Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-alpha.1** — 91/91 namespace dịch đủ 5.542 khóa;
-314/314 tiêu đề, 122/122 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
+Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-alpha.2** — 91/91 namespace dịch đủ 5.545 khóa;
+317/317 tiêu đề, 123/123 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
 `tools/validate/meta.ts`, `tools/build/client.ts` và `tools/test/client.ts` đều qua.
 
 ## Ghi chú

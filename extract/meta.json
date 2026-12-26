@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.4.0-alpha.1",
+  "appVersion": "0.4.0-alpha.2",
   "packages": [
     {
       "name": "@deepseek-ai/cordis-plugin-timer",
@@ -223,6 +223,13 @@
       }
     },
     {
+      "name": "@deepseek-ai/dsh-client-commands",
+      "title": {
+        "en": "Client command service definition",
+        "zh": "客户端命令服务定义"
+      }
+    },
+    {
       "name": "@deepseek-ai/dsh-client-connection",
       "title": {
         "en": "connection",
@@ -241,6 +248,13 @@
       "title": {
         "en": "hmr",
         "zh": "Web 客户端热更新"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-input-trigger",
+      "title": {
+        "en": "Input trigger engine",
+        "zh": "输入触发引擎"
       }
     },
     {
@@ -2035,6 +2049,17 @@
       "title": {
         "en": "session-reference",
         "zh": "跨会话引用"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-session-search-sqlite",
+      "title": {
+        "en": "SQLite session search",
+        "zh": "SQLite 会话搜索"
+      },
+      "description": {
+        "en": "Search session history for any substring of titles, prompts, responses, thinking, and tool activity.",
+        "zh": "在会话历史的标题、提示、回复、思考内容与工具活动中检索任意子串。"
       }
     },
     {
