@@ -147,6 +147,7 @@ node tools/validate/meta.ts --partial           # báo phần còn thiếu, khô
 node tools/validate/manifest.ts                 # hai manifest, exports, files và locale vẫn mô tả đúng một gói
 node tools/validate/json.ts                     # định dạng JSON chuẩn, LF, newline cuối, không khóa trùng
 node tools/validate/docs.ts                     # số liệu baseline trong tài liệu khớp snapshot
+node tools/validate/commits.ts <range>          # tiêu đề commit theo Conventional Commits trong khoảng revision
 node tools/audit/vi.ts --strict                 # soát tiếng Anh sót, glossary, khoảng trắng (cả vi-meta)
 node tools/audit/consistency.ts --strict        # drift dịch giữa các namespace, trừ biến thể đã duyệt
 node tools/build/client.ts                      # biên dịch src/ và sinh lại plugin/client.js + plugin/client.data.*.js + plugin/index.js

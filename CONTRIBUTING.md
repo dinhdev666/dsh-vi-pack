@@ -224,9 +224,13 @@ update the affected prose in the same change, then run `node tools/validate/docs
 - Branch from `main` and use `<type>/<short-kebab-summary>`, for example `feat/tool-cli` or
   `fix/host-template-guard`. Do not commit directly to `main`.
 - Commit messages use Conventional Commits: `<type>(<scope>): <imperative summary>`, where `type` is one
-  of `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, or `chore`. Keep the summary under about 72
-  characters; put rationale and verification in the body. Mark a breaking change with `!` before the
-  colon or a `BREAKING CHANGE:` footer.
+  of `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, or `chore`. The scope is optional and lowercase;
+  keep the subject at most 72 characters; put rationale and verification in the body. Mark a breaking
+  change with `!` before the colon or a `BREAKING CHANGE:` footer.
+- CI validates the subject of every commit in each pull request and pushed range, including merge
+  commits. GitHub's default merge and squash messages are not conventional: edit the merge commit
+  message before merging, or use a Conventional Commit pull request title when squash/rebase merging.
+  Check locally with `node tools/validate/commits.ts <range>`.
 - Keep each commit focused on one concern. Generated artifacts (`plugin/client.js`,
   `plugin/client.data.*.js`, `plugin/index.js`, `extract/dicts-v2.json`, `extract/summary-v2.txt`) travel
   with the source change that regenerated them.

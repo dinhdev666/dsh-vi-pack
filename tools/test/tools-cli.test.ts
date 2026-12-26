@@ -37,6 +37,7 @@ test('commands expose --help, reject unknown flags and support --json', () => {
     'tools/validate/meta.ts',
     'tools/validate/manifest.ts',
     'tools/validate/json.ts',
+    'tools/validate/commits.ts',
     'tools/audit/vi.ts',
     'tools/audit/consistency.ts',
     'tools/build/client.ts',

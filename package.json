@@ -22,6 +22,7 @@
     "test": "node tools/test/run.ts && node tools/test/client.ts",
     "test:unit": "node tools/test/run.ts",
     "validate": "node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts && node tools/validate/json.ts && node tools/validate/docs.ts",
+    "validate:commits": "node tools/validate/commits.ts",
     "audit": "node tools/audit/vi.ts --strict && node tools/audit/consistency.ts --strict",
     "dataset": "node tools/extract/dataset.ts",
     "typecheck": "tsc --noEmit",
