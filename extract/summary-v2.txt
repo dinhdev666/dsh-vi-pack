@@ -1,5 +1,5 @@
 entries=728
-EN KEYS=5542
+EN KEYS=5545
 namespaces=91
 account.notifications|de = 1
 account.notifications|en = 1
@@ -17,14 +17,14 @@ actionCards|ja = 11
 actionCards|pt = 11
 actionCards|ru = 11
 actionCards|zh = 11
-agent-team|de = 25
-agent-team|en = 25
-agent-team|es = 25
-agent-team|fr = 25
-agent-team|ja = 25
-agent-team|pt = 25
-agent-team|ru = 25
-agent-team|zh = 25
+agent-team|de = 26
+agent-team|en = 26
+agent-team|es = 26
+agent-team|fr = 26
+agent-team|ja = 26
+agent-team|pt = 26
+agent-team|ru = 26
+agent-team|zh = 26
 appCast|de = 9
 appCast|en = 9
 appCast|es = 9
@@ -97,14 +97,14 @@ contextMenu|ja = 2
 contextMenu|pt = 2
 contextMenu|ru = 2
 contextMenu|zh = 2
-conversation|de = 411
-conversation|en = 411
-conversation|es = 411
-conversation|fr = 411
-conversation|ja = 411
-conversation|pt = 411
-conversation|ru = 411
-conversation|zh = 411
+conversation|de = 415
+conversation|en = 415
+conversation|es = 415
+conversation|fr = 415
+conversation|ja = 415
+conversation|pt = 415
+conversation|ru = 415
+conversation|zh = 415
 cordis|de = 51
 cordis|en = 51
 cordis|es = 51
@@ -345,14 +345,14 @@ pluginMarket|ja = 95
 pluginMarket|pt = 95
 pluginMarket|ru = 95
 pluginMarket|zh = 95
-pluginRecommendations|de = 30
-pluginRecommendations|en = 30
-pluginRecommendations|es = 30
-pluginRecommendations|fr = 30
-pluginRecommendations|ja = 30
-pluginRecommendations|pt = 30
-pluginRecommendations|ru = 30
-pluginRecommendations|zh = 30
+pluginRecommendations|de = 27
+pluginRecommendations|en = 27
+pluginRecommendations|es = 27
+pluginRecommendations|fr = 27
+pluginRecommendations|ja = 27
+pluginRecommendations|pt = 27
+pluginRecommendations|ru = 27
+pluginRecommendations|zh = 27
 question|de = 32
 question|en = 32
 question|es = 32
@@ -713,14 +713,14 @@ voice-input|ja = 142
 voice-input|pt = 142
 voice-input|ru = 142
 voice-input|zh = 142
-workspace|de = 149
-workspace|en = 149
-workspace|es = 149
-workspace|fr = 149
-workspace|ja = 149
-workspace|pt = 149
-workspace|ru = 149
-workspace|zh = 149
+workspace|de = 150
+workspace|en = 150
+workspace|es = 150
+workspace|fr = 150
+workspace|ja = 150
+workspace|pt = 150
+workspace|ru = 150
+workspace|zh = 150
 worktreeUi|de = 91
 worktreeUi|en = 91
 worktreeUi|es = 91
@@ -769,9 +769,11 @@ dsh-bash-sandbox: NO locale.register site
 dsh-brand: NO locale.register site
 dsh-chunked-list: NO locale.register site
 dsh-cli-account: NO locale.register site
+dsh-client-commands: NO locale.register site
 dsh-client-connection: NO locale.register site
 dsh-client-file-upload: NO locale.register site
 dsh-client-hmr: NO locale.register site
+dsh-client-input-trigger: NO locale.register site
 dsh-client-modules: NO locale.register site
 dsh-client-product-analytics: NO locale.register site
 dsh-client-resources: NO locale.register site
@@ -945,6 +947,8 @@ dsh-session-projection-cache: NO locale.register site
 dsh-session-query: NO locale.register site
 dsh-session-query-sqlite: NO locale.register site
 dsh-session-reference: NO locale.register site
+dsh-session-search: NO locale.register site
+dsh-session-search-sqlite: NO locale.register site
 dsh-session-stats: NO locale.register site
 dsh-session-store: NO locale.register site
 dsh-session-telemetry: NO locale.register site
@@ -1023,6 +1027,7 @@ dsh-util-code-language: NO locale.register site
 dsh-util-crypto: NO locale.register site
 dsh-util-file-operations: NO locale.register site
 dsh-util-ripgrep: NO locale.register site
+dsh-util-text-detection: NO locale.register site
 dsh-util-text-search: NO locale.register site
 dsh-util-time: NO locale.register site
 dsh-util-values: NO locale.register site

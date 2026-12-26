@@ -108,6 +108,12 @@ for (const [ns, slot] of [...byNs].sort((a: [string, NsSlot], b: [string, NsSlot
 }
 
 writeJson(extractPath('manifest.json'), manifest)
+// Drop namespace snapshots whose upstream namespace disappeared or was renamed, so extract/en/
+// always mirrors the current manifest instead of accumulating retired files.
+const currentFiles = new Set(manifest.map((entry) => entry.file))
+for (const file of fs.readdirSync(enDir)) {
+  if (file.endsWith('.json') && !currentFiles.has(file)) fs.rmSync(extractPath('en', file))
+}
 fs.writeFileSync(extractPath('validation.txt'), (issues.join('\n') || 'no issues') + '\n', 'utf8')
 const totalKeys = manifest.reduce((sum: number, m: NsManifestRow): number => sum + m.keys, 0)
 console.log('namespaces=' + manifest.length + ' keys=' + totalKeys + ' issues=' + issues.length)

@@ -77,7 +77,7 @@
   "form.save": "Lưu",
   "form.cancel": "Hủy",
   "problem.name-invalid": "Chỉ dùng chữ cái, chữ số, - và _, tối đa 32 ký tự.",
-  "problem.name-taken": "Đã tồn tại máy chủ cùng tên, hoặc tên chỉ khác về chữ hoa chữ thường, - hay _.",
+  "problem.name-taken": "Đã tồn tại máy chủ cùng tên, hoặc máy chủ có tên chỉ khác về chữ hoa chữ thường, - hay _.",
   "problem.url-invalid": "Nhập địa chỉ http hoặc https.",
   "problem.command-missing": "Nhập một lệnh.",
   "problem.token-missing": "Nhập một token.",

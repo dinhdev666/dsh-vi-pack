@@ -15,7 +15,7 @@
   "closeDetails": "Đóng chi tiết trang",
   "loading": "Đang kết xuất tài liệu...",
   "failed": "Không thể hiển thị PDF: {message}",
-  "password": "PDF này yêu cầu mật khẩu; bản xem trước được bảo vệ bằng mật khẩu không được hỗ trợ.",
+  "password": "PDF này yêu cầu mật khẩu; không hỗ trợ xem trước tệp được bảo vệ bằng mật khẩu.",
   "workerFailed": "Quá trình kết xuất PDF không thể tiếp tục. Vui lòng thử lại.",
   "unsupported": "Xem trước PDF cần toàn bộ nội dung tệp.",
   "retry": "Thử lại"
