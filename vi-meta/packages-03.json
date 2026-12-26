@@ -50,7 +50,7 @@
     "title": "Thực thi PowerShell trong sandbox"
   },
   "@deepseek-ai/dsh-repeat-tool-reminder": {
-    "title": "Nhắc lặp lệnh gọi công cụ"
+    "title": "Nhắc lệnh gọi công cụ lặp lại"
   },
   "@deepseek-ai/dsh-sandbox-local": {
     "title": "Sandbox tiến trình cục bộ"
@@ -84,7 +84,7 @@
     "title": "Xuất nhật ký phiên"
   },
   "@deepseek-ai/dsh-session-persistence-jsonl": {
-    "title": "Lưu bền nhật ký phiên"
+    "title": "Lưu nhật ký phiên bền vững"
   },
   "@deepseek-ai/dsh-session-projection": {
     "title": "Tổng hợp trạng thái phiên"
@@ -97,6 +97,10 @@
   },
   "@deepseek-ai/dsh-session-reference": {
     "title": "Tham chiếu chéo phiên"
+  },
+  "@deepseek-ai/dsh-session-search-sqlite": {
+    "title": "Tìm kiếm phiên bằng SQLite",
+    "description": "Tìm kiếm lịch sử phiên theo bất kỳ chuỗi con nào trong tiêu đề, lời nhắc, phản hồi, suy nghĩ và hoạt động công cụ."
   },
   "@deepseek-ai/dsh-session-stats": {
     "title": "Thống kê phiên"
@@ -202,7 +206,7 @@
     "title": "Công cụ Bash thường trực"
   },
   "@deepseek-ai/dsh-tool-call-timeout-policy": {
-    "title": "Kiểm soát thời gian chờ công cụ"
+    "title": "Kiểm soát thời gian chờ lệnh gọi công cụ"
   },
   "@deepseek-ai/dsh-tool-cordis": {
     "title": "Công cụ tra cứu API plugin"
@@ -229,7 +233,7 @@
     "title": "Công cụ PowerShell thường trực"
   },
   "@deepseek-ai/dsh-tool-schedule": {
-    "title": "Công cụ tác vụ tự động",
+    "title": "Công cụ lập lịch tác vụ",
     "description": "Tạo, xem, cập nhật và xoá tác vụ tự động."
   },
   "@deepseek-ai/dsh-tool-session-query": {

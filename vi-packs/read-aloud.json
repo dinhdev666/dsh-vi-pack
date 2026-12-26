@@ -8,7 +8,7 @@
   "notice.timeout": "Tổng hợp giọng nói đã hết thời gian chờ. Hãy chọn Đọc to lần nữa để tiếp tục",
   "notice.service-error": "Tổng hợp giọng nói thất bại. Hãy chọn Đọc to lần nữa để tiếp tục",
   "notice.sign-in-required": "Đọc to cần đăng nhập tài khoản DeepSeek hoặc có API key",
-  "notice.api-key-invalid": "API key DeepSeek không hợp lệ. Hãy thay khóa này trong cài đặt mô hình",
+  "notice.api-key-invalid": "Khóa API DeepSeek không hợp lệ. Hãy thay khóa này trong cài đặt mô hình",
   "notice.quota-exceeded": "Số dư DeepSeek của bạn quá thấp để tiếp tục đọc",
   "notice.text-rejected": "Không thể đọc to nội dung này",
   "settings.signInRequired": "Đăng nhập DeepSeek hoặc cấu hình API key để hiện nút Đọc to dưới các phản hồi",

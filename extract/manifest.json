@@ -23,7 +23,7 @@
     "ns": "agent-team",
     "pkg": "dsh-client-ui-agent-team",
     "file": "agent-team.json",
-    "keys": 25,
+    "keys": 26,
     "maxLength": 145,
     "longestKey": "mode.description",
     "multiLineKeys": 0,
@@ -123,11 +123,11 @@
     "ns": "conversation",
     "pkg": "dsh-client-ui-conversation",
     "file": "conversation.json",
-    "keys": 411,
+    "keys": 415,
     "maxLength": 158,
     "longestKey": "error.sessionInUse",
     "multiLineKeys": 0,
-    "placeholderKeys": 66
+    "placeholderKeys": 68
   },
   {
     "ns": "cordis",
@@ -433,7 +433,7 @@
     "ns": "pluginRecommendations",
     "pkg": "dsh-client-ui-plugin-recommendations",
     "file": "pluginRecommendations.json",
-    "keys": 30,
+    "keys": 27,
     "maxLength": 192,
     "longestKey": "builds-blocked",
     "multiLineKeys": 0,
@@ -893,11 +893,11 @@
     "ns": "workspace",
     "pkg": "dsh-client-ui-workspace",
     "file": "workspace.json",
-    "keys": 149,
+    "keys": 150,
     "maxLength": 214,
     "longestKey": "archive.confirm.desc",
     "multiLineKeys": 0,
-    "placeholderKeys": 33
+    "placeholderKeys": 32
   },
   {
     "ns": "worktreeUi",

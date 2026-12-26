@@ -3,7 +3,7 @@
   "desktop.channel.description": "Kênh ổn định phù hợp để dùng hằng ngày. Kênh phát triển cho phép dùng thử sớm các tính năng mới nhưng có thể không ổn định.",
   "desktop.channel.stable": "Ổn định",
   "desktop.channel.develop": "Phát triển",
-  "desktop.channel.nightly": "Hằng đêm",
+  "desktop.channel.nightly": "Bản hằng đêm",
   "desktop.channel.unlock.title": "Chuyển sang cập nhật hằng đêm?",
   "desktop.channel.unlock.description": "Bản dựng hằng đêm chứa các thay đổi chưa được kiểm thử đầy đủ. Chúng có thể gặp sự cố, hoạt động bất thường hoặc khiến phiên và dữ liệu cục bộ không tương thích với các phiên bản khác. Hãy sao lưu dữ liệu quan trọng trước khi chuyển.",
   "desktop.channel.unlock.confirm": "Chuyển sang bản hằng đêm",

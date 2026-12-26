@@ -80,6 +80,9 @@
   "@deepseek-ai/dsh-bash-sandbox": {
     "title": "Thực thi Bash trong sandbox"
   },
+  "@deepseek-ai/dsh-client-commands": {
+    "title": "Định nghĩa dịch vụ lệnh client"
+  },
   "@deepseek-ai/dsh-client-connection": {
     "title": "Kết nối client"
   },
@@ -88,6 +91,9 @@
   },
   "@deepseek-ai/dsh-client-hmr": {
     "title": "Tải lại nóng"
+  },
+  "@deepseek-ai/dsh-client-input-trigger": {
+    "title": "Hệ thống kích hoạt đầu vào"
   },
   "@deepseek-ai/dsh-client-locale": {
     "title": "Ngôn ngữ giao diện"
