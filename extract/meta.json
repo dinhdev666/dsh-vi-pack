@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.4.0-alpha.2",
+  "appVersion": "0.4.0-rc.1",
   "packages": [
     {
       "name": "@deepseek-ai/cordis-plugin-timer",
