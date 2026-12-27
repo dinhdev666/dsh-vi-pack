@@ -192,7 +192,7 @@ hygiene, coverage, CLI, release và các validator.
   xuất hiện nhóm drift mới chưa duyệt.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
-Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-alpha.2** — 91/91 namespace dịch đủ 5.545 khóa;
+Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-rc.1** — 91/91 namespace dịch đủ 5.545 khóa;
 317/317 tiêu đề, 123/123 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
 `tools/validate/meta.ts`, `tools/build/client.ts` và `tools/test/client.ts` đều qua.
 

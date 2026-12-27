@@ -614,7 +614,7 @@
     "pkg": "dsh-client-ui-settings-models",
     "file": "settings.models.json",
     "keys": 193,
-    "maxLength": 756,
+    "maxLength": 752,
     "longestKey": "welcomeBody",
     "multiLineKeys": 1,
     "placeholderKeys": 17
