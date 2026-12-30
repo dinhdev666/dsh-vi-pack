@@ -5,15 +5,9 @@
   "preset.workspaceWrite": "Ghi không gian làm việc",
   "preset.fullAccess": "Truy cập đầy đủ",
   "confirm.title": "Bật truy cập đầy đủ?",
-  "confirm.description": "Truy cập đầy đủ giảm bớt các bước xác nhận và cho phép agent thực hiện trực tiếp nhiều thao tác hơn, gồm cả thao tác nhạy cảm, thay đổi tệp hoặc lệnh bên ngoài. Chỉ dùng khi bạn tin tưởng tác vụ hiện tại.",
+  "confirm.description": "Khi bật Truy cập đầy đủ, mọi lệnh từ mô hình sẽ chạy trực tiếp mà không hỏi xác nhận của bạn, kể cả lệnh nguy hiểm. Hãy bật thận trọng và chắc chắn bạn hiểu hậu quả có thể xảy ra.",
   "confirm.acknowledge": "Tôi hiểu rủi ro và muốn tiếp tục",
+  "confirm.dontRemind": "Lần sau đừng nhắc tôi",
   "confirm.cancel": "Hủy",
-  "confirm.enable": "Bật truy cập đầy đủ",
-  "auto.label": "Tự động xem xét",
-  "auto.badge": "Thử nghiệm",
-  "auto.description": "Chạy không có sandbox sau khi cùng mô hình xem xét thử nghiệm mọi lệnh gọi công cụ gốc và lệnh gọi bên trong PTC.",
-  "auto.confirm.title": "Bật tự động xem xét (thử nghiệm)?",
-  "auto.confirm.description": "Tự động xem xét chạy không có sandbox. Trước mỗi lệnh gọi công cụ gốc và lệnh gọi bên trong PTC, cùng mô hình với agent hiện tại sẽ xem xét có cho phép hay không; với mỗi lệnh gọi mà nó từ chối, bạn phê duyệt hoặc từ chối. Tính năng này đang thử nghiệm, có thể cho phép hoặc từ chối nhầm và dùng thêm token.",
-  "auto.confirm.acknowledge": "Tôi hiểu những rủi ro này và muốn tiếp tục",
-  "auto.confirm.enable": "Bật tự động xem xét"
+  "confirm.enable": "Bật truy cập đầy đủ"
 }

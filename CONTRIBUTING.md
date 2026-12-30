@@ -92,15 +92,16 @@ without failing, which is useful while translating a batch.
 ### Translating approval prompts (Host copy)
 
 The approval card shows a reason the Host builds and sends with the permission request — a sandbox
-escalation ("Allow this operation with danger-full-access permissions: …") or an auto-review denial
-("Auto review denied this call: …"). Those arrive as `en`/`zh` maps with no locale key, so they live
-in `vi-meta/host-text.json`, keyed by the English wording and mirrored against
-`extract/host-text.json`:
+escalation ("Allow this operation with danger-full-access permissions: …") or an Auto permission
+prompt ("Auto authorization couldn't run for this tool call: …"). Those arrive as Host language maps
+with no `vi` key, so they live in `vi-meta/host-text.json`, keyed by the English wording and
+mirrored against `extract/host-text.json`:
 
 1. Re-run `node tools/extract/host-text.ts` to refresh `extract/host-text.json` from the installed
    build, and diff it before adding entries.
-2. One key per English wording, `{mode}`, `{justification}`, `{reason}` placeholders unchanged; the
-   translated frame may reorder them, but the placeholder names must match.
+2. One key per English wording, placeholders such as `{mode}`, `{justification}`, `{reason}`,
+   `{count}` and `{cause}` unchanged; the translated frame may reorder them, but the placeholder
+   names must match.
 3. Permission modes and reviewer reasons are kept verbatim — translate the frame, not the value.
 
 `tools/validate/meta.ts` and `tools/build/client.ts` run the same coverage checks on this file as on the

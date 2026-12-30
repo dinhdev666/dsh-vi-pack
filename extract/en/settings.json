@@ -61,7 +61,7 @@
   "general.currentVersion": "Current version: {version}",
   "developerTools.title": "Show coding view",
   "developerTools.error": "Could not save. Please try again.",
-  "developerTools.description": "Shows trajectory, code diffs, and all Agent presets",
+  "developerTools.description": "Shows trajectory and code diffs",
   "connection.error": "Disconnected",
   "connection.connecting": "Reconnecting",
   "connection.connected": "Connected",

@@ -11,7 +11,6 @@
   "wrap.disable": "Turn off line wrap",
   "wrap.aria": "Line wrap",
   "openWith": "Open with",
-  "viewer.text": "Plain text",
   "resourceUnavailable": "The file resource service is unavailable.",
   "rendererUnavailable": "The {name} preview is unavailable.",
   "unsupportedFile": "Preview is not available for this file type yet.",

@@ -4,12 +4,12 @@ Gói ngôn ngữ tiếng Việt cho **DeepSeek Harness (DSH)**: thêm `Tiếng V
 **Settings → General → Language** và dịch giao diện bằng bộ từ điển phủ toàn bộ namespace locale
 mà Harness phát hành.
 
-- **91 namespace, 5.545 khóa** trên 77 gói client của DSH.
-- **317 tiêu đề và 123 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
+- **92 namespace, 5.638 khóa** trên 78 gói client của DSH.
+- **319 tiêu đề và 126 mô tả gói** đã dịch cho danh sách plugin: **Plugin Manager** (kể cả mục
   *More* của các gói chưa cài) và **Settings → Plugins → Built-in plugins**. Phần chữ này do Host
   dựng từ `locale/en.json` của từng gói nên không nằm trong namespace nào; gói ngôn ngữ bổ sung bản
   dịch trong `vi-meta/` và phủ lên `ctx.locale.resolveText`.
-- **3 lời nhắc phê duyệt** (nâng quyền sandbox và Tự động xem xét từ chối lệnh gọi) cũng đã dịch: đây
+- **4 lời nhắc phê duyệt** (nâng quyền sandbox, kể cả theo host/thư mục, và ủy quyền tự động không chạy được) cũng đã dịch: đây
   là chữ do Host gửi kèm yêu cầu phê duyệt dưới dạng `en`/`zh`, nên bản dịch nằm trong
   `vi-meta/host-text.json` và được phủ qua cùng entry point đó.
 - **Fallback `en`**: khóa nào chưa dịch sẽ hiển thị tiếng Anh, giao diện không bao giờ lộ khóa thô.
@@ -23,7 +23,7 @@ mà Harness phát hành.
 |---|---|
 | `extract/` | Dữ liệu trích xuất từ DSH chỉ dùng cho pipeline: `en/<namespace>.json` (nguồn chuẩn), `manifest.json`, `meta.json` (tên/mô tả gói), `host-text.json` (lời nhắc phê duyệt), `dicts-v2.json`, `summary-v2.txt`, `validation.txt` |
 | `extract/reference/` | Bản dump bundle gốc của DSH để tham chiếu khi bảo trì (`README.md` của thư mục này giải thích nguồn gốc); không sinh tự động, không script nào đọc |
-| `vi-packs/` | **Bản dịch tiếng Việt** — 91 tệp JSON cùng tên, cùng thứ tự khóa với `extract/en/` |
+| `vi-packs/` | **Bản dịch tiếng Việt** — 92 tệp JSON cùng tên, cùng thứ tự khóa với `extract/en/` |
 | `vi-meta/` | **Bản dịch phần chữ Host không đi qua namespace** — `packages-*.json` (tên/mô tả gói, khóa theo tên gói, đối chiếu `extract/meta.json`) và `host-text.json` (lời nhắc phê duyệt, khóa theo câu tiếng Anh, đối chiếu `extract/host-text.json`) |
 | `plugin/` | Plugin đóng gói để cài vào DSH: `client.js`, `client.data.<revision>.js` (chunk dữ liệu dịch) và `index.js` (sinh tự động), `cordis.patch.yml`, `locale/*.json`, `icon.svg` |
 | `src/` | **Nguồn TypeScript của bundle** — `client.ts` (nửa browser), `index.ts` (nửa Host), `types.d.ts` (khai báo kiểu dùng chung); `tsc` biên dịch ra `.tmp/dist/` rồi `tools/build/client.ts` ghi ba artifact vào `plugin/` |
@@ -140,9 +140,9 @@ phát artifact của bundle.
 Các lệnh dùng hằng ngày (chạy từ thư mục gốc repo):
 
 ```bash
-node tools/validate/vi.ts                       # toàn bộ 91 namespace
+node tools/validate/vi.ts                       # toàn bộ 92 namespace
 node tools/validate/vi.ts chat conversation     # chỉ định namespace
-node tools/validate/meta.ts                     # toàn bộ 317 tiêu đề, 123 mô tả gói, 3 lời nhắc phê duyệt
+node tools/validate/meta.ts                     # toàn bộ 319 tiêu đề, 126 mô tả gói, 4 lời nhắc phê duyệt
 node tools/validate/meta.ts --partial           # báo phần còn thiếu, không tính là lỗi
 node tools/validate/manifest.ts                 # hai manifest, exports, files và locale vẫn mô tả đúng một gói
 node tools/validate/json.ts                     # định dạng JSON chuẩn, LF, newline cuối, không khóa trùng
@@ -192,8 +192,8 @@ hygiene, coverage, CLI, release và các validator.
   xuất hiện nhóm drift mới chưa duyệt.
 - Quy tắc chi tiết và glossary nằm trong [GUIDE.md](GUIDE.md).
 
-Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-rc.1** — 91/91 namespace dịch đủ 5.545 khóa;
-317/317 tiêu đề, 123/123 mô tả gói và 3/3 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
+Trạng thái hiện tại: đối chiếu với **DSH 0.4.1-alpha.1** — 92/92 namespace dịch đủ 5.638 khóa;
+319/319 tiêu đề, 126/126 mô tả gói và 4/4 lời nhắc phê duyệt đã dịch; `tools/validate/vi.ts`,
 `tools/validate/meta.ts`, `tools/build/client.ts` và `tools/test/client.ts` đều qua.
 
 ## Ghi chú
@@ -211,7 +211,7 @@ Trạng thái hiện tại: đối chiếu với **DSH 0.4.0-rc.1** — 91/91 na
   (ví dụ `SyntaxError: Identifier 'DATA_CHUNK' has already been declared`) hoặc rò sang bundle khác.
   Vì vậy không bỏ lớp bọc này và không thêm khai báo top-level vào artifact client.
 - Dữ liệu dịch nằm trong **chunk riêng** `plugin/client.data.<revision>.js` chứ không nằm trong
-  `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 91 namespace và được nạp qua
+  `client.js`: `client.js` chỉ giữ mã nguồn, còn chunk mang toàn bộ 92 namespace và được nạp qua
   `require.async` khi bundle khởi động. Tên chunk mang **revision nội dung** (SHA-1 rút gọn của JSON)
   nên đổi dữ liệu là đổi tên file, tránh việc trình duyệt dùng lại bản cũ trong cache; build tự xoá
   revision trước đó. Nếu chunk không nạp được, gói vẫn chạy: ngôn ngữ `vi` vẫn được đăng ký và mọi

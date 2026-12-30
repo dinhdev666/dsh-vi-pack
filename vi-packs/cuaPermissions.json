@@ -6,7 +6,7 @@
   "failedDisable": "Không thể tắt",
   "intro": "Tự động hóa thao tác trong các ứng dụng bạn chọn, thường chạy nền mà không cần đưa ứng dụng lên trước. {caution}",
   "introCaution": "Hãy chắc chắn ứng dụng cho phép tự động hóa và thận trọng khi dùng.",
-  "ptcRecommendation": "Nên dùng chế độ PTC để agent có thể thao tác ứng dụng và gọi các công cụ khác trong cùng một chương trình. Bạn có thể đặt làm mặc định trong Cài đặt → Preset agent.",
+  "agentModeRecommendation": "Chúng tôi khuyên dùng Chế độ Agent cho các tác vụ vừa dùng ứng dụng bạn cho phép vừa dùng công cụ khác. Bạn có thể đặt nó làm mặc định trong Cài đặt → Chế độ phiên.",
   "providerLookupFailed": "Không xác định được nhà cung cấp điều khiển máy tính: {message}",
   "approvalRisks": "Rủi ro",
   "approvalRiskTitle": "Rủi ro khi điều khiển máy tính",

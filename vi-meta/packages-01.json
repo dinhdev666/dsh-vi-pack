@@ -118,7 +118,8 @@
     "description": "Hiển thị thẻ hành động tuỳ chọn bên dưới câu trả lời, với các điều khiển riêng của từng thí nghiệm."
   },
   "@deepseek-ai/dsh-client-ui-agent-preset": {
-    "title": "Giao diện preset agent"
+    "title": "Chế độ phiên",
+    "description": "Chọn chế độ cho tác vụ mới và xem xét công cụ cùng cấu hình của từng chế độ."
   },
   "@deepseek-ai/dsh-client-ui-agent-team": {
     "title": "Bảng tác vụ",

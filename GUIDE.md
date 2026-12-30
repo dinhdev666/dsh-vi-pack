@@ -194,7 +194,7 @@ Terminology settled during the final polish pass, applied across every pack:
 
 | English | Final Vietnamese | Note |
 |---|---|---|
-| Preset | preset | Loanword kept (e.g. "preset agent"); do not switch to "cấu hình sẵn". |
+| Preset | preset | Loanword kept; do not switch to "cấu hình sẵn". |
 | Registry (npm) | Kho npm | Same wording in Plugin Manager and Plugin Market. |
 | Mirror | Nguồn gương | e.g. "Nguồn gương Trung Quốc đại lục". |
 | Repository (git) | Kho lưu trữ | |
@@ -206,7 +206,9 @@ Terminology settled during the final polish pass, applied across every pack:
 | Team / team member / team task | nhóm / thành viên nhóm / tác vụ nhóm | Matches `agent-team.json` and the team tool titles in `conversation.json`. |
 | Badge | huy hiệu | `“powered by dsh”` inside the badge text stays English. |
 | Worktree | worktree | Loanword, like `terminal`. |
-| Auto review (permission mode) | Tự động xem xét | Matches `permission.access.json` `auto.label`. |
+| Auto mode / Auto permission mode | chế độ Tự động / Chế độ quyền Tự động | Matches `autoReview.json` `auto.label` and the package title. |
+| Auto authorization | ủy quyền tự động | Host prompt and tool-status wording. |
+| Session mode(s) / Agent Mode / Legacy mode | chế độ phiên / Chế độ Agent / Chế độ cũ | Matches `settings.agentPreset.json` after the mode rename. |
 | Installed-package text | `vi-meta/` | Titles/descriptions resolve by English wording, not by package name. |
 | Approval prompt (Host copy) | `vi-meta/host-text.json` | Same mechanism as package text: the Host wording is the key. |
 

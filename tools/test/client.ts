@@ -286,14 +286,18 @@ assertOk(
   Object.values(hostText).every((value) => typeof value === 'string' && value.trim() !== ''),
   'every host text is a non-empty string',
 )
+const autoHostText = "Auto authorization couldn't run for this tool call: model offline. Allow runs it without review. To fix this, choose another review model in Plugins → Auto permission mode, or switch to another permission mode."
+const autoHostVietnamese = 'Ủy quyền tự động không thể chạy cho lệnh gọi công cụ này: model offline. Nếu cho phép, lệnh gọi sẽ chạy mà không cần xem xét. Để khắc phục, hãy chọn mô hình xem xét khác trong Plugin → Chế độ quyền Tự động, hoặc chuyển sang chế độ quyền khác.'
 assertOk(
-  locale.resolveText({ en: 'Auto review denied this call.' }) === 'Tự động xem xét đã từ chối lệnh gọi này.',
-  'an exact host text resolves to Vietnamese',
+  locale.resolveText({ en: autoHostText }) === autoHostVietnamese,
+  'a singular host template resolves to Vietnamese',
 )
 assertOk(
-  locale.resolveText({ en: 'Auto review denied this call: the file looks stale' }) ===
-    'Tự động xem xét đã từ chối lệnh gọi này: the file looks stale',
-  'a host template keeps the reason wording',
+  locale.resolveText({
+    en: "Auto authorization couldn't run for these 3 tool calls: model offline. Allow runs them without review. To fix this, choose another review model in Plugins → Auto permission mode, or switch to another permission mode.",
+  }) ===
+    'Ủy quyền tự động không thể chạy cho 3 lệnh gọi công cụ này: model offline. Nếu cho phép, các lệnh gọi sẽ chạy mà không cần xem xét. Để khắc phục, hãy chọn mô hình xem xét khác trong Plugin → Chế độ quyền Tự động, hoặc chuyển sang chế độ quyền khác.',
+  'a plural host template keeps the call count',
 )
 assertOk(
   locale.resolveText({ en: 'Allow this operation with danger-full-access permissions: run (npm test) & exit [0] now.' }) ===
@@ -304,6 +308,11 @@ assertOk(
   locale.resolveText({ en: 'Allow this operation with workspace-write permissions: A\nB' }) ===
     'Cho phép thao tác này với quyền workspace-write: A\nB',
   'a sandbox prompt keeps newlines in the justification',
+)
+assertOk(
+  locale.resolveText({ en: 'Allow this operation on build-host in /srv/app with danger-full-access permissions: run tests' }) ===
+    'Cho phép thao tác này trên build-host trong /srv/app với quyền danger-full-access: run tests',
+  'a sandbox prompt names the host and directory',
 )
 assertOk(
   locale.resolveText({ en: 'Some other refusal reason', zh: '其他拒绝原因' }) === 'Some other refusal reason',
@@ -329,7 +338,7 @@ for (const dispose of effects) dispose()
 assertOk(!catalog.has('vi'), 'language removed after disposal')
 assertOk(locale.resolveText({ en: firstTitle }) === firstTitle, 'package text overlay removed after disposal')
 assertOk(
-  locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+  locale.resolveText({ en: autoHostText }) === autoHostText,
   'host text overlay removed after disposal',
 )
 assertOk(dicts.size === built.length, 'namespace maps retained, locale entries removed')
@@ -356,7 +365,7 @@ assertOk(fallback.catalog.has('vi'), 'the language is still registered')
 assertOk(fallback.registered.length === 0, 'no dictionary is registered without the chunk')
 assertOk(fallback.effects.length === 1, 'only the language effect is created')
 assertOk(fallbackWarnings.length === 1, 'the failure is reported once')
-assertOk(fallback.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.', 'text falls back to English')
+assertOk(fallback.locale.resolveText({ en: autoHostText }) === autoHostText, 'text falls back to English')
 
 section('chunk validation fallback')
 const malformedPayloads: [string, unknown][] = [
@@ -391,7 +400,7 @@ for (const [label, payload] of malformedPayloads) {
   assertOk(invalid.effects.length === 1, `${label}: only the language effect is created`)
   if (malformedIndex === 1) {
     assertOk(
-      invalid.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+      invalid.locale.resolveText({ en: autoHostText }) === autoHostText,
       `${label}: text falls back to English`,
     )
   }
@@ -424,7 +433,7 @@ assertOk(
   'a host template may reorder placeholders',
 )
 assertOk(
-  resilient.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Tự động xem xét đã từ chối lệnh gọi này.',
+  resilient.locale.resolveText({ en: autoHostText }) === autoHostVietnamese,
   'valid host templates still work beside a skipped one',
 )
 
@@ -458,7 +467,7 @@ assertOk(nestedStub.locale.resolveText === secondWrapper, 'disposing does not ov
 assertOk(nestedStub.locale.resolveText({ en: nestedTitle }) === nestedTitle, 'a later wrapper delegates past a disposed overlay')
 assertOk(secondCalls === 1, 'the later wrapper remains callable')
 assertOk(
-  nestedStub.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+  nestedStub.locale.resolveText({ en: autoHostText }) === autoHostText,
   'host overlay is inactive after disposal',
 )
 
@@ -497,7 +506,7 @@ assertOk(disposedStub.catalog.has('vi'), 'a disposed load keeps the language reg
 assertOk(disposedStub.registered.length === 0, 'a disposed load registers no dictionaries')
 assertOk(disposedStub.effects.length === 1, 'a disposed load creates only the language effect')
 assertOk(
-  disposedStub.locale.resolveText({ en: 'Auto review denied this call.' }) === 'Auto review denied this call.',
+  disposedStub.locale.resolveText({ en: autoHostText }) === autoHostText,
   'a disposed load installs no overlay',
 )
 

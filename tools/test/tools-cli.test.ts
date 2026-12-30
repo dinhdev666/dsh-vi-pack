@@ -101,7 +101,7 @@ test('build refuses invalid Host placeholders and leaves artifacts untouched', (
   try {
     const hostFile = path.join(dir, 'vi-meta/host-text.json')
     const host = JSON.parse(fs.readFileSync(hostFile, 'utf8')) as Record<string, string>
-    host['Auto review denied this call: {reason}'] = 'Từ động xem xét đã từ chối lệnh gọi này.'
+    host['Allow this operation with {mode} permissions: {justification}'] = 'Cho phép thao tác này với quyền {mode}: {reason}'
     fs.writeFileSync(hostFile, JSON.stringify(host, null, 2) + '\n', 'utf8')
     const before = fs.readFileSync(path.join(dir, 'plugin/client.js'), 'utf8')
     const chunkBefore = fs.readdirSync(path.join(dir, 'plugin')).filter((name) => name.startsWith('client.data.'))

@@ -50,14 +50,24 @@
     "placeholderKeys": 2
   },
   {
+    "ns": "autoReview",
+    "pkg": "dsh-experimental-auto-review",
+    "file": "autoReview.json",
+    "keys": 31,
+    "maxLength": 280,
+    "longestKey": "auto.confirm.description",
+    "multiLineKeys": 0,
+    "placeholderKeys": 2
+  },
+  {
     "ns": "chat",
     "pkg": "dsh-client-ui-chat",
     "file": "chat.json",
-    "keys": 222,
+    "keys": 277,
     "maxLength": 209,
     "longestKey": "message.failure.interrupted",
     "multiLineKeys": 0,
-    "placeholderKeys": 49
+    "placeholderKeys": 51
   },
   {
     "ns": "codeViewer",
@@ -123,11 +133,11 @@
     "ns": "conversation",
     "pkg": "dsh-client-ui-conversation",
     "file": "conversation.json",
-    "keys": 415,
+    "keys": 419,
     "maxLength": 158,
     "longestKey": "error.sessionInUse",
     "multiLineKeys": 0,
-    "placeholderKeys": 68
+    "placeholderKeys": 71
   },
   {
     "ns": "cordis",
@@ -393,9 +403,9 @@
     "ns": "permission.access",
     "pkg": "dsh-client-ui-permission-presets",
     "file": "permission.access.json",
-    "keys": 17,
-    "maxLength": 286,
-    "longestKey": "auto.confirm.description",
+    "keys": 11,
+    "maxLength": 207,
+    "longestKey": "confirm.description",
     "multiLineKeys": 0,
     "placeholderKeys": 1
   },
@@ -593,10 +603,10 @@
     "ns": "settings.agentPreset",
     "pkg": "dsh-client-ui-agent-preset",
     "file": "settings.agentPreset.json",
-    "keys": 56,
-    "maxLength": 933,
-    "longestKey": "guideCordisUsage",
-    "multiLineKeys": 10,
+    "keys": 58,
+    "maxLength": 788,
+    "longestKey": "guideAgentUsage",
+    "multiLineKeys": 6,
     "placeholderKeys": 2
   },
   {
@@ -624,7 +634,7 @@
     "pkg": "dsh-client-ui-permission-presets",
     "file": "settings.permission.json",
     "keys": 12,
-    "maxLength": 203,
+    "maxLength": 222,
     "longestKey": "confirm.description",
     "multiLineKeys": 0,
     "placeholderKeys": 0
@@ -653,7 +663,7 @@
     "ns": "settings.subagent",
     "pkg": "dsh-client-ui-settings-subagent",
     "file": "settings.subagent.json",
-    "keys": 38,
+    "keys": 40,
     "maxLength": 167,
     "longestKey": "subagentModelSelectionChoose",
     "multiLineKeys": 0,
@@ -723,9 +733,9 @@
     "ns": "sidebarCodePreview",
     "pkg": "dsh-client-ui-sidebar-documentpreview",
     "file": "sidebarCodePreview.json",
-    "keys": 1,
-    "maxLength": 4,
-    "longestKey": "title",
+    "keys": 2,
+    "maxLength": 30,
+    "longestKey": "failed",
     "multiLineKeys": 0,
     "placeholderKeys": 0
   },
@@ -733,7 +743,7 @@
     "ns": "sidebarDocumentPreview",
     "pkg": "dsh-client-ui-sidebar-documentpreview",
     "file": "sidebarDocumentPreview.json",
-    "keys": 22,
+    "keys": 21,
     "maxLength": 55,
     "longestKey": "error.tooLarge",
     "multiLineKeys": 0,
@@ -873,7 +883,7 @@
     "ns": "trajectory",
     "pkg": "dsh-client-ui-trajectory",
     "file": "trajectory.json",
-    "keys": 209,
+    "keys": 210,
     "maxLength": 149,
     "longestKey": "record.effectivePromptNote",
     "multiLineKeys": 0,
@@ -893,7 +903,7 @@
     "ns": "workspace",
     "pkg": "dsh-client-ui-workspace",
     "file": "workspace.json",
-    "keys": 150,
+    "keys": 154,
     "maxLength": 214,
     "longestKey": "archive.confirm.desc",
     "multiLineKeys": 0,

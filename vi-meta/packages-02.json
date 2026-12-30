@@ -35,8 +35,8 @@
     "description": "Cung cấp khả năng chuyển giọng nói thành văn bản cho client trên trình duyệt."
   },
   "@deepseek-ai/dsh-experimental-auto-review": {
-    "title": "Tự động xem xét uỷ quyền",
-    "description": "Thêm chế độ truy cập Tự động xem xét: trước mỗi lệnh gọi công cụ, một mô hình đối chiếu với yêu cầu của bạn, chạy các lệnh gọi được phép ngay và giữ các lệnh bị từ chối để bạn phê duyệt."
+    "title": "Chế độ quyền Tự động",
+    "description": "Thêm chế độ Tự động, dùng mô hình để tự động đánh giá xem hành động của agent có nguy hiểm không trước khi chúng chạy."
   },
   "@deepseek-ai/dsh-experimental-badge-skill-bundle": {
     "title": "Kỹ năng huy hiệu DSH",
