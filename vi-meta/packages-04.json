@@ -81,6 +81,10 @@
     "title": "Máy chủ MCP điều khiển máy tính",
     "description": "Cung cấp điều khiển máy tính cho Codex, Claude Code và các máy khách MCP khác qua profile cua-mcp: cua_run_code chạy chương trình thường trú trên ứng dụng máy tính, cua_reset xoá chúng."
   },
+  "@deepseek-ai/dsh-deepseek-account-notifications": {
+    "title": "Dịch vụ thông báo tài khoản",
+    "description": "Đọc thông báo của tài khoản DeepSeek đang đăng nhập và báo cáo cách người dùng xử lý chúng."
+  },
   "@deepseek-ai/dsh-deepseek-auth": {
     "title": "Xác thực yêu cầu DeepSeek"
   },
@@ -180,6 +184,10 @@
   "@deepseek-ai/dsh-timeline": {
     "title": "Dòng thời gian",
     "description": "Thay thế Todo trong các phiên chạy dài. Agent luôn cập nhật cây tác vụ. Theo dõi tiến độ bằng thanh tiến trình trực tiếp và báo cáo định kỳ."
+  },
+  "@deepseek-ai/dsh-tool-cua": {
+    "title": "Công cụ điều khiển máy tính",
+    "description": "Cho phép preset này quan sát và thao tác các ứng dụng đã được cho phép."
   },
   "@deepseek-ai/dsh-tool-document": {
     "title": "Công cụ Office",

@@ -1,5 +1,6 @@
 {
-  "Auto review denied this call.": "Tự động xem xét đã từ chối lệnh gọi này.",
-  "Auto review denied this call: {reason}": "Tự động xem xét đã từ chối lệnh gọi này: {reason}",
+  "Auto authorization couldn't run for these {count} tool calls: {cause}. Allow runs them without review. To fix this, choose another review model in Plugins → Auto permission mode, or switch to another permission mode.": "Ủy quyền tự động không thể chạy cho {count} lệnh gọi công cụ này: {cause}. Nếu cho phép, các lệnh gọi sẽ chạy mà không cần xem xét. Để khắc phục, hãy chọn mô hình xem xét khác trong Plugin → Chế độ quyền Tự động, hoặc chuyển sang chế độ quyền khác.",
+  "Auto authorization couldn't run for this tool call: {cause}. Allow runs it without review. To fix this, choose another review model in Plugins → Auto permission mode, or switch to another permission mode.": "Ủy quyền tự động không thể chạy cho lệnh gọi công cụ này: {cause}. Nếu cho phép, lệnh gọi sẽ chạy mà không cần xem xét. Để khắc phục, hãy chọn mô hình xem xét khác trong Plugin → Chế độ quyền Tự động, hoặc chuyển sang chế độ quyền khác.",
+  "Allow this operation on {host} in {directory} with {mode} permissions: {justification}": "Cho phép thao tác này trên {host} trong {directory} với quyền {mode}: {justification}",
   "Allow this operation with {mode} permissions: {justification}": "Cho phép thao tác này với quyền {mode}: {justification}"
 }

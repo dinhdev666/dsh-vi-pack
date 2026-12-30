@@ -9,16 +9,19 @@
       "params": ["mode", "justification"]
     },
     {
-      "pkg": "dsh-experimental-auto-review",
+      "pkg": "dsh-sandbox",
+      "requires": "escalationDisplayReason",
       "property": "displayReason",
-      "regex": "denied:\\s*\"([^\"]*Auto review denied[^\"]*)\"",
-      "params": []
+      "regex": "escalationIn:\\s*\\(mode,\\s*host,\\s*directory,\\s*justification\\)\\s*=>\\s*`([^`]+)`",
+      "params": ["mode", "host", "directory", "justification"]
     },
     {
       "pkg": "dsh-experimental-auto-review",
+      "requires": "failurePrompt",
       "property": "displayReason",
-      "regex": "deniedWithReason:\\s*\\(reason\\)\\s*=>\\s*`([^`]+)`",
-      "params": ["reason"]
+      "regex": "const en = \\(count, cause\\) => `([\\s\\S]*?)`;\\n/\\*\\*\\n\\* Chinese prompt",
+      "params": ["count", "cause"],
+      "pluralParam": "count"
     }
   ]
 }

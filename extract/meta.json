@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.4.0-rc.1",
+  "appVersion": "0.4.1-alpha.1",
   "packages": [
     {
       "name": "@deepseek-ai/cordis-plugin-timer",
@@ -338,8 +338,12 @@
     {
       "name": "@deepseek-ai/dsh-client-ui-agent-preset",
       "title": {
-        "en": "ui-agent-preset",
-        "zh": "Agent 预设界面"
+        "en": "Session modes",
+        "zh": "会话模式"
+      },
+      "description": {
+        "en": "Choose a mode for new tasks and inspect each mode’s tools and configuration.",
+        "zh": "切换会话模式、选择新任务默认模式、查看模式配置。"
       }
     },
     {
@@ -1077,6 +1081,17 @@
       }
     },
     {
+      "name": "@deepseek-ai/dsh-deepseek-account-notifications",
+      "title": {
+        "en": "Account notification service",
+        "zh": "账号通知服务"
+      },
+      "description": {
+        "en": "Reads the notifications of the signed-in DeepSeek account and reports how the user handled them.",
+        "zh": "读取当前登录的 DeepSeek 账号的通知，并上报用户对通知的操作。"
+      }
+    },
+    {
       "name": "@deepseek-ai/dsh-deepseek-auth",
       "title": {
         "en": "DeepSeek request authentication",
@@ -1181,12 +1196,12 @@
     {
       "name": "@deepseek-ai/dsh-experimental-auto-review",
       "title": {
-        "en": "Auto authorization review",
-        "zh": "自动授权审查"
+        "en": "Auto permission mode",
+        "zh": "自动权限模式"
       },
       "description": {
-        "en": "Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval.",
-        "zh": "提供“自动审查”访问模式：每次工具调用前，由模型对照你的要求检查，获准的调用立即运行，被拒绝的调用等你审批。"
+        "en": "Adds Auto mode, which uses a model to automatically judge whether the agent’s actions are dangerous before they run.",
+        "zh": "提供自动模式，在操作执行前由模型自动判断是否危险。"
       }
     },
     {
@@ -2388,6 +2403,17 @@
       "title": {
         "en": "tool-cordis",
         "zh": "插件 API 查询工具"
+      }
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-cua",
+      "title": {
+        "en": "Computer use tools",
+        "zh": "电脑操作工具"
+      },
+      "description": {
+        "en": "Let this preset observe and operate authorized applications.",
+        "zh": "允许此预设查看和操作已授权的应用。"
       }
     },
     {

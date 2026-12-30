@@ -173,6 +173,7 @@
   "details.error": "Lỗi",
   "details.lastAttemptError": "Lỗi lần thử cuối",
   "details.failure.auth": "Khóa API không hợp lệ",
+  "details.failure.accountTokenInvalid": "Phiên đăng nhập DeepSeek của bạn đã hết hạn",
   "details.retry": "Thử lại",
   "details.retryDelay": "Độ trễ thử lại",
   "details.result": "Kết quả",

@@ -22,6 +22,7 @@ interface SpecialTemplateRule {
   property: string
   regex: string
   params: string[]
+  pluralParam?: string
 }
 
 interface HostTextConfig {
@@ -66,7 +67,8 @@ const specialRules: SpecialTemplateRule[] = rawConfig.specialTemplates.map((rule
     typeof rule.property !== 'string' ||
     typeof rule.regex !== 'string' ||
     !Array.isArray(rule.params) ||
-    rule.params.some((param) => typeof param !== 'string')
+    rule.params.some((param) => typeof param !== 'string') ||
+    (rule.pluralParam !== undefined && typeof rule.pluralParam !== 'string')
   ) {
     console.error(`${configFile}: specialTemplates[${index}] is invalid`)
     process.exit(1)
@@ -81,6 +83,99 @@ const entries: HostTextEntry[] = []
 const seen = new Set<string>()
 const packagesSeen = new Set<string>()
 const matchedRules = new Set<number>()
+
+/** Index after a quoted JS string or template literal starting at `start`. */
+function skipQuoted(text: string, start: number): number {
+  const quote = text[start]
+  let i = start + 1
+  while (i < text.length) {
+    if (text[i] === '\\') {
+      i += 2
+      continue
+    }
+    if (text[i] === quote) return i + 1
+    i++
+  }
+  return text.length
+}
+
+/** Find the colon separating the branches of a top-level ternary. */
+function ternaryColon(text: string): number {
+  let depth = 0
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    if (c === '"' || c === "'" || c === '`') {
+      i = skipQuoted(text, i)
+      continue
+    }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') depth--
+    else if (c === ':' && depth === 0) return i
+    i++
+  }
+  return -1
+}
+
+/** Strip quotes from a literal ternary branch, or undefined for a non-literal. */
+function branchLiteral(branch: string): string | undefined {
+  const trimmed = branch.trim()
+  if (trimmed.length >= 2 && (trimmed[0] === '"' || trimmed[0] === "'" || trimmed[0] === '`')) {
+    const quote = trimmed[0]
+    if (trimmed[trimmed.length - 1] !== quote) return undefined
+    return trimmed.slice(1, -1)
+  }
+  return undefined
+}
+
+/**
+ * Expand a captured JavaScript template body into Host templates.
+ *
+ * `${param}` becomes `{param}`. A rule with `pluralParam` turns
+ * `${param === 1 ? "one" : "many"}` into singular and plural templates.
+ */
+function expandTemplate(raw: string, rule: SpecialTemplateRule): string[] {
+  const expand = (text: string, singular: boolean): string => {
+    let out = ''
+    let i = 0
+    while (i < text.length) {
+      if (text[i] !== '$' || text[i + 1] !== '{') {
+        out += text[i]
+        i++
+        continue
+      }
+      let depth = 1
+      let j = i + 2
+      while (j < text.length && depth > 0) {
+        const c = text[j]
+        if (c === '"' || c === "'" || c === '`') {
+          j = skipQuoted(text, j)
+          continue
+        }
+        if (c === '{') depth++
+        else if (c === '}') depth--
+        if (depth > 0) j++
+      }
+      const expression = text.slice(i + 2, j).trim()
+      const direct = /^([A-Za-z_$][\w$]*)$/.exec(expression)
+      if (direct && rule.params.includes(direct[1])) {
+        out += `{${direct[1]}}`
+      } else if (rule.pluralParam !== undefined) {
+        const condition = new RegExp(`^${rule.pluralParam}\\s*===\\s*1\\s*\\?([\\s\\S]+)$`).exec(expression)
+        const colon = condition ? ternaryColon(condition[1]) : -1
+        const branch = condition && colon >= 0
+          ? branchLiteral(singular ? condition[1].slice(0, colon) : condition[1].slice(colon + 1))
+          : undefined
+        out += branch === undefined ? `\${${expression}}` : expand(branch, singular)
+      } else {
+        out += `\${${expression}}`
+      }
+      i = j + 1
+    }
+    return out
+  }
+  return rule.pluralParam === undefined ? [expand(raw, true)] : [expand(raw, true), expand(raw, false)]
+}
 
 function pushEntry(pkg: string, file: string, property: string, template: string, params: string[] = []): boolean {
   if (typeof template !== 'string' || template.trim() === '') return false
@@ -98,9 +193,12 @@ function extractSpecialTemplates(text: string, pkg: string, file: string): void 
     if (rule.requires && !text.includes(rule.requires)) continue
     const match = new RegExp(rule.regex).exec(text)
     if (!match) continue
-    let template = match[1]
-    for (const param of rule.params) template = template.split(`\${${param}}`).join(`{${param}}`)
-    if (pushEntry(pkg, file, rule.property, template, rule.params)) matchedRules.add(index)
+    let matched = false
+    for (const template of expandTemplate(match[1], rule)) {
+      const params = [...new Set([...template.matchAll(/\{([A-Za-z_$][\w$]*)\}/g)].map((m) => m[1]))]
+      if (pushEntry(pkg, file, rule.property, template, params)) matched = true
+    }
+    if (matched) matchedRules.add(index)
   }
 }
 

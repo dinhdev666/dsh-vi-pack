@@ -27,6 +27,8 @@
   "subagentModelSelectionToggle": "Cho phép agent chọn mô hình cho agent con",
   "subagentModelSelectionChoose": "Khi bật, agent có thể chọn nhà cung cấp, mô hình và mức suy luận cho từng agent con trong số các mô hình được cấp phép bên dưới. Thay đổi có hiệu lực ngay với mọi phiên.",
   "subagentModelSelectionAllowed": "Mô hình agent có thể chọn",
+  "subagentModelSelectionSelectAll": "Chọn tất cả",
+  "subagentModelSelectionDeselectAll": "Bỏ chọn tất cả",
   "subagentModelSelectionLoading": "Đang tải mô hình…",
   "subagentModelSelectionLoadFailed": "Không thể tải mô hình",
   "subagentModelSelectionRetry": "Thử lại",
@@ -34,7 +36,7 @@
   "subagentModelSelectionUnavailable": "Hiện không khả dụng",
   "subagentModelSelectionUnavailableGroup": "Đã lưu nhưng hiện không khả dụng",
   "subagentModelSelectionEmpty": "Hiện chưa có nhà cung cấp nào cung cấp mô hình.",
-  "subagentModelSelectionRequired": "Chọn ít nhất một mô hình trước khi lưu.",
+  "subagentModelSelectionRequired": "Mặc định",
   "subagentModelSelectionConflict": "Cài đặt đã thay đổi ở nơi khác. Hãy bỏ bản nháp và thử lại.",
   "subagentModelSelectionOff": "Agent con dùng giá trị mặc định đã cấu hình hoặc kế thừa mô hình của agent cha. Các lựa chọn mô hình đã lưu vẫn được giữ."
 }

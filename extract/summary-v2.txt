@@ -1,6 +1,6 @@
-entries=728
-EN KEYS=5545
-namespaces=91
+entries=736
+EN KEYS=5638
+namespaces=92
 account.notifications|de = 1
 account.notifications|en = 1
 account.notifications|es = 1
@@ -41,14 +41,22 @@ approval|ja = 9
 approval|pt = 9
 approval|ru = 9
 approval|zh = 9
-chat|de = 222
-chat|en = 222
-chat|es = 222
-chat|fr = 222
-chat|ja = 222
-chat|pt = 222
-chat|ru = 222
-chat|zh = 222
+autoReview|de = 31
+autoReview|en = 31
+autoReview|es = 31
+autoReview|fr = 31
+autoReview|ja = 31
+autoReview|pt = 31
+autoReview|ru = 31
+autoReview|zh = 31
+chat|de = 277
+chat|en = 277
+chat|es = 277
+chat|fr = 277
+chat|ja = 277
+chat|pt = 277
+chat|ru = 277
+chat|zh = 277
 codeViewer|de = 19
 codeViewer|en = 19
 codeViewer|es = 19
@@ -97,14 +105,14 @@ contextMenu|ja = 2
 contextMenu|pt = 2
 contextMenu|ru = 2
 contextMenu|zh = 2
-conversation|de = 415
-conversation|en = 415
-conversation|es = 415
-conversation|fr = 415
-conversation|ja = 415
-conversation|pt = 415
-conversation|ru = 415
-conversation|zh = 415
+conversation|de = 419
+conversation|en = 419
+conversation|es = 419
+conversation|fr = 419
+conversation|ja = 419
+conversation|pt = 419
+conversation|ru = 419
+conversation|zh = 419
 cordis|de = 51
 cordis|en = 51
 cordis|es = 51
@@ -313,14 +321,14 @@ open-in-app|ja = 59
 open-in-app|pt = 59
 open-in-app|ru = 59
 open-in-app|zh = 59
-permission.access|de = 17
-permission.access|en = 17
-permission.access|es = 17
-permission.access|fr = 17
-permission.access|ja = 17
-permission.access|pt = 17
-permission.access|ru = 17
-permission.access|zh = 17
+permission.access|de = 11
+permission.access|en = 11
+permission.access|es = 11
+permission.access|fr = 11
+permission.access|ja = 11
+permission.access|pt = 11
+permission.access|ru = 11
+permission.access|zh = 11
 plan|de = 16
 plan|en = 16
 plan|es = 16
@@ -465,14 +473,14 @@ settings.agentLoop|ja = 12
 settings.agentLoop|pt = 12
 settings.agentLoop|ru = 12
 settings.agentLoop|zh = 12
-settings.agentPreset|de = 56
-settings.agentPreset|en = 56
-settings.agentPreset|es = 56
-settings.agentPreset|fr = 56
-settings.agentPreset|ja = 56
-settings.agentPreset|pt = 56
-settings.agentPreset|ru = 56
-settings.agentPreset|zh = 56
+settings.agentPreset|de = 58
+settings.agentPreset|en = 58
+settings.agentPreset|es = 58
+settings.agentPreset|fr = 58
+settings.agentPreset|ja = 58
+settings.agentPreset|pt = 58
+settings.agentPreset|ru = 58
+settings.agentPreset|zh = 58
 settings.locale|de = 1
 settings.locale|en = 1
 settings.locale|es = 1
@@ -513,14 +521,14 @@ settings.shell|ja = 14
 settings.shell|pt = 14
 settings.shell|ru = 14
 settings.shell|zh = 14
-settings.subagent|de = 38
-settings.subagent|en = 38
-settings.subagent|es = 38
-settings.subagent|fr = 38
-settings.subagent|ja = 38
-settings.subagent|pt = 38
-settings.subagent|ru = 38
-settings.subagent|zh = 38
+settings.subagent|de = 40
+settings.subagent|en = 40
+settings.subagent|es = 40
+settings.subagent|fr = 40
+settings.subagent|ja = 40
+settings.subagent|pt = 40
+settings.subagent|ru = 40
+settings.subagent|zh = 40
 settings.theme|de = 25
 settings.theme|en = 25
 settings.theme|es = 25
@@ -569,22 +577,22 @@ sidebarBrowser|ja = 26
 sidebarBrowser|pt = 26
 sidebarBrowser|ru = 26
 sidebarBrowser|zh = 26
-sidebarCodePreview|de = 1
-sidebarCodePreview|en = 1
-sidebarCodePreview|es = 1
-sidebarCodePreview|fr = 1
-sidebarCodePreview|ja = 1
-sidebarCodePreview|pt = 1
-sidebarCodePreview|ru = 1
-sidebarCodePreview|zh = 1
-sidebarDocumentPreview|de = 22
-sidebarDocumentPreview|en = 22
-sidebarDocumentPreview|es = 22
-sidebarDocumentPreview|fr = 22
-sidebarDocumentPreview|ja = 22
-sidebarDocumentPreview|pt = 22
-sidebarDocumentPreview|ru = 22
-sidebarDocumentPreview|zh = 22
+sidebarCodePreview|de = 2
+sidebarCodePreview|en = 2
+sidebarCodePreview|es = 2
+sidebarCodePreview|fr = 2
+sidebarCodePreview|ja = 2
+sidebarCodePreview|pt = 2
+sidebarCodePreview|ru = 2
+sidebarCodePreview|zh = 2
+sidebarDocumentPreview|de = 21
+sidebarDocumentPreview|en = 21
+sidebarDocumentPreview|es = 21
+sidebarDocumentPreview|fr = 21
+sidebarDocumentPreview|ja = 21
+sidebarDocumentPreview|pt = 21
+sidebarDocumentPreview|ru = 21
+sidebarDocumentPreview|zh = 21
 sidebarExcel|de = 15
 sidebarExcel|en = 15
 sidebarExcel|es = 15
@@ -697,14 +705,14 @@ timeline|ja = 203
 timeline|pt = 203
 timeline|ru = 203
 timeline|zh = 203
-trajectory|de = 209
-trajectory|en = 209
-trajectory|es = 209
-trajectory|fr = 209
-trajectory|ja = 209
-trajectory|pt = 209
-trajectory|ru = 209
-trajectory|zh = 209
+trajectory|de = 210
+trajectory|en = 210
+trajectory|es = 210
+trajectory|fr = 210
+trajectory|ja = 210
+trajectory|pt = 210
+trajectory|ru = 210
+trajectory|zh = 210
 voice-input|de = 142
 voice-input|en = 142
 voice-input|es = 142
@@ -713,14 +721,14 @@ voice-input|ja = 142
 voice-input|pt = 142
 voice-input|ru = 142
 voice-input|zh = 142
-workspace|de = 150
-workspace|en = 150
-workspace|es = 150
-workspace|fr = 150
-workspace|ja = 150
-workspace|pt = 150
-workspace|ru = 150
-workspace|zh = 150
+workspace|de = 154
+workspace|en = 154
+workspace|es = 154
+workspace|fr = 154
+workspace|ja = 154
+workspace|pt = 154
+workspace|ru = 154
+workspace|zh = 154
 worktreeUi|de = 91
 worktreeUi|en = 91
 worktreeUi|es = 91
@@ -814,6 +822,7 @@ dsh-cua-animations: NO locale.register site
 dsh-cua-macos: NO locale.register site
 dsh-cua-mcp: NO locale.register site
 dsh-deepseek-account: NO locale.register site
+dsh-deepseek-account-notifications: NO locale.register site
 dsh-deepseek-auth: NO locale.register site
 dsh-deepseek-llm-api-extensions: NO locale.register site
 dsh-deliverable-file-references: NO locale.register site
@@ -826,7 +835,6 @@ dsh-exec-host-policy: NO locale.register site
 dsh-exec-host-ssh: NO locale.register site
 dsh-exec-host-ssh-config: NO locale.register site
 dsh-experimental-api-speech-to-text: NO locale.register site
-dsh-experimental-auto-review: NO locale.register site
 dsh-experimental-badge-skill-bundle: NO locale.register site
 dsh-experimental-cot-translation-bundle: NO locale.register site
 dsh-experimental-forge: NO locale.register site
@@ -962,6 +970,7 @@ dsh-settings: NO locale.register site
 dsh-shared-texture: NO locale.register site
 dsh-shell: NO locale.register site
 dsh-shell-env: NO locale.register site
+dsh-shell-local: NO locale.register site
 dsh-skill: NO locale.register site
 dsh-skill-badge: NO locale.register site
 dsh-skill-filesystem: NO locale.register site
@@ -994,6 +1003,7 @@ dsh-tool-bash: NO locale.register site
 dsh-tool-bash-persistent: NO locale.register site
 dsh-tool-call-timeout-policy: NO locale.register site
 dsh-tool-cordis: NO locale.register site
+dsh-tool-cua: NO locale.register site
 dsh-tool-document: NO locale.register site
 dsh-tool-fs: NO locale.register site
 dsh-tool-fs-search: NO locale.register site
