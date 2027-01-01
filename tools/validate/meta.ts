@@ -5,9 +5,9 @@
 // translated, and every Host reason template carries a Vietnamese counterpart with the same
 // placeholders. `--partial` reports the coverage without failing, so a batch can check its own file
 // while the other batches are still being written.
-import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
+import { formatMetaProblem, hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
 import { checkHostText, checkMetaText } from '../lib/meta.ts'
-import type { MetaPackage, MetaProblem } from '../lib/meta.ts'
+import type { MetaPackage } from '../lib/meta.ts'
 import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
 import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
 
@@ -49,42 +49,30 @@ const read = readMetaTranslations(byName)
 const translations = read.entries
 if (read.files.length === 0) problem('no vi-meta/packages-*.json translation files found')
 
-/** Render one read problem in the wording this validator has always used. */
-function formatProblem(problem: MetaProblem): string {
-  switch (problem.kind) {
-    case 'invalid-json':
-      return `${problem.file}: invalid JSON: ${problem.message}`
-    case 'not-an-object':
-      return `${problem.file}: top level must be an object keyed by package name`
-    case 'duplicate':
-      return `${problem.name}: translated more than once (also in ${problem.first})`
-    case 'unknown-field':
-      return `${problem.name}: unknown field ${problem.field}`
-    case 'entry-not-an-object':
-      return `${problem.name}: entry must be an object`
-    case 'unknown-package':
-      return `${problem.file}: ${problem.name} is not in extract/meta.json (stale translation or wrong name)`
-  }
-}
-for (const message of read.problems) problem(formatProblem(message))
+for (const message of read.problems) problem(formatMetaProblem(message))
 
-const ALLOWED_UNTRANSLATED_TITLES: Set<string> = new Set(['DSH', 'OK'])
+const ALLOWED_UNTRANSLATED_TEXTS: Set<string> = new Set(['DSH', 'OK'])
 
 for (const [name, { entry }] of translations) {
   const pkg = byName.get(name)!
-  if (typeof entry.title !== 'string' || entry.title.trim() === '') {
+  if (entry.title !== undefined && typeof entry.title !== 'string') {
+    problem(`${name}: title must be a non-empty string`)
+  } else if (typeof entry.title !== 'string' || entry.title.trim() === '') {
     if (pkg.title && !PARTIAL) problem(`${name}: missing title`)
   } else {
     const checked = checkMetaText(name, 'title', entry.title)
     for (const message of checked.problems) problem(message)
     for (const message of checked.warnings) warn(message)
-    if (pkg.title && entry.title === pkg.title.en && !ALLOWED_UNTRANSLATED_TITLES.has(entry.title)) {
+    if (pkg.title && entry.title === pkg.title.en && !ALLOWED_UNTRANSLATED_TEXTS.has(entry.title)) {
       warn(`${name}: title is still the English text ${JSON.stringify(entry.title)}`)
     }
     if (entry.title.length > 60) warn(`${name}: long title (${entry.title.length} chars)`)
   }
   if (entry.description !== undefined) {
-    if (typeof entry.description !== 'string' || entry.description.trim() === '') {
+    if (typeof entry.description !== 'string') {
+      // A wrong type is rejected whether or not the source package ships a description.
+      problem(`${name}: description must be a non-empty string`)
+    } else if (entry.description.trim() === '') {
       // An empty optional field is harmless when the source package has no description; the
       // builder ignores it too. A package that ships a description still needs a non-empty one.
       if (pkg.description && !PARTIAL) problem(`${name}: description must be a non-empty string`)
@@ -92,6 +80,13 @@ for (const [name, { entry }] of translations) {
       const checked = checkMetaText(name, 'description', entry.description)
       for (const message of checked.problems) problem(message)
       for (const message of checked.warnings) warn(message)
+      if (
+        pkg.description &&
+        entry.description === pkg.description.en &&
+        !ALLOWED_UNTRANSLATED_TEXTS.has(entry.description)
+      ) {
+        warn(`${name}: description is still the English text ${JSON.stringify(entry.description)}`)
+      }
       if (entry.description.length > 240) warn(`${name}: long description (${entry.description.length} chars)`)
     }
   } else if (pkg.description && !PARTIAL) {
@@ -111,6 +106,13 @@ for (const conflict of coverage.conflicts) {
     `${conflict.role} ${JSON.stringify(conflict.english)} has two translations ` +
       `(${JSON.stringify(conflict.kept)} / ${JSON.stringify(conflict.other)}); ` +
       'give both packages the same wording',
+  )
+}
+for (const collision of coverage.collisions) {
+  problem(
+    `title/description ${JSON.stringify(collision.english)} has two translations ` +
+      `(${JSON.stringify(collision.title)} / ${JSON.stringify(collision.description)}); ` +
+      'the overlay resolves by English wording alone, so use one wording for both roles',
   )
 }
 for (const extra of coverage.extraFields) {

@@ -5,12 +5,25 @@ import { compareText, readJson, readJsonObject } from './repo.ts'
 export interface MetaDisplay {
   title?: string
   description?: string
+  zhTitle?: string
+  zhDescription?: string
+}
+
+/** One Host-copy entry as `extract/host-text.json` records it, normalized for comparison. */
+export interface HostEntry {
+  pkg: string
+  file: string
+  property: string
+  template: string
+  params: string[]
+  computable: boolean
 }
 
 export interface Snapshot {
   namespaces: Map<string, Map<string, string>>
   meta: Map<string, MetaDisplay>
   host: Set<string>
+  hostEntries: Map<string, HostEntry[]>
 }
 
 export interface TextChange {
@@ -22,9 +35,16 @@ export interface TextChange {
 
 export interface MetaChange {
   name: string
-  field: 'title' | 'description'
+  field: 'title' | 'description' | 'zhTitle' | 'zhDescription'
   before: string | undefined
   after: string | undefined
+}
+
+/** One Host template whose package/file/property/params/computable metadata changed. */
+export interface HostChange {
+  template: string
+  before: HostEntry[]
+  after: HostEntry[]
 }
 
 export interface SnapshotDiff {
@@ -38,6 +58,7 @@ export interface SnapshotDiff {
   metaChanged: MetaChange[]
   hostAdded: string[]
   hostRemoved: string[]
+  hostChanged: HostChange[]
 }
 
 /** Read an extract/ directory into a normalized snapshot. */
@@ -57,24 +78,40 @@ export function loadSnapshot(extractDir: string): Snapshot {
   if (Array.isArray(metaSource.packages)) {
     for (const row of metaSource.packages) {
       if (row === null || typeof row !== 'object') continue
-      const pkg = row as { name?: unknown; title?: { en?: unknown }; description?: { en?: unknown } }
+      const pkg = row as { name?: unknown; title?: { en?: unknown; zh?: unknown }; description?: { en?: unknown; zh?: unknown } }
       if (typeof pkg.name !== 'string') continue
       meta.set(pkg.name, {
         title: typeof pkg.title?.en === 'string' ? pkg.title.en : undefined,
         description: typeof pkg.description?.en === 'string' ? pkg.description.en : undefined,
+        zhTitle: typeof pkg.title?.zh === 'string' ? pkg.title.zh : undefined,
+        zhDescription: typeof pkg.description?.zh === 'string' ? pkg.description.zh : undefined,
       })
     }
   }
   const hostSource = readJsonObject<{ entries?: unknown }>(path.join(extractDir, 'host-text.json'))
   const host = new Set<string>()
+  const hostEntries = new Map<string, HostEntry[]>()
   if (Array.isArray(hostSource.entries)) {
     for (const row of hostSource.entries) {
-      if (row !== null && typeof row === 'object' && typeof (row as { template?: unknown }).template === 'string') {
-        host.add((row as { template: string }).template)
+      if (row === null || typeof row !== 'object') continue
+      const raw = row as Record<string, unknown>
+      if (typeof raw.template !== 'string') continue
+      const entry: HostEntry = {
+        pkg: typeof raw.pkg === 'string' ? raw.pkg : '',
+        file: typeof raw.file === 'string' ? raw.file : '',
+        property: typeof raw.property === 'string' ? raw.property : '',
+        template: raw.template,
+        params: Array.isArray(raw.params) ? raw.params.filter((param): param is string => typeof param === 'string') : [],
+        computable: raw.computable === true,
       }
+      const list = hostEntries.get(entry.template)
+      if (list) list.push(entry)
+      else hostEntries.set(entry.template, [entry])
+      host.add(entry.template)
     }
   }
-  return { namespaces, meta, host }
+  for (const list of hostEntries.values()) list.sort((a, b) => compareText(JSON.stringify(a), JSON.stringify(b)))
+  return { namespaces, meta, host, hostEntries }
 }
 
 /** Compare a committed snapshot (`current`) with a freshly extracted one (`next`). */
@@ -99,18 +136,37 @@ export function compareSnapshots(current: Snapshot, next: Snapshot): SnapshotDif
   for (const [name, value] of next.meta) {
     const before = current.meta.get(name)
     if (!before) continue
-    for (const field of ['title', 'description'] as const) {
+    for (const field of ['title', 'description', 'zhTitle', 'zhDescription'] as const) {
       if (before[field] !== value[field]) metaChanged.push({ name, field, before: before[field], after: value[field] })
     }
   }
   const hostAdded = [...next.host].filter((template) => !current.host.has(template)).sort(compareText)
   const hostRemoved = [...current.host].filter((template) => !next.host.has(template)).sort(compareText)
+  const hostChanged: HostChange[] = []
+  for (const [template, after] of next.hostEntries) {
+    const before = current.hostEntries.get(template)
+    if (!before) continue
+    if (JSON.stringify(before) !== JSON.stringify(after)) hostChanged.push({ template, before, after })
+  }
+  hostChanged.sort((a, b) => compareText(a.template, b.template))
   const byNsKey = <T extends { ns: string; key: string }>(a: T, b: T): number => compareText(a.ns, b.ns) || compareText(a.key, b.key)
   keysAdded.sort(byNsKey)
   keysRemoved.sort(byNsKey)
   keysChanged.sort(byNsKey)
   metaChanged.sort((a, b) => compareText(a.name, b.name) || compareText(a.field, b.field))
-  return { namespacesAdded, namespacesRemoved, keysAdded, keysRemoved, keysChanged, metaAdded, metaRemoved, metaChanged, hostAdded, hostRemoved }
+  return {
+    namespacesAdded,
+    namespacesRemoved,
+    keysAdded,
+    keysRemoved,
+    keysChanged,
+    metaAdded,
+    metaRemoved,
+    metaChanged,
+    hostAdded,
+    hostRemoved,
+    hostChanged,
+  }
 }
 
 /** Total number of individual changes in a diff. */
@@ -125,6 +181,7 @@ export function countChanges(diff: SnapshotDiff): number {
     diff.metaRemoved.length +
     diff.metaChanged.length +
     diff.hostAdded.length +
-    diff.hostRemoved.length
+    diff.hostRemoved.length +
+    diff.hostChanged.length
   )
 }

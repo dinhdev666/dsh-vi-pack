@@ -16,6 +16,9 @@
     "translation"
   ],
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

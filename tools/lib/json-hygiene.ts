@@ -98,15 +98,18 @@ export function findDuplicateJsonKeys(text: string): string[] {
 /** Human-readable hygiene issues for one JSON text; canonical formatting matches `writeJson`. */
 export function checkJsonHygiene(text: string, value: unknown): string[] {
   const issues: string[] = []
-  if (text.startsWith('\uFEFF')) issues.push('contains a UTF-8 BOM')
-  if (text.includes('\r')) issues.push('contains CR line endings (use LF)')
-  if (!text.endsWith('\n')) issues.push('missing final newline')
-  if (text.endsWith('\n\n')) issues.push('more than one final newline')
-  if (/[ \t]+\n/.test(text)) issues.push('trailing whitespace before newline')
-  if (/\t/.test(text)) issues.push('contains tab characters')
-  if (JSON.stringify(value, null, 2) + '\n' !== text) issues.push('not canonical 2-space JSON')
+  const bom = text.startsWith('\uFEFF')
+  if (bom) issues.push('contains a UTF-8 BOM')
+  // The BOM is a hygiene issue of its own, so every other check runs on the decoded body.
+  const body = bom ? text.slice(1) : text
+  if (body.includes('\r')) issues.push('contains CR line endings (use LF)')
+  if (!body.endsWith('\n')) issues.push('missing final newline')
+  if (body.endsWith('\n\n')) issues.push('more than one final newline')
+  if (/[ \t]+\n/.test(body)) issues.push('trailing whitespace before newline')
+  if (/\t/.test(body)) issues.push('contains tab characters')
+  if (JSON.stringify(value, null, 2) + '\n' !== body) issues.push('not canonical 2-space JSON')
   try {
-    for (const key of findDuplicateJsonKeys(text)) issues.push(`duplicate key ${JSON.stringify(key)}`)
+    for (const key of findDuplicateJsonKeys(body)) issues.push(`duplicate key ${JSON.stringify(key)}`)
   } catch (error) {
     issues.push(`cannot scan duplicate keys (${(error as Error).message})`)
   }
@@ -123,7 +126,8 @@ export function checkJsonFile(file: string, label: string = file): string[] {
   }
   let value: unknown
   try {
-    value = JSON.parse(text)
+    // JSON.parse rejects a leading BOM, so strip it here and let checkJsonHygiene report it.
+    value = JSON.parse(text.startsWith('\uFEFF') ? text.slice(1) : text)
   } catch (error) {
     return [`${label}: invalid JSON (${(error as Error).message})`]
   }

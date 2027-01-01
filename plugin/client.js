@@ -52,24 +52,72 @@ function warn(message, error) {
 function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
-/** Whether a loaded value is an object whose own values are all strings. */
-function isStringMap(value) {
-    return isRecord(value) && Object.values(value).every((entry) => typeof entry === 'string');
+/**
+ * Copy a loaded string map into a null-prototype object of own data properties.
+ *
+ * The chunk comes from JSON, so a key named `__proto__` is an own data property; copying it by
+ * assignment onto a null-prototype object keeps it one instead of running a prototype setter.
+ * Overlay maps must carry non-empty text (an empty translation would blank UI copy), while a
+ * dictionary value may legitimately be empty when the English source is empty.
+ */
+function copyStringMap(value, requireText) {
+    if (!isRecord(value))
+        return undefined;
+    const copy = Object.create(null);
+    for (const [key, entry] of Object.entries(value)) {
+        if (typeof entry !== 'string')
+            return undefined;
+        if (requireText && entry.trim() === '')
+            return undefined;
+        copy[key] = entry;
+    }
+    return copy;
 }
-/** Validate the chunk payload before touching any locale effect or API field. */
+/** Copy the namespace dictionaries, rejecting a namespace whose values are not all strings. */
+function copyDictionaries(value) {
+    if (!isRecord(value))
+        return undefined;
+    const copy = Object.create(null);
+    for (const [ns, dict] of Object.entries(value)) {
+        const copied = copyStringMap(dict, false);
+        if (copied === undefined)
+            return undefined;
+        copy[ns] = copied;
+    }
+    return copy;
+}
+/** The four fields the translation chunk may carry; anything else is rejected. */
+const DATA_FIELDS = ['DICTIONARIES', 'HOST_TEXT', 'META_TITLES', 'META_DESCRIPTIONS'];
+/**
+ * Validate the chunk payload and copy only the four expected fields.
+ *
+ * The caller never receives the original object, so extra payload keys (including a JSON
+ * `__proto__`, `apply`, `inject` or `LANGUAGE`) can neither replace the module API nor change its
+ * prototype.
+ */
 function validateBundleData(value) {
     if (!isRecord(value))
         return undefined;
-    const dictionaries = value.DICTIONARIES;
-    if (!isRecord(dictionaries) || !Object.values(dictionaries).every(isStringMap))
+    if (Object.keys(value).length !== DATA_FIELDS.length ||
+        !DATA_FIELDS.every((field) => Object.hasOwn(value, field))) {
         return undefined;
-    if (!isStringMap(value.HOST_TEXT))
+    }
+    const dictionaries = copyDictionaries(value.DICTIONARIES);
+    const hostText = copyStringMap(value.HOST_TEXT, true);
+    const metaTitles = copyStringMap(value.META_TITLES, true);
+    const metaDescriptions = copyStringMap(value.META_DESCRIPTIONS, true);
+    if (dictionaries === undefined ||
+        hostText === undefined ||
+        metaTitles === undefined ||
+        metaDescriptions === undefined) {
         return undefined;
-    if (!isStringMap(value.META_TITLES))
-        return undefined;
-    if (!isStringMap(value.META_DESCRIPTIONS))
-        return undefined;
-    return value;
+    }
+    return {
+        DICTIONARIES: dictionaries,
+        HOST_TEXT: hostText,
+        META_TITLES: metaTitles,
+        META_DESCRIPTIONS: metaDescriptions,
+    };
 }
 /**
  * Load the translation chunk through the module table.
@@ -123,11 +171,18 @@ function hostTextPattern(template) {
 function escapeHostText(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+/** How much literal text a template carries; the higher value wins when two templates match. */
+function hostTextSpecificity(source) {
+    return source.replace(/\{[A-Za-z_$][\w$]*\}/g, '').length;
+}
 /**
  * Compile the Host text templates from the loaded data.
  *
  * One unusable template (for example one that repeats a placeholder name) must not take the other
  * dictionaries and templates down with it, so each pattern is compiled in its own guard.
+ *
+ * Templates are sorted by literal specificity, so a generic `Denied {who}` cannot shadow the more
+ * specific `Denied {who} twice`; equal templates keep their insertion order.
  *
  * @returns one matcher per template that carries a placeholder and compiles cleanly
  */
@@ -137,12 +192,13 @@ function buildHostTextTemplates(hostText) {
         if (!HOST_PLACEHOLDER.test(source))
             continue;
         try {
-            templates.push({ pattern: hostTextPattern(source), text });
+            templates.push({ pattern: hostTextPattern(source), text, literal: hostTextSpecificity(source) });
         }
         catch (error) {
             warn(`dsh-vi-pack: skipping unusable host text template ${JSON.stringify(source)}`, error);
         }
     }
+    templates.sort((a, b) => b.literal - a.literal);
     return templates;
 }
 /**
@@ -151,15 +207,10 @@ function buildHostTextTemplates(hostText) {
  * Such copy is a Host-built language map with no `vi` key, so the overlay supplies the
  * Vietnamese wording instead of a dictionary.
  *
- * @param text - the Host language map
+ * @param english - the English wording of the Host language map
  * @returns the Vietnamese wording, or undefined when the pack does not cover it
  */
-function localizeHostText(state, text) {
-    const english = text.en;
-    // The caller only reaches this after checking `text.en` is a string; the guard keeps the matcher
-    // honest about the language map it accepts.
-    if (typeof english !== 'string')
-        return undefined;
+function localizeHostText(state, english) {
     if (Object.hasOwn(state.hostText, english))
         return state.hostText[english];
     for (const template of state.hostTemplates) {
@@ -169,6 +220,79 @@ function localizeHostText(state, text) {
         return template.text.replace(/\{([A-Za-z_$][\w$]*)\}/g, (whole, name) => match.groups?.[name] ?? whole);
     }
     return undefined;
+}
+/** The overlay translation for one English string, without consulting the active locale. */
+function lookupPackageText(state, english) {
+    if (Object.hasOwn(state.metaTitles, english))
+        return state.metaTitles[english];
+    if (Object.hasOwn(state.metaDescriptions, english))
+        return state.metaDescriptions[english];
+    return localizeHostText(state, english);
+}
+/** Symbol key of the registration record attached to a locale service. */
+const REGISTRATION_KEY = Symbol.for('dsh-vi-pack:registration');
+/** Read or create the registration record of one locale service. */
+function registrationOf(locale) {
+    const holder = locale;
+    let registration = holder[REGISTRATION_KEY];
+    if (registration === undefined) {
+        registration = { namespaces: new Map() };
+        try {
+            Object.defineProperty(locale, REGISTRATION_KEY, {
+                value: registration,
+                configurable: true,
+                writable: true,
+            });
+        }
+        catch {
+            // A frozen service cannot carry the record; the active-language check below still avoids a
+            // duplicate language registration.
+        }
+    }
+    return registration;
+}
+/** Register `vi`, superseding this pack's earlier registration on the same service. */
+function claimLanguage(locale, registration, owner) {
+    const previous = registration.language;
+    if (previous !== undefined) {
+        registration.language = undefined;
+        previous.dispose();
+    }
+    const alreadyPresent = typeof locale.getLocale === 'function' &&
+        locale.getLocale().locales.some((language) => language.id === LANGUAGE.id);
+    const dispose = alreadyPresent ? () => { } : locale.addLanguage(LANGUAGE);
+    const claim = { owner, dispose };
+    registration.language = claim;
+    return () => {
+        if (registration.language !== claim)
+            return;
+        registration.language = undefined;
+        dispose();
+    };
+}
+/** Register one namespace dictionary, superseding this pack's earlier registration of it. */
+function claimNamespace(locale, registration, owner, ns, dict) {
+    const previous = registration.namespaces.get(ns);
+    if (previous !== undefined) {
+        registration.namespaces.delete(ns);
+        previous.dispose();
+    }
+    let dispose;
+    try {
+        dispose = locale.register(ns, LANGUAGE.id, dict);
+    }
+    catch (error) {
+        warn(`dsh-vi-pack: could not register namespace ${ns}; it stays on the English fallback`, error);
+        return () => { };
+    }
+    const claim = { owner, dispose };
+    registration.namespaces.set(ns, claim);
+    return () => {
+        if (registration.namespaces.get(ns) !== claim)
+            return;
+        registration.namespaces.delete(ns);
+        dispose();
+    };
 }
 /**
  * Supply the missing `vi` key for installed-package display text.
@@ -182,11 +306,22 @@ function localizeHostText(state, text) {
  * pack leaves that wrapper in place and only marks this layer inactive. If resolveText originally
  * came from the service prototype, the own property installed here is deleted on disposal.
  */
-function localizePackageText(ctx, state) {
+function localizePackageText(ctx, state, owner, registration) {
     const locale = ctx.locale;
-    const original = locale.resolveText;
-    if (typeof original !== 'function' || typeof locale.getLocale !== 'function')
+    let original = locale.resolveText;
+    if (typeof original !== 'function' || typeof locale.getLocale !== 'function') {
+        warn('dsh-vi-pack: locale service does not expose resolveText/getLocale; package and host text overlay disabled');
         return () => { };
+    }
+    const previous = registration.overlay;
+    if (previous !== undefined && previous.owner !== owner && locale.resolveText === previous.installed) {
+        previous.restore();
+        original = locale.resolveText;
+        if (typeof original !== 'function') {
+            warn('dsh-vi-pack: locale service exposes no resolveText to restore; package and host text overlay disabled');
+            return () => { };
+        }
+    }
     const hadOwn = Object.hasOwn(locale, 'resolveText');
     let disposed = false;
     const resolve = (text) => original.call(locale, text);
@@ -195,22 +330,24 @@ function localizePackageText(ctx, state) {
             return resolve(text);
         if (text === null || typeof text !== 'object' || typeof text.en !== 'string')
             return resolve(text);
-        if (typeof text.vi === 'string' || locale.getLocale().active !== LANGUAGE.id)
+        if (typeof text.vi === 'string')
             return resolve(text);
-        if (Object.hasOwn(state.metaTitles, text.en))
-            return state.metaTitles[text.en];
-        if (Object.hasOwn(state.metaDescriptions, text.en))
-            return state.metaDescriptions[text.en];
-        const host = localizeHostText(state, text);
-        if (host !== undefined)
-            return host;
-        return resolve(text);
+        // Look the wording up first: most calls carry text the pack does not cover, and the active
+        // locale is only worth reading when there is a translation to serve.
+        const translated = lookupPackageText(state, text.en);
+        if (translated === undefined)
+            return resolve(text);
+        if (locale.getLocale().active !== LANGUAGE.id)
+            return resolve(text);
+        return translated;
     };
     locale.resolveText = installed;
-    return () => {
+    const restore = () => {
         if (disposed)
             return;
         disposed = true;
+        if (registration.overlay === claim)
+            registration.overlay = undefined;
         if (locale.resolveText !== installed)
             return;
         if (hadOwn)
@@ -218,6 +355,9 @@ function localizePackageText(ctx, state) {
         else
             Reflect.deleteProperty(locale, 'resolveText');
     };
+    const claim = { owner, installed, restore };
+    registration.overlay = claim;
+    return restore;
 }
 /**
  * Assemble the module definition the Client module system loads.
@@ -242,7 +382,10 @@ function createModule() {
             };
             /** Register the language, then the dictionaries and the overlay once the chunk has arrived. */
             async function apply(ctx) {
-                ctx.effect(() => ctx.locale.addLanguage(LANGUAGE), 'dsh-vi-pack: language');
+                const locale = ctx.locale;
+                const owner = {};
+                const registration = registrationOf(locale);
+                ctx.effect(() => claimLanguage(locale, registration, owner), 'dsh-vi-pack: language');
                 const data = await loadBundleData(require);
                 // The fiber may have been disposed while the chunk was in flight; registering then would
                 // attach effects to a dead scope.
@@ -256,10 +399,15 @@ function createModule() {
                     hostTemplates: buildHostTextTemplates(data.HOST_TEXT),
                 };
                 for (const ns of Object.keys(state.dictionaries)) {
-                    ctx.effect(() => ctx.locale.register(ns, LANGUAGE.id, state.dictionaries[ns]), 'dsh-vi-pack: ' + ns);
+                    ctx.effect(() => claimNamespace(locale, registration, owner, ns, state.dictionaries[ns]), 'dsh-vi-pack: ' + ns);
                 }
-                ctx.effect(() => localizePackageText(ctx, state), 'dsh-vi-pack: package text');
-                Object.assign(api, data);
+                ctx.effect(() => localizePackageText(ctx, state, owner, registration), 'dsh-vi-pack: package text');
+                // Copy only the four validated data fields explicitly; the chunk can never touch LANGUAGE,
+                // inject or apply on the module face.
+                api.DICTIONARIES = data.DICTIONARIES;
+                api.HOST_TEXT = data.HOST_TEXT;
+                api.META_TITLES = data.META_TITLES;
+                api.META_DESCRIPTIONS = data.META_DESCRIPTIONS;
             }
             return api;
         },

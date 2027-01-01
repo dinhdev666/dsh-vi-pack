@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { LiteralParser, collectDeclarations, parseLiteral, readCallArgs } from '../lib/js-literal.ts'
+import { LiteralParser, collectDeclarations, findCallSites, parseLiteral, readCallArgs } from '../lib/js-literal.ts'
 
 test('parseLiteral decodes escapes in strings and templates', () => {
   assert.equal(parseLiteral('"A\\x42\\u0043\\n\\u{1F600}"'), 'ABC\n😀')
@@ -54,4 +54,43 @@ test('readCallArgs returns null for an unterminated call', () => {
 test('collectDeclarations finds const, let and var declarations only at statement boundaries', () => {
   const decls = collectDeclarations('const A = 1; let B = "x"; { var C = 2 } obj.const D = 3; const E = 4;')
   assert.deepEqual(decls.map((decl) => decl.id), ['A', 'B', 'C', 'E'])
+})
+
+test('collectDeclarations ignores declarations inside strings, templates, comments and regexes', () => {
+  const text = [
+    'const S = "const FAKE = 1;";',
+    '// const LINE = 2;',
+    '/* const BLOCK = 3; */',
+    'const T = `const TPL = 4;`;',
+    'const R = /const RX = 5/;',
+    'const REAL = 6;',
+  ].join('\n')
+  assert.deepEqual(collectDeclarations(text).map((decl) => decl.id), ['S', 'T', 'R', 'REAL'])
+})
+
+test('findCallSites ignores calls in literals and finds dotted calls in code', () => {
+  const text = [
+    'const S = "locale.register(NS, { en: {} })";',
+    '// locale.register(NS, {})',
+    'const T = `locale.register(NS, {})`;',
+    'ctx.locale.register(NS, { en: { a: "A" }, zh: { a: "甲" } });',
+    'locale.register (NS2, { en: { b: "B" } });',
+  ].join('\n')
+  const sites = findCallSites(text, 'locale.register')
+  assert.equal(sites.length, 2)
+  assert.equal(text.slice(sites[0].openParen, sites[0].openParen + 1), '(')
+  assert.match(text.slice(sites[0].start), /^locale\.register\(NS,/)
+  assert.match(text.slice(sites[1].start), /^locale\.register \(NS2/)
+})
+
+test('numeric literals parse with the sticky scanner and keep sign and exponent forms', () => {
+  assert.equal(parseLiteral('42'), 42)
+  assert.equal(parseLiteral('-3.5e2'), -350)
+  assert.equal(parseLiteral('1.25'), 1.25)
+  const text = 'const N = 12; const M = N + 3; const O = { n: 7, s: "x" };'
+  const decls = collectDeclarations(text)
+  const last = decls[decls.length - 1]
+  const parser = new LiteralParser(text, decls, text.length)
+  parser.pos = last.valueStart
+  assert.equal((parser.value() as Record<string, unknown>).n, 7)
 })

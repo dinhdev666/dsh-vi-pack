@@ -41,7 +41,6 @@ export function parseCli(argv: string[], definition: CliDefinition): ParsedCli {
   const flags = new Set<string>()
   const options = new Map<string, string>()
   const positionals: string[] = []
-  if (argv.includes('--help') || argv.includes('-h')) return { help: true, flags, options, positionals }
   let endOfOptions = false
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -53,6 +52,9 @@ export function parseCli(argv: string[], definition: CliDefinition): ParsedCli {
       endOfOptions = true
       continue
     }
+    // Help is recognised only while options are still being parsed: after `--` the same token is a
+    // positional argument, and `--option --help` fails because the option has no value.
+    if (arg === '--help' || arg === '-h') return { help: true, flags, options, positionals }
     if (arg.startsWith('--')) {
       const body = arg.slice(2)
       const equals = body.indexOf('=')

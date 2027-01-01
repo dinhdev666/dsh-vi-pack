@@ -35,14 +35,13 @@ export const loadVariantRules = (file: string = repoPath('translation-variants.j
     if (typeof rule.reason !== 'string' || rule.reason.trim() === '') {
       throw new Error(`${file}: variants[${index}].reason must be a non-empty string`)
     }
-    const allow = new Set(rule.allow as string[])
-    const previous = rules.get(rule.english)
-    if (previous) {
-      for (const value of allow) previous.allow.add(value)
-      previous.reason = `${previous.reason}; ${rule.reason}`
-    } else {
-      rules.set(rule.english, { english: rule.english, allow, reason: rule.reason })
+    if (rule.allow.some((value) => typeof value !== 'string' || value.trim() === '')) {
+      throw new Error(`${file}: variants[${index}].allow must not contain empty strings`)
     }
+    if (rules.has(rule.english)) {
+      throw new Error(`${file}: variants[${index}].english ${JSON.stringify(rule.english)} is duplicated`)
+    }
+    rules.set(rule.english, { english: rule.english, allow: new Set(rule.allow as string[]), reason: rule.reason })
   }
   return rules
 }
@@ -54,3 +53,26 @@ export const unapprovedGroups = <T extends VariantGroup>(groups: T[], rules: Map
     if (!rule) return true
     return group.values.some((value) => !rule.allow.has(value))
   })
+
+/** One allowlist rule that no longer matches the current corpus. */
+export interface StaleVariantRule {
+  english: string
+  reason: string
+  unusedAllow: string[]
+}
+
+/** Allowlist rules and allowed renderings that no current translation group uses. */
+export const staleVariantRules = (groups: VariantGroup[], rules: Map<string, VariantRule>): StaleVariantRule[] => {
+  const valuesByEnglish = new Map(groups.map((group) => [group.english, new Set(group.values)] as const))
+  const stale: StaleVariantRule[] = []
+  for (const rule of rules.values()) {
+    const values = valuesByEnglish.get(rule.english)
+    if (!values) {
+      stale.push({ english: rule.english, reason: rule.reason, unusedAllow: [...rule.allow] })
+      continue
+    }
+    const unusedAllow = [...rule.allow].filter((value) => !values.has(value))
+    if (unusedAllow.length > 0) stale.push({ english: rule.english, reason: rule.reason, unusedAllow })
+  }
+  return stale
+}

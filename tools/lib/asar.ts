@@ -19,6 +19,22 @@ export interface AsarArchive {
   close: () => void
 }
 
+/** Every file path under one archive directory, recursively, sorted deterministically. */
+export function listArchiveFiles(archive: AsarArchive, dir: string): string[] {
+  const files: string[] = []
+  const walk = (current: string): void => {
+    const node = archive.nodeAt(current)
+    if (!node?.files) return
+    for (const [name, child] of Object.entries(node.files)) {
+      const childPath = `${current}/${name}`
+      if (child.files) walk(childPath)
+      else files.push(childPath)
+    }
+  }
+  walk(dir)
+  return files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+}
+
 // Package roots DSH ships inside app.asar, in the order the metadata extractors walk them.
 export const UPSTREAM_ROOTS: string[] = ['node_modules/@deepseek-ai', 'dsh/node_modules/@deepseek-ai']
 
@@ -93,7 +109,14 @@ function readExact(fd: number, buffer: Buffer, length: number, position: number,
 // Open an .asar archive and return nodes by archive-relative path. The directory header sits at
 // the front of the archive; file payloads follow under the recorded data offset.
 export function openAsarArchive(archivePath: string): AsarArchive {
-  const fd = fs.openSync(archivePath, 'r')
+  let fd: number
+  try {
+    fd = fs.openSync(archivePath, 'r')
+  } catch (error) {
+    throw new Error(
+      `${archivePath}: cannot open app.asar (${(error as Error).message}). Set DSH_APP_ASAR or pass --asar <path>.`,
+    )
+  }
   try {
     const fileSize = fs.fstatSync(fd).size
     if (fileSize < 16) throw new Error(`${archivePath}: truncated app.asar header`)
@@ -110,10 +133,11 @@ export function openAsarArchive(archivePath: string): AsarArchive {
     ]
     let header: AsarNode | undefined
     let lastError: unknown
+    const headerEnd = 8 + headerSize
     for (const candidate of candidates) {
       if (
         candidate.length <= 0 ||
-        candidate.length > headerSize ||
+        candidate.start + candidate.length > headerEnd ||
         candidate.start + candidate.length > fileSize
       ) {
         continue
@@ -137,12 +161,13 @@ export function openAsarArchive(archivePath: string): AsarArchive {
     const baseOffset = 8 + headerSize
     let closed = false
 
-  // The archive node for one archive-relative path, or undefined when it does not exist.
+    // The archive node for one archive-relative path, or undefined when it does not exist.
     const nodeAt = (relPath: string): AsarNode | undefined => {
       let node: AsarNode | undefined = header
       for (const part of relPath.split('/')) {
-        node = node?.files?.[part]
-        if (!node) return undefined
+        const files: Record<string, AsarNode> | undefined = node?.files
+        if (!files || !Object.hasOwn(files, part)) return undefined
+        node = files[part]
       }
       return node
     }
@@ -153,8 +178,13 @@ export function openAsarArchive(archivePath: string): AsarArchive {
       const node = nodeAt(relPath)
       if (!node || node.files) return undefined
       if (node.unpacked) {
+        const unpackedDir = path.resolve(archivePath + '.unpacked')
+        const unpackedFile = path.resolve(unpackedDir, relPath)
+        if (unpackedFile !== unpackedDir && !unpackedFile.startsWith(unpackedDir + path.sep)) {
+          throw new Error(`${archivePath}: unsupported unpacked path ${relPath}`)
+        }
         try {
-          return fs.readFileSync(path.join(archivePath + '.unpacked', relPath), 'utf8')
+          return fs.readFileSync(unpackedFile, 'utf8')
         } catch (error) {
           throw new Error(`${archivePath}: cannot read unpacked ${relPath} (${(error as Error).message})`)
         }

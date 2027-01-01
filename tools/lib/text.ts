@@ -46,9 +46,18 @@ export const hasNoLetters = (value: string): boolean => !/[A-Za-zÀ-ỹ]/.test(s
 
 // A value made only of allowed tokens, numbers, units, and punctuation needs no translation.
 export const isTokenOnly = (value: string): boolean => {
-  if (/^https?:\/\/\S+$/i.test(value.trim())) return true
-  // Identifiers, slugs, and path-like literals (e.g. "dsh-plugin-whale-pet", "v{version}" is covered by words).
-  if (/^[\w.@/-]+$/.test(value.trim()) && /[./_@-]/.test(value)) return true
+  const trimmed = value.trim()
+  if (/^https?:\/\/\S+$/i.test(trimmed)) return true
+  // Identifiers, slugs, and path-like literals: a path/namespace/scope separator, an internal dot
+  // extension, or a lowercase hyphenated identifier that carries a known technical word. A plain
+  // hyphenated English phrase such as "click-to-copy" is prose and must still be translated.
+  if (/^[\w.@/-]+$/.test(trimmed)) {
+    if (/[/_@]/.test(trimmed)) return true
+    if (/^[\w-]+(?:\.[\w-]+)+$/.test(trimmed)) return true
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(trimmed)) {
+      return trimmed.split('-').some((word) => TECHNICAL_WORDS.has(word))
+    }
+  }
   const bare = stripPlaceholders(value).replace(/\[\^?[^\]]*\]/g, ' ')
   if (bare.trim() === '') return true
   const words = (bare.match(/[A-Za-z]+/g) || []) as string[]

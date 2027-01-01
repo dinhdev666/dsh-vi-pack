@@ -64,9 +64,9 @@ export const readJsonObject = <T = Record<string, unknown>>(file: string): T => 
   return parseJsonObject<T>(text, file)
 }
 
-// Write a value as a UTF-8 JSON file: 2-space indentation and exactly one trailing newline.
+// Write a value as a UTF-8 JSON file atomically: 2-space indentation and exactly one trailing newline.
 export const writeJson = (file: string, value: unknown): void =>
-  fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', 'utf8')
+  writeFileAtomic(file, JSON.stringify(value, null, 2) + '\n')
 
 // Replace a file atomically through a sibling temporary file and rename, cleaning up on failure.
 export const writeFileAtomic = (file: string, data: string): void => {

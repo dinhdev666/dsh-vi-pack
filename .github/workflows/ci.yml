@@ -53,13 +53,21 @@ jobs:
           node tools/validate/commits.ts "$range"
 
   verify:
-    name: Verify bundle
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: Verify bundle (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        node-version: ['22.18.0', '24']
+        include:
+          - os: ubuntu-latest
+            node-version: '22.18.0'
+          - os: ubuntu-latest
+            node-version: '24'
+          - os: ubuntu-latest
+            node-version: '26'
+          - os: windows-latest
+            node-version: '24'
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -73,20 +81,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Validate locales and manifests
-        run: npm run validate
-
-      - name: Rebuild bundle
-        run: npm run build
+      - name: Run verification suite
+        run: npm run verify
 
       - name: Check generated artifacts are current
-        run: git diff --exit-code
-
-      - name: Smoke-test artifacts
-        run: npm test
-
-      - name: Run strict audits
-        run: npm run audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::npm run verify left worktree changes; regenerate and commit the build artifacts, including newly created untracked files."
+            exit 1
+          fi

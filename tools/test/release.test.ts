@@ -4,9 +4,19 @@ import { isReleaseKind, nextVersion, parseVersion } from '../lib/release.ts'
 
 test('parseVersion accepts strict semver and rejects suffixes', () => {
   assert.deepEqual(parseVersion('1.4.0'), [1, 4, 0])
+  assert.deepEqual(parseVersion('0.0.0'), [0, 0, 0])
   assert.throws(() => parseVersion('1.4'), /invalid version/)
   assert.throws(() => parseVersion('1.4.0-beta.1'), /invalid version/)
   assert.throws(() => parseVersion('v1.4.0'), /invalid version/)
+})
+
+test('parseVersion rejects leading zeros and unsafe numeric components', () => {
+  for (const version of ['01.02.03', '1.02.3', '1.2.03', '0.0.01', '-1.0.0', '1.0.0 ']) {
+    assert.throws(() => parseVersion(version), /invalid version/, version)
+  }
+  assert.throws(() => parseVersion('9007199254740992.0.0'), /safe integers/)
+  assert.throws(() => parseVersion('1.9007199254740992.0'), /safe integers/)
+  assert.throws(() => parseVersion('1.0.9007199254740992'), /safe integers/)
 })
 
 test('nextVersion bumps the requested component and resets lower ones', () => {

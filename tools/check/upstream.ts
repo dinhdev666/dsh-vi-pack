@@ -30,54 +30,67 @@ if (cli.help) {
 }
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-upstream-'))
-const tempTools = path.join(temp, 'tools')
+const outDir = path.join(temp, 'extract')
 let failure: string | undefined
 try {
-  fs.cpSync(repoPath('tools'), tempTools, { recursive: true })
-  fs.mkdirSync(path.join(temp, 'extract'), { recursive: true })
-  const extra = cli.options.has('asar') ? ['--asar', cli.options.get('asar')!] : []
-  const steps = [
-    ['tools/extract/dicts.ts', extra],
-    ['tools/extract/dataset.ts', []],
-    ['tools/extract/packages.ts', extra],
-    ['tools/extract/host-text.ts', extra],
-  ] as const
+  fs.mkdirSync(outDir, { recursive: true })
+  const asarArgs = cli.options.has('asar') ? ['--asar', cli.options.get('asar')!] : []
+  const outArgs = ['--out', outDir]
+  const steps: [string, string[]][] = [
+    ['tools/extract/dicts.ts', [...asarArgs, ...outArgs]],
+    ['tools/extract/dataset.ts', outArgs],
+    ['tools/extract/packages.ts', [...asarArgs, ...outArgs]],
+    ['tools/extract/host-text.ts', [...asarArgs, ...outArgs]],
+  ]
   for (const [script, args] of steps) {
-    const result = spawnSync(process.execPath, [path.join(temp, script), ...args], { cwd: temp, encoding: 'utf8' })
+    const result = spawnSync(process.execPath, [repoPath(script), ...args], {
+      cwd: temp,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+    if (result.error) {
+      failure = `${script} could not start: ${result.error.message}`
+      break
+    }
     if (result.status !== 0) {
       failure = `${script} failed (${result.status ?? 'no status'}):\n${result.stderr || result.stdout}`
       break
     }
   }
   if (!failure) {
-    const current = loadSnapshot(repoPath('extract'))
-    const next = loadSnapshot(path.join(temp, 'extract'))
-    const diff = compareSnapshots(current, next)
-    const total = countChanges(diff)
-    if (cli.flags.has('json')) {
-      console.log(JSON.stringify({ tool: 'check/upstream', ok: total === 0, changes: total, diff }, null, 2))
-    } else if (total === 0) {
-      console.log('check/upstream: no drift')
-    } else {
-      console.log(`check/upstream: ${total} change(s)`)
-      const show = <T>(label: string, values: T[], render: (value: T) => string): void => {
-        if (!values.length) return
-        console.log(`\n${label} (${values.length})`)
-        for (const value of values.slice(0, 20)) console.log('  ' + render(value))
-        if (values.length > 20) console.log(`  … ${values.length - 20} more`)
+    try {
+      const current = loadSnapshot(repoPath('extract'))
+      const next = loadSnapshot(outDir)
+      const diff = compareSnapshots(current, next)
+      const total = countChanges(diff)
+      if (cli.flags.has('json')) {
+        console.log(JSON.stringify({ tool: 'check/upstream', ok: total === 0, changes: total, diff }, null, 2))
+      } else if (total === 0) {
+        console.log('check/upstream: no drift')
+      } else {
+        console.log(`check/upstream: ${total} change(s)`)
+        const show = <T>(label: string, values: T[], render: (value: T) => string): void => {
+          if (!values.length) return
+          console.log(`\n${label} (${values.length})`)
+          for (const value of values.slice(0, 20)) console.log('  ' + render(value))
+          if (values.length > 20) console.log(`  … ${values.length - 20} more`)
+        }
+        show('namespaces added', diff.namespacesAdded, (ns) => ns)
+        show('namespaces removed', diff.namespacesRemoved, (ns) => ns)
+        show('keys added', diff.keysAdded, (row) => `${row.ns}/${row.key} = ${JSON.stringify(row.value.slice(0, 90))}`)
+        show('keys removed', diff.keysRemoved, (row) => `${row.ns}/${row.key}`)
+        show('keys changed', diff.keysChanged, (row) => `${row.ns}/${row.key}: ${JSON.stringify(row.before.slice(0, 60))} -> ${JSON.stringify(row.after.slice(0, 60))}`)
+        show('meta added', diff.metaAdded, (name) => name)
+        show('meta removed', diff.metaRemoved, (name) => name)
+        show('meta changed', diff.metaChanged, (row) => `${row.name}/${row.field}: ${JSON.stringify(row.before)} -> ${JSON.stringify(row.after)}`)
+        show('host added', diff.hostAdded, (template) => template)
+        show('host removed', diff.hostRemoved, (template) => template)
+        show('host changed', diff.hostChanged, (row) => `${row.template}: ${JSON.stringify(row.before)} -> ${JSON.stringify(row.after)}`)
       }
-      show('namespaces added', diff.namespacesAdded, (ns) => ns)
-      show('namespaces removed', diff.namespacesRemoved, (ns) => ns)
-      show('keys added', diff.keysAdded, (row) => `${row.ns}/${row.key} = ${JSON.stringify(row.value.slice(0, 90))}`)
-      show('keys removed', diff.keysRemoved, (row) => `${row.ns}/${row.key}`)
-      show('keys changed', diff.keysChanged, (row) => `${row.ns}/${row.key}: ${JSON.stringify(row.before.slice(0, 60))} -> ${JSON.stringify(row.after.slice(0, 60))}`)
-      show('meta added', diff.metaAdded, (name) => name)
-      show('meta removed', diff.metaRemoved, (name) => name)
-      show('meta changed', diff.metaChanged, (row) => `${row.name}/${row.field}: ${JSON.stringify(row.before)} -> ${JSON.stringify(row.after)}`)
-      show('host added', diff.hostAdded, (template) => template)
-      show('host removed', diff.hostRemoved, (template) => template)
+      if (total > 0 && !cli.flags.has('allow-drift')) process.exitCode = 1
+    } catch (error) {
+      failure = `snapshot comparison failed: ${(error as Error).message}`
     }
-    if (total > 0 && !cli.flags.has('allow-drift')) process.exitCode = 1
   }
 } finally {
   if (cli.flags.has('keep')) console.error(`check/upstream: kept temporary extraction at ${temp}`)
@@ -85,6 +98,10 @@ try {
 }
 
 if (failure) {
-  console.error(`check/upstream: ${failure}`)
+  if (cli.flags.has('json')) {
+    console.log(JSON.stringify({ tool: 'check/upstream', ok: false, error: failure }, null, 2))
+  } else {
+    console.error(`check/upstream: ${failure}`)
+  }
   process.exit(1)
 }

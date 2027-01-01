@@ -34,6 +34,24 @@ function writeFixture(dir: string, files: Record<string, string>): string {
   return archive
 }
 
+/** Build a minimal archive with a caller-supplied header tree and packed payload bytes. */
+function writeCustomFixture(dir: string, header: unknown, payload: string): string {
+  const json = JSON.stringify(header)
+  const jsonLength = Buffer.byteLength(json)
+  const headerSize = 8 + jsonLength
+  const payloadBytes = Buffer.from(payload, 'utf8')
+  const buffer = Buffer.alloc(8 + headerSize + payloadBytes.length)
+  buffer.writeUInt32LE(4, 0)
+  buffer.writeUInt32LE(headerSize, 4)
+  buffer.writeUInt32LE(4 + jsonLength, 8)
+  buffer.writeUInt32LE(jsonLength, 12)
+  buffer.write(json, 16, 'utf8')
+  payloadBytes.copy(buffer, 8 + headerSize)
+  const archive = path.join(dir, 'app.asar')
+  fs.writeFileSync(archive, buffer)
+  return archive
+}
+
 test('openAsarArchive reads packed files and close is idempotent', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-asar-'))
   try {
@@ -108,6 +126,71 @@ test('openAsarArchive parses a modern header whose JSON length low byte is `{` (
     } finally {
       opened.close()
     }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('openUpstreamArchive wraps a missing explicit path with the path and hint', () => {
+  const missing = path.join(os.tmpdir(), 'dsh-vi-pack-missing-' + process.pid + '.asar')
+  assert.throws(
+    () => openUpstreamArchive(missing),
+    (error: unknown) => {
+      assert(error instanceof Error)
+      assert.match(error.message, /app\.asar/)
+      assert.match(error.message, /--asar <path>/)
+      return true
+    },
+  )
+})
+
+test('openAsarArchive reads unpacked files inside the unpacked directory only', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-asar-'))
+  try {
+    const archive = writeCustomFixture(dir, { files: { 'u.txt': { unpacked: true } } }, '')
+    const unpackedDir = archive + '.unpacked'
+    fs.mkdirSync(unpackedDir, { recursive: true })
+    fs.writeFileSync(path.join(unpackedDir, 'u.txt'), 'unpacked ok', 'utf8')
+    const opened = openAsarArchive(archive)
+    try {
+      assert.equal(opened.readFile('u.txt'), 'unpacked ok')
+    } finally {
+      opened.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('openAsarArchive rejects unpacked paths that escape the unpacked directory', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-asar-'))
+  try {
+    const archive = writeCustomFixture(
+      dir,
+      { files: { '..': { files: { 'outside.txt': { unpacked: true } } } } },
+      '',
+    )
+    fs.writeFileSync(path.join(dir, 'outside.txt'), 'secret', 'utf8')
+    const opened = openAsarArchive(archive)
+    try {
+      assert.throws(() => opened.readFile('../outside.txt'), /unsupported unpacked path/)
+    } finally {
+      opened.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('openAsarArchive rejects a header candidate that extends past the header end', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-asar-'))
+  try {
+    const archive = writeFixture(dir, { 'a.txt': '    ' })
+    const bytes = fs.readFileSync(archive)
+    const jsonLength = bytes.readUInt32LE(12)
+    bytes.writeUInt32LE(jsonLength + 4, 12)
+    fs.writeFileSync(archive, bytes)
+    assert.throws(() => openAsarArchive(archive), /invalid app\.asar JSON header/)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

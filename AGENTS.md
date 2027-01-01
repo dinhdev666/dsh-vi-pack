@@ -50,10 +50,11 @@ seven different kinds of files, and each has a different edit policy:
    `tools/audit/consistency.ts --strict` fails on a new rendering not listed here; review a variant
    before adding it, and never use the file to hide unexplained drift.
 
-Current baseline: **92 namespaces, 5,638 keys**, plus **319 package titles and 126 descriptions**
-(317 and 126 distinct English strings — two pairs of packages share one English title, and the
-overlay keys translations by that English string) and **4 Host reason texts**. Treat any deviation
-from these numbers as a signal to investigate, not to "fix" by editing counts in prose.
+Current baseline: **DSH 0.4.1-alpha.1** — **92 namespaces, 5,638 keys** across 78 client packages,
+plus **319 package titles and 126 descriptions** (317 and 126 distinct English strings — two pairs of
+packages share one English title, and the overlay keys translations by that English string) and
+**4 Host reason texts**. Treat any deviation from these numbers as a signal to investigate, not to
+"fix" by editing counts in prose.
 
 ## Documentation language policy
 
@@ -81,12 +82,13 @@ unless explicitly asked.
   `node tools/build/client.ts`. Bundle behaviour belongs in `src/`; translation wording belongs in
   `vi-packs/` and `vi-meta/`.
 - **Two manifests, one bundle.** The repository-root `package.json` and `plugin/package.json` describe
-  the same package: keep their name, version, description, type, keywords, and `dsh.client` identical,
-  keep exports aligned after the root's `plugin/` prefix, and keep every required artifact in `files`.
-  Each manifest needs a module entry at its own root (`main`, or an `index.js` beside the manifest):
-  the Loader resolves the bundle module the CommonJS way, so a manifest with only `exports` installs
-  and then fails to activate. `node tools/validate/manifest.ts` checks all of that, plus the wrapper
-  patch and locale files.
+  the same package: keep their name, version, description, type, keywords, `dsh.client`, and
+  `engines.node` identical, keep exports aligned after the root's `plugin/` prefix, and keep every
+  required artifact in `files`. Each manifest needs a module entry at its own root (`main`, or an
+  `index.js` beside the manifest): the Loader resolves the bundle module the CommonJS way, so a
+  manifest with only `exports` installs and then fails to activate. `node tools/validate/manifest.ts`
+  checks name/version/description/`type`/`keywords`/`dsh.client` equality, exports, files, module
+  entries, the wrapper patch and locale files; `engines.node` is not compared, so keep it identical by hand.
 - **Never edit `extract/`.** It is a snapshot of the upstream DSH locale data. If it looks wrong,
   re-run the extraction scripts.
 - **Same keys, same order, same placeholders.** No added, removed, renamed, or reordered keys;
@@ -132,22 +134,58 @@ node tools/validate/json.ts                  # strict check: canonical JSON, LF,
 node tools/validate/docs.ts                  # strict check: baseline counts quoted in docs match snapshots
 node tools/validate/commits.ts <range>       # strict check: Conventional Commit subjects in a git revision range
 node tools/audit/vi.ts                       # soft check: leftover English, glossary drift, spacing (packs + vi-meta)
+node tools/audit/vi.ts chat --meta           # scope packs to chat but still audit vi-meta overlays (--no-meta skips them)
 node tools/audit/consistency.ts              # soft check: same English source, differing Vietnamese wording across namespaces
 node tools/audit/vi.ts --strict              # fail on English/glossary/spacing findings
-node tools/audit/consistency.ts --strict     # fail on unapproved variant groups (allowlist: translation-variants.json)
+node tools/audit/consistency.ts --strict     # fail on unapproved variant groups or stale allowlist rules (translation-variants.json)
 node tools/build/client.ts                   # compile src/ and regenerate plugin/client.js + plugin/client.data.*.js + plugin/index.js
+node tools/build/client.ts --allow-missing   # same, tolerating missing namespace pack files (vi-packs/<ns>.json)
 node tools/test/client.ts                    # smoke-test the artifacts (entry, chunk, Host half) against a stubbed locale service
 npm test                                     # unit tests under tools/test/*.test.ts, then the artifact smoke test
-npm run test:unit                            # only the tools/lib and CLI unit tests
+npm run test:unit                            # all node:test unit files under tools/test/*.test.ts (libs, build safety, reports/release, commits, CLI)
+npm run verify                               # canonical pre-push check: typecheck → validate → build → test → audit
 node tools/check/upstream.ts                 # extract installed DSH to temp dir and diff against extract/ (--asar, --allow-drift, --json, --keep)
 node tools/report/coverage.ts                # coverage report (--json, --markdown, --out, --check)
 node tools/release/bump.ts patch --dry-run   # preview bumping both manifests and package-lock.json
-node tools/extract/dicts.ts                  # re-extract locales from the installed DSH build
-node tools/extract/packages.ts                # re-extract package titles/descriptions into extract/meta.json
-node tools/extract/host-text.ts              # re-extract Host reason texts into extract/host-text.json
-node tools/extract/dataset.ts                # rebuild extract/en/*.json + manifest.json
+node tools/extract/dicts.ts                  # re-extract locales from the installed DSH build (--asar, --out, --dry-run)
+node tools/extract/packages.ts                # re-extract package titles/descriptions into extract/meta.json (--asar, --out, --dry-run)
+node tools/extract/host-text.ts              # re-extract Host reason texts into extract/host-text.json (--asar, --out, --dry-run, --config, --list-unmatched)
+node tools/extract/dataset.ts                # rebuild extract/en/*.json + manifest.json (--out, --dry-run)
 npm run typecheck                            # tsc --noEmit over tools/ and src/
 ```
+
+`npm run verify` is the canonical pre-push check shared by local runs and CI: it runs typecheck,
+validate, build, test and audit in that order. CI then checks the worktree with
+`git status --porcelain` and fails on any modified or untracked file left by the rebuild (a new
+chunk counts, not just a diff to tracked artifacts). Commit-subject validation needs a revision range,
+so it stays a separate step (`npm run validate:commits -- <range>`).
+
+The npm scripts map to the raw commands:
+
+| Script | Runs |
+|---|---|
+| `npm run verify` | `npm run typecheck && npm run validate && npm run build && npm test && npm run audit` |
+| `npm run build` | `node tools/build/client.ts` |
+| `npm test` | `node tools/test/run.ts && node tools/test/client.ts` |
+| `npm run test:unit` | `node tools/test/run.ts` |
+| `npm run validate` | `node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts && node tools/validate/json.ts && node tools/validate/docs.ts` |
+| `npm run validate:commits -- <range>` | `node tools/validate/commits.ts <range>` |
+| `npm run audit` | `node tools/audit/vi.ts --strict && node tools/audit/consistency.ts --strict` |
+| `npm run dataset` | `node tools/extract/dataset.ts` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run upstream:diff` | `node tools/check/upstream.ts` |
+| `npm run coverage` | `node tools/report/coverage.ts` |
+| `npm run release:bump` | `node tools/release/bump.ts` |
+
+`tools/build/client.ts` is strict by default: it refuses to build when a namespace is missing, a key is
+missing or extra, a value is empty, placeholders differ from English, or package/Host overlay text
+breaks the translator rules. `--allow-missing` only tolerates missing namespace pack files
+(`vi-packs/<ns>.json`): those namespaces are skipped and the skipped count is reported in the build
+output. Missing keys, placeholder mismatches, empty values and missing package/Host translations are
+still build failures.
+
+`tools/test/run.ts` runs every `tools/test/*.test.ts` file through `node --test`; `tools/test/client.ts`
+is the standalone artifact smoke test and is not picked up by the unit runner.
 
 All three extraction scripts (`dicts.ts`, `packages.ts`, `host-text.ts`) run under plain `node` and
 read `app.asar` through the shared reader in `tools/lib/asar.ts`. They need the installed build and
@@ -165,8 +203,11 @@ placeholders intact → `node tools/validate/vi.ts <ns>` → `node tools/audit/v
 
 **Translate new or changed upstream strings.** Run `tools/extract/dicts.ts` then `tools/extract/dataset.ts`,
 diff `extract/en/` against the previous state, add the missing keys in the same order as the source,
-translate, then validate → build → test. Update the key/namespace counts quoted in `README.md` and
-`plugin/README.md` if the baseline moved.
+translate, then validate → build → test. If the baseline moved, update the counts quoted in
+`README.md`, `plugin/README.md` and `AGENTS.md`, plus the namespace count in the `description` of both
+`package.json` and `plugin/package.json`, then run `node tools/validate/docs.ts` (it also checks the
+quoted DSH `appVersion`, distinct title/description counts, client-package count and locale feature
+list).
 
 **Translate a package title or description.** Re-run `node tools/extract/packages.ts`, diff
 `extract/meta.json` against the previous state, add the missing package names to a
@@ -205,6 +246,8 @@ A change is complete only when all of the following hold:
    do not silence new drift by adding it to the allowlist without review.
 7. Any prose that quotes counts, paths, or commands still matches reality.
 8. Commit subjects follow Conventional Commits; `node tools/validate/commits.ts <range>` passes (CI runs it on every pull request and pushed range).
+9. `npm run verify` passes; CI runs the same script and then fails on any worktree change left by
+   the rebuild, including untracked artifacts.
 
 ## Pitfalls
 

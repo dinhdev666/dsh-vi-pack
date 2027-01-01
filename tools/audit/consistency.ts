@@ -6,7 +6,7 @@ import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
 import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
 import { compareText, enPath, loadFileManifest, namespaceArgs, packsPath, readJsonObject, selectNamespaces, unknownNamespaces } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
-import { loadVariantRules, unapprovedGroups } from '../lib/variants.ts'
+import { loadVariantRules, staleVariantRules, unapprovedGroups } from '../lib/variants.ts'
 import type { VariantGroup } from '../lib/variants.ts'
 
 const DEFINITION: CliDefinition = {
@@ -78,7 +78,10 @@ for (const entry of targets) {
     continue
   }
   const viPath = packsPath(entry.file)
-  if (!fs.existsSync(viPath)) continue
+  if (!fs.existsSync(viPath)) {
+    readErrors.push(`${entry.ns}: missing vi-packs/${entry.file}`)
+    continue
+  }
   let vi: Record<string, unknown>
   try {
     vi = readJsonObject<Record<string, unknown>>(viPath)
@@ -103,10 +106,19 @@ for (const [english, entries] of [...byEn].sort((a, b) => compareText(a[0], b[0]
   if (values.length > 1) groups.push({ english, values, entries })
 }
 
-const rules = loadVariantRules()
+let rules: ReturnType<typeof loadVariantRules>
+try {
+  rules = loadVariantRules()
+} catch (error) {
+  const message = (error as Error).message
+  if (JSON_OUTPUT) console.log(JSON.stringify({ tool: 'audit/consistency', ok: false, error: message }, null, 2))
+  else console.error(`audit/consistency: ${message}`)
+  process.exit(1)
+}
 const unapproved = unapprovedGroups(groups, rules)
+const stale = staleVariantRules(groups, rules)
 const approvedCount = groups.length - unapproved.length
-const ok = readErrors.length === 0 && (!STRICT || unapproved.length === 0)
+const ok = readErrors.length === 0 && (!STRICT || (unapproved.length === 0 && stale.length === 0))
 
 if (JSON_OUTPUT) {
   console.log(
@@ -118,6 +130,7 @@ if (JSON_OUTPUT) {
         namespaces: targets.length,
         distinctEnglish: byEn.size,
         approvedGroups: approvedCount,
+        staleRules: stale,
         errors: readErrors,
         groups: unapproved.map((group) => ({
           english: group.english,
@@ -132,6 +145,11 @@ if (JSON_OUTPUT) {
 } else {
   console.log(`audited ${targets.length} namespace(s), ${byEn.size} distinct English strings`)
   console.log(`APPROVED VARIANTS (${approvedCount})`)
+  console.log(`STALE RULES (${stale.length}):`)
+  for (const rule of stale) {
+    console.log(`\n=== EN: ${JSON.stringify(rule.english)} (unused: ${JSON.stringify(rule.unusedAllow)})`)
+    console.log(`   ${rule.reason}`)
+  }
   console.log(`INCONSISTENT GROUPS (${unapproved.length}):`)
   for (const g of unapproved) {
     console.log(`\n=== EN: ${JSON.stringify(g.english)}`)
@@ -141,6 +159,9 @@ if (JSON_OUTPUT) {
   }
   if (STRICT && unapproved.length > 0) {
     console.error(`\naudit/consistency: ${unapproved.length} unapproved group(s) in strict mode`)
+  }
+  if (STRICT && stale.length > 0) {
+    console.error(`audit/consistency: ${stale.length} stale variant rule(s) in strict mode`)
   }
   for (const error of readErrors) console.error(`audit/consistency: ${error}`)
 }
