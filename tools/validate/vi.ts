@@ -34,7 +34,17 @@ const targets: ManifestFileEntry[] = args.length
   ? args.map((ns) => byNs.get(ns) || { ns, file: ns + '.json' })
   : manifest
 
-const IDENTICAL_KEY_ALLOW: RegExp[] = [/badge\.label$/, /\.title$/, /^common\.json\.label$/]
+// Proper nouns that may legitimately stay identical to English. This is value-based on purpose:
+// an ordinary English sentence (even under a `.title` key) must still fail the identical check.
+const IDENTICAL_PROPER_NOUNS: Set<string> = new Set([
+  'Feishu',
+  'WeCom',
+  'DingTalk',
+  'Tencent Meeting',
+  'Notion',
+  'Tencent Docs',
+  'Linear',
+])
 
 const errors: string[] = []
 const warnings: string[] = []
@@ -111,7 +121,7 @@ for (const target of targets) {
         hasNoLetters(src) ||
         src.trim() === '' ||
         (ns === 'open-in-app' && /^app\./.test(key)) ||
-        IDENTICAL_KEY_ALLOW.some((re) => re.test(key))
+        IDENTICAL_PROPER_NOUNS.has(src.trim())
       if (!allowed) errors.push(`${ns}/${key}: identical to English ("${src}")`)
     }
     const srcNl = (src.match(/\n/g) || []).length

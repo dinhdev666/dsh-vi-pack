@@ -3,15 +3,15 @@
 import fs from 'node:fs'
 import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
 import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
-import { hostTextCoverage, loadMetaSource, readMetaTranslations } from '../lib/meta.ts'
+import { formatMetaProblem, hostTextCoverage, loadMetaSource, readMetaTranslations } from '../lib/meta.ts'
 import { enPath, loadFileManifest, namespaceArgs, packsPath, readJson, readJsonObject, selectNamespaces, unknownNamespaces } from '../lib/repo.ts'
 import type { ManifestFileEntry } from '../lib/repo.ts'
 import { TECHNICAL_WORDS, hasNoLetters, isTokenOnly, stripPlaceholders } from '../lib/text.ts'
 
 const DEFINITION: CliDefinition = {
-  usage: 'node tools/audit/vi.ts [--strict] [--json] [namespace ...]',
+  usage: 'node tools/audit/vi.ts [--strict] [--json] [--meta|--no-meta] [namespace ...]',
   description: 'Advisory quality audit for leftover English, glossary drift and spacing in vi-packs and vi-meta.',
-  flags: ['strict', 'json'],
+  flags: ['strict', 'json', 'meta', 'no-meta'],
 }
 
 let cli: ParsedCli
@@ -27,6 +27,10 @@ if (cli.help) {
 }
 const STRICT: boolean = cli.flags.has('strict')
 const JSON_OUTPUT: boolean = cli.flags.has('json')
+if (cli.flags.has('meta') && cli.flags.has('no-meta')) {
+  reportCliError(new Error('--meta and --no-meta cannot be combined'), DEFINITION)
+  process.exit(2)
+}
 
 // The four finding buckets the audit prints, in print order. A type alias (not an interface) so
 // `Object.entries` below keeps the string[] value type.
@@ -47,6 +51,9 @@ if (unknown.length > 0) {
   process.exit(1)
 }
 const targets: ManifestFileEntry[] = selectNamespaces(manifest, only)
+// Namespace arguments scope the audit to packs; overlays run only when asked for (or when no
+// namespace was named), so `audit/vi.ts chat` does not fail on unrelated vi-meta findings.
+const auditMeta: boolean = cli.flags.has('meta') ? true : cli.flags.has('no-meta') ? false : only.length === 0
 
 const ENGLISH_WORDS: Set<string> = new Set([
   'the', 'a', 'an', 'to', 'of', 'for', 'and', 'with', 'from', 'this', 'that', 'these',
@@ -91,7 +98,7 @@ function auditValue(id: string, value: string, source: string): void {
       findings.glossary.push(`${id}: "${match[0]}" :: ${value.slice(0, 110)}`)
     }
   }
-  if (/ {2,}/.test(value.replace(/\s*\n\s*/g, '\n')) && source.includes('  ')) {
+  if (/ {2,}/.test(value.replace(/\s*\n\s*/g, '\n')) && !source.includes('  ')) {
     findings.spacing.push(`${id}: double space :: ${value.slice(0, 90)}`)
   }
   if (/ [.,;:!?]/.test(value) && !/ [.,;:!?]/.test(source)) {
@@ -112,9 +119,18 @@ function auditValue(id: string, value: string, source: string): void {
 
 for (const entry of targets) {
   const viPath = packsPath(entry.file)
-  if (!fs.existsSync(viPath)) continue
+  if (!fs.existsSync(viPath)) {
+    readErrors.push(`${entry.ns}: missing vi-packs/${entry.file}`)
+    continue
+  }
   // The English source is generated from the upstream dictionaries, so every value is a string.
-  const en = readJson<Record<string, string>>(enPath(entry.file))
+  let en: Record<string, string>
+  try {
+    en = readJson<Record<string, string>>(enPath(entry.file))
+  } catch (error) {
+    readErrors.push(`${entry.ns}: ${(error as Error).message}`)
+    continue
+  }
   let raw: Record<string, unknown>
   try {
     raw = readJsonObject<Record<string, unknown>>(viPath)
@@ -128,26 +144,37 @@ for (const entry of targets) {
   }
 }
 
-// Audit the hand-written overlays as well: package titles/descriptions and Host copy.
-const metaSource = loadMetaSource()
-const byName = new Map((metaSource.packages ?? []).map((pkg) => [pkg.name, pkg] as const))
-const readMeta = readMetaTranslations(byName)
-for (const [name, { entry }] of readMeta.entries) {
-  const pkg = byName.get(name)
-  if (typeof entry.title === 'string') auditValue(`vi-meta/${name}/title`, entry.title, pkg?.title?.en ?? '')
-  if (typeof entry.description === 'string') {
-    auditValue(`vi-meta/${name}/description`, entry.description, pkg?.description?.en ?? '')
+if (auditMeta) {
+  // Audit the hand-written overlays as well: package titles/descriptions and Host copy.
+  let metaSource: ReturnType<typeof loadMetaSource> | undefined
+  try {
+    metaSource = loadMetaSource()
+  } catch (error) {
+    readErrors.push(`extract/meta.json: ${(error as Error).message}`)
   }
-}
-const host = hostTextCoverage()
-for (const [template, value] of Object.entries(host.part)) {
-  if (typeof value === 'string') auditValue(`vi-meta/host-text/${JSON.stringify(template)}`, value, template)
+  if (metaSource) {
+    const byName = new Map((metaSource.packages ?? []).map((pkg) => [pkg.name, pkg] as const))
+    const readMeta = readMetaTranslations(byName)
+    for (const problem of readMeta.problems) readErrors.push(formatMetaProblem(problem))
+    for (const [name, { entry }] of readMeta.entries) {
+      const pkg = byName.get(name)
+      if (typeof entry.title === 'string') auditValue(`vi-meta/${name}/title`, entry.title, pkg?.title?.en ?? '')
+      if (typeof entry.description === 'string') {
+        auditValue(`vi-meta/${name}/description`, entry.description, pkg?.description?.en ?? '')
+      }
+    }
+  }
+  const host = hostTextCoverage()
+  for (const error of host.errors) readErrors.push(error)
+  for (const [template, value] of Object.entries(host.part)) {
+    if (typeof value === 'string') auditValue(`vi-meta/host-text/${JSON.stringify(template)}`, value, template)
+  }
 }
 
 const blocking = findings.english.length + findings.glossary.length + findings.spacing.length
 const ok = readErrors.length === 0 && (!STRICT || blocking === 0)
 if (JSON_OUTPUT) {
-  console.log(JSON.stringify({ tool: 'audit/vi', ok, strict: STRICT, checked, findings, blocking, errors: readErrors }, null, 2))
+  console.log(JSON.stringify({ tool: 'audit/vi', ok, strict: STRICT, meta: auditMeta, checked, findings, blocking, errors: readErrors }, null, 2))
 } else {
   console.log(`audited ${checked} values`)
   for (const [name, list] of Object.entries(findings)) {

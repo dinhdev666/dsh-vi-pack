@@ -7,6 +7,7 @@
 // being copied into each script.
 //
 // Plain `node:` builtins only; nothing runs at import time.
+import { decodeEscape } from './js-literal.ts'
 
 /** A language map carries a handful of languages, never a whole dictionary. */
 const MAX_LANGUAGES = 5
@@ -160,7 +161,9 @@ function tokenize(text: string): Token[] {
 function regexAllowed(previous: Token | undefined): boolean {
   if (!previous) return true
   if (previous.type === 'punct') {
-    return ['(', ',', ':', '=', '[', '?', '!'].includes(previous.value)
+    // Regex literals may follow expression starts and statement delimiters, including a
+    // closing `)`/`}` (e.g. `if (x) /}/.test(y)`).
+    return ['(', ')', '{', '}', ';', ',', ':', '=', '[', '?', '!'].includes(previous.value)
   }
   if (previous.type === 'ident') return /^(return|typeof|instanceof|in|of|new|delete|void|case)$/.test(previous.value)
   return false
@@ -198,7 +201,7 @@ function readQuoted(text: string, start: number): { value: string; end: number }
   while (i < text.length) {
     const c = text[i]
     if (c === '\\') {
-      const escape = readEscape(text, i)
+      const escape = decodeEscape(text, i)
       value += escape.value
       i = escape.end
       continue
@@ -210,45 +213,6 @@ function readQuoted(text: string, start: number): { value: string; end: number }
   return { value, end: text.length }
 }
 
-/** Decode one JavaScript escape sequence starting at its backslash. */
-function readEscape(text: string, start: number): { value: string; end: number } {
-  const c = text[start + 1]
-  if (c === undefined) return { value: '', end: start + 1 }
-  const simple: Record<string, string> = {
-    n: '\n',
-    t: '\t',
-    r: '\r',
-    b: '\b',
-    f: '\f',
-    v: '\v',
-    0: '\0',
-  }
-  if (c in simple) return { value: simple[c], end: start + 2 }
-  if (c === '\n') return { value: '', end: start + 2 }
-  if (c === '\r') return { value: '', end: text[start + 2] === '\n' ? start + 3 : start + 2 }
-  if (c === 'x') {
-    const digits = text.slice(start + 2, start + 4)
-    if (/^[0-9A-Fa-f]{2}$/.test(digits)) return { value: String.fromCharCode(parseInt(digits, 16)), end: start + 4 }
-    return { value: 'x', end: start + 2 }
-  }
-  if (c === 'u') {
-    if (text[start + 2] === '{') {
-      const close = text.indexOf('}', start + 3)
-      if (close > start + 3) {
-        const codePoint = Number.parseInt(text.slice(start + 3, close), 16)
-        if (Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff) {
-          return { value: String.fromCodePoint(codePoint), end: close + 1 }
-        }
-      }
-      return { value: 'u', end: start + 2 }
-    }
-    const digits = text.slice(start + 2, start + 6)
-    if (/^[0-9A-Fa-f]{4}$/.test(digits)) return { value: String.fromCharCode(parseInt(digits, 16)), end: start + 6 }
-    return { value: 'u', end: start + 2 }
-  }
-  return { value: c, end: start + 2 }
-}
-
 /** Read one template literal; interpolated identifiers become `{name}` placeholders. */
 function readTemplate(text: string, start: number): { value: string; params: string[]; end: number } {
   let i = start + 1
@@ -257,7 +221,7 @@ function readTemplate(text: string, start: number): { value: string; params: str
   while (i < text.length) {
     const c = text[i]
     if (c === '\\') {
-      const escape = readEscape(text, i)
+      const escape = decodeEscape(text, i)
       value += escape.value
       i = escape.end
       continue
@@ -266,25 +230,47 @@ function readTemplate(text: string, start: number): { value: string; params: str
     if (c === '$' && text[i + 1] === '{') {
       let depth = 1
       let j = i + 2
-      let expression = ''
       while (j < text.length && depth > 0) {
         const d = text[j]
-        if (d === '{') depth++
-        else if (d === '}') depth--
-        else if (d === '"' || d === "'") {
-          const read = readQuoted(text, j)
-          expression += read.value
-          j = read.end
-          continue
-        } else if (d === '`') {
-          const read = readTemplate(text, j)
-          expression += read.value
-          j = read.end
+        if (d === '\\') {
+          j += 2
           continue
         }
-        if (depth > 0) expression += d
+        if (d === '"' || d === "'") {
+          j = readQuoted(text, j).end
+          continue
+        }
+        if (d === '`') {
+          j = readTemplate(text, j).end
+          continue
+        }
+        if (d === '/' && text[j + 1] === '/') {
+          const newline = text.indexOf('\n', j + 2)
+          j = newline < 0 ? text.length : newline
+          continue
+        }
+        if (d === '/' && text[j + 1] === '*') {
+          const end = text.indexOf('*/', j + 2)
+          j = end < 0 ? text.length : end + 2
+          continue
+        }
+        if (d === '/') {
+          let p = j - 1
+          while (p >= i + 2 && /\s/.test(text[p])) p--
+          const prev = p >= i + 2 ? text[p] : '{'
+          if ('([{:;,=!?&|+-*%^~<>'.includes(prev)) {
+            j = skipRegex(text, j)
+            continue
+          }
+        }
+        if (d === '{') depth++
+        else if (d === '}') {
+          depth--
+          if (depth === 0) break
+        }
         j++
       }
+      const expression = text.slice(i + 2, j)
       const name = expression.trim()
       if (/^[A-Za-z_$][\w$]*$/.test(name)) {
         params.push(name)
@@ -294,7 +280,7 @@ function readTemplate(text: string, start: number): { value: string; params: str
         // entry is reported as untranslatable instead of shipped with a wrong translation.
         value += `\${${name}}`
       }
-      i = j
+      i = j < text.length ? j + 1 : text.length
       continue
     }
     value += c
@@ -380,7 +366,7 @@ function readObject(
   i: number,
   matches: Map<number, number>,
   limit: number,
-  { maxEntries = MAX_LANGUAGES, deep = false }: { maxEntries?: number; deep?: boolean } = {},
+  { deep = false, maxEntries = deep ? Number.POSITIVE_INFINITY : MAX_LANGUAGES }: { maxEntries?: number; deep?: boolean } = {},
 ): ObjectValue {
   const entries: ValueEntry[] = []
   let j = i + 1
@@ -431,8 +417,9 @@ function readObject(
       j = value.end
       continue
     }
-    // shorthand property
-    j = readValue(tokens, j, matches, limit, deep).end
+    // shorthand property: the key token is also the value; never consume the closing brace as one
+    if (key !== undefined) entries.push([key, { end: j, kind: 'other' }])
+    if (entries.length > maxEntries) return { end: j, kind: 'object', entries }
   }
   return { end: j, kind: 'object', entries }
 }
@@ -479,6 +466,10 @@ export function readBinding(text: string, name: string): Value | undefined {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
     if (token.type !== 'ident' || token.value !== name) continue
+    const keyword = tokens[i - 1]
+    if (!keyword || keyword.type !== 'ident' || !['const', 'let', 'var'].includes(keyword.value)) continue
+    const beforeKeyword = tokens[i - 2]
+    if (beforeKeyword?.type === 'punct' && beforeKeyword.value === '.') continue
     const next = tokens[i + 1]
     if (next?.type !== 'punct' || next.value !== '=') continue
     return readValue(tokens, i + 2, matches, tokens.length, true)
@@ -506,11 +497,13 @@ export function languageMaps(text: string): LanguageMap[] {
     const token = tokens[i]
     const next = tokens[i + 1]
     if (token.type === 'punct' && token.value === '}') {
-      stack.pop()
+      if (stack.length > 0) stack.pop()
       continue
     }
     if ((token.type === 'ident' || token.type === 'string') && next?.type === 'punct' && next.value === ':') {
-      if (stack.length > 0) stack[stack.length - 1].property = token.value
+      const previous = tokens[i - 1]
+      const isPropertyKey = !previous || (previous.type === 'punct' && (previous.value === '{' || previous.value === ','))
+      if (isPropertyKey && stack.length > 0) stack[stack.length - 1].property = token.value
       continue
     }
     if (token.type !== 'punct' || token.value !== '{') continue

@@ -136,6 +136,24 @@ export type MetaProblem =
   | { kind: 'entry-not-an-object'; name: string }
   | { kind: 'unknown-package'; file: string; name: string }
 
+/** Render one read problem in the wording the validator, audit and coverage report share. */
+export const formatMetaProblem = (problem: MetaProblem): string => {
+  switch (problem.kind) {
+    case 'invalid-json':
+      return `${problem.file}: invalid JSON: ${problem.message}`
+    case 'not-an-object':
+      return `${problem.file}: top level must be an object keyed by package name`
+    case 'duplicate':
+      return `${problem.name}: translated more than once (also in ${problem.first})`
+    case 'unknown-field':
+      return `${problem.name}: unknown field ${problem.field}`
+    case 'entry-not-an-object':
+      return `${problem.name}: entry must be an object`
+    case 'unknown-package':
+      return `${problem.file}: ${problem.name} is not in extract/meta.json (stale translation or wrong name)`
+  }
+}
+
 /** The part files, the packages they translate, and the problems found while reading them. */
 interface MetaReadResult {
   files: string[]
@@ -199,6 +217,13 @@ interface MetaTextConflict {
   pkg: string
 }
 
+/** One English string used as both a title and a description, rendered differently in each role. */
+interface MetaCrossRoleCollision {
+  english: string
+  title: string
+  description: string
+}
+
 /** The Vietnamese text the overlay will serve, keyed by the English original. */
 interface MetaCoverage {
   titles: Map<string, string>
@@ -206,6 +231,7 @@ interface MetaCoverage {
   missingTitles: MetaPackage[]
   missingDescriptions: MetaPackage[]
   conflicts: MetaTextConflict[]
+  collisions: MetaCrossRoleCollision[]
   extraFields: { pkg: string; role: 'title' | 'description' }[]
 }
 
@@ -222,6 +248,7 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
   const missingTitles: MetaPackage[] = []
   const missingDescriptions: MetaPackage[] = []
   const conflicts: MetaTextConflict[] = []
+  const collisions: MetaCrossRoleCollision[] = []
   const extraFields: { pkg: string; role: 'title' | 'description' }[] = []
   for (const pkg of packages) {
     const translation: Partial<MetaPart[string]> = entries.get(pkg.name)?.entry ?? {}
@@ -231,7 +258,10 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
       else if (titles.has(pkg.title.en) && titles.get(pkg.title.en) !== value) {
         conflicts.push({ role: 'title', english: pkg.title.en, kept: titles.get(pkg.title.en)!, other: value, pkg: pkg.name })
       } else titles.set(pkg.title.en, value)
-    } else if (typeof translation.title === 'string' && translation.title.trim() !== '') {
+    } else if (
+      translation.title !== undefined &&
+      (typeof translation.title !== 'string' || translation.title.trim() !== '')
+    ) {
       extraFields.push({ pkg: pkg.name, role: 'title' })
     }
     if (pkg.description) {
@@ -246,11 +276,21 @@ export const metaCoverage = (packages: MetaPackage[], entries: Map<string, MetaP
           pkg: pkg.name,
         })
       } else descriptions.set(pkg.description.en, value)
-    } else if (typeof translation.description === 'string' && translation.description.trim() !== '') {
+    } else if (
+      translation.description !== undefined &&
+      (typeof translation.description !== 'string' || translation.description.trim() !== '')
+    ) {
       extraFields.push({ pkg: pkg.name, role: 'description' })
     }
   }
-  return { titles, descriptions, missingTitles, missingDescriptions, conflicts, extraFields }
+  // The browser overlay resolves package text by the English string without a role, so one string
+  // that is both a title and a description can only render one wording. Different translations in
+  // the two roles are a collision the author has to settle.
+  for (const [english, title] of titles) {
+    const description = descriptions.get(english)
+    if (description !== undefined && description !== title) collisions.push({ english, title, description })
+  }
+  return { titles, descriptions, missingTitles, missingDescriptions, conflicts, collisions, extraFields }
 }
 
 /** The Host copy overlay resolved against the English snapshot. */
@@ -298,6 +338,8 @@ export const hostTextCoverage = (): HostTextCoverage => {
     const translation = Object.hasOwn(part, entry.template) ? part[entry.template] : undefined
     if (typeof translation !== 'string' || translation.trim() === '') missing.push(entry.template)
   }
-  const stale = sourceOk ? Object.keys(part).filter((key) => !source.some((entry) => entry.template === key)) : []
+  const stale = sourceOk
+    ? Object.keys(part).filter((key) => !source.some((entry) => !entry.computable && entry.template === key))
+    : []
   return { source, part, computable, missing, stale, errors }
 }

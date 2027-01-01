@@ -43,9 +43,10 @@ Gói có hai giao diện cài đặt, và DSH đọc giao diện mà đích cài
 | `https://github.com/dinhdev666/dsh-vi-pack#path:/plugin` | `plugin/package.json` | Chỉ cài thư mục này, nên lượt tải nhỏ hơn |
 
 Cả hai manifest mô tả cùng một gói: tên, phiên bản, mô tả, `type`, `keywords` và `dsh.client` phải đồng
-bộ; các cặp `exports` phải tương ứng sau khi thêm tiền tố `plugin/`, mọi mẫu wildcard phải khớp tệp thật,
-và `files` phải phủ các artifact bắt buộc (kể cả chunk dữ liệu và đủ bộ locale). `node tools/validate/manifest.ts`
-kiểm tra toàn bộ các điều kiện này và thất bại khi chúng lệch.
+bộ (validator kiểm tra các trường này), `engines.node` cũng phải đồng bộ bằng tay; các cặp `exports` phải
+tương ứng sau khi thêm tiền tố `plugin/`, mọi mẫu wildcard phải khớp tệp thật, và `files` phải phủ các
+artifact bắt buộc (kể cả chunk dữ liệu và đủ bộ locale). `node tools/validate/manifest.ts` kiểm tra các
+trường đồng bộ, exports, files, điểm vào module, patch nạp và bộ locale, thất bại khi chúng lệch.
 
 Mỗi manifest cũng cần một điểm vào module ở gốc của nó (`main`, hoặc `index.js` bên cạnh manifest). Loader giải quyết module gói theo cách CommonJS (gốc gói, rồi `index.js`), nên manifest gốc chỉ có `exports` sẽ cài được nhưng kích hoạt thất bại với `failed to import: ... /index.js`.
 
@@ -74,8 +75,14 @@ node tools/validate/manifest.ts   # hai manifest, exports, files và locale vẫ
 node tools/validate/json.ts       # JSON chuẩn 2 khoảng trắng, LF, newline cuối, không khóa trùng
 node tools/build/client.ts        # biên dịch src/, đọc vi-packs/*.json và vi-meta/*.json, ghi ba artifact
 node tools/test/client.ts         # giả lập dịch vụ locale của Client và chạy entry, chunk và phần Host
-npm test                          # unit test tools/lib + smoke test artifact
+npm test                          # unit test tools/test/*.test.ts + smoke test artifact
+npm run verify                    # chuỗi trước khi push: typecheck → validate → build → test → audit
 node tools/audit/vi.ts --strict   # soát chất lượng bản dịch, trả mã lỗi khi còn finding cứng
 ```
+
+`node tools/build/client.ts` từ chối build khi thiếu namespace, thiếu/thừa khóa, giá trị rỗng, placeholder
+lệch hoặc thiếu bản dịch tên/mô tả gói hay văn bản Host. Cờ `--allow-missing` chỉ nới trường hợp thiếu tệp
+`vi-packs/<ns>.json`: namespace đó bị bỏ qua, số namespace bị bỏ qua được đếm trong kết quả build; mọi
+kiểm tra khác vẫn là lỗi build.
 
 Quy tắc bản dịch và bảng thuật ngữ nằm trong [`GUIDE.md`](../GUIDE.md).

@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { BUNDLE_DIR, BUNDLE_MANIFEST, ROOT_MANIFEST, readBundleManifest, readRootManifest } from '../lib/bundle.ts'
+import { BUNDLE_DIR, BUNDLE_MANIFEST, DATA_CHUNK_PATTERN, ROOT_MANIFEST, readBundleManifest, readRootManifest } from '../lib/bundle.ts'
 import type { Manifest } from '../lib/bundle.ts'
 import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
 import type { CliDefinition } from '../lib/cli.ts'
@@ -100,6 +100,17 @@ if (root && bundle) {
     ['root', root, repoPath()],
     ['bundle', bundle, repoPath(BUNDLE_DIR)],
   ]
+  const rootEntry = bundleEntry(root, repoPath())
+  const bundleEntryPath = bundleEntry(bundle, repoPath(BUNDLE_DIR))
+  if (
+    rootEntry !== undefined &&
+    bundleEntryPath !== undefined &&
+    path.resolve(repoPath(), rootEntry) !== path.resolve(repoPath(BUNDLE_DIR), bundleEntryPath)
+  ) {
+    problems.push(
+      `main: ${ROOT_MANIFEST} entry ${rootEntry} does not point at the bundle entry ${BUNDLE_DIR}/${bundleEntryPath}`,
+    )
+  }
   for (const [label, manifest, dir] of checked) {
     // `dsh` is JSON, so the guard below also has to accept an explicit `null`.
     const dsh: Manifest['dsh'] | null = manifest.dsh
@@ -145,7 +156,42 @@ if (root && bundle) {
   }
 
   // Every shipped artifact must be covered by `files` of its install face.
-  const chunks = fs.readdirSync(repoPath(BUNDLE_DIR)).filter((name) => /^client\.data\.[0-9a-f]{12}\.js$/.test(name))
+  const bundleDir = repoPath(BUNDLE_DIR)
+  const bundleDirExists = fs.existsSync(bundleDir) && fs.statSync(bundleDir).isDirectory()
+  if (!bundleDirExists) problems.push(`${BUNDLE_DIR}/ directory is missing`)
+  const chunks = bundleDirExists ? fs.readdirSync(bundleDir).filter((name) => DATA_CHUNK_PATTERN.test(name)).sort() : []
+  if (bundleDirExists) {
+    // The translation chunk is content-addressed and client.js names exactly one of them.
+    if (chunks.length !== 1) {
+      problems.push(
+        `${BUNDLE_DIR}: expected exactly one client.data.<revision>.js chunk, found ${chunks.length}` +
+          (chunks.length ? ` (${chunks.join(', ')})` : ''),
+      )
+    }
+    const clientFile = path.join(bundleDir, 'client.js')
+    if (!fs.existsSync(clientFile)) {
+      problems.push(`${BUNDLE_DIR}/client.js is missing`)
+    } else {
+      let clientText = ''
+      try {
+        clientText = fs.readFileSync(clientFile, 'utf8')
+      } catch (error) {
+        problems.push(`${BUNDLE_DIR}/client.js: ${(error as Error).message}`)
+      }
+      const named = /const DATA_CHUNK = "\.\/(client\.data\.[0-9a-f]{12}\.js)";/.exec(clientText)
+      if (!named) {
+        problems.push(`${BUNDLE_DIR}/client.js does not declare a DATA_CHUNK specifier`)
+      } else if (!chunks.includes(named[1])) {
+        problems.push(`${BUNDLE_DIR}/client.js names ${named[1]}, which is not present in ${BUNDLE_DIR}/`)
+      } else {
+        for (const chunk of chunks) {
+          if (chunk !== named[1]) {
+            problems.push(`${BUNDLE_DIR}/${chunk} is a stale chunk; ${BUNDLE_DIR}/client.js names ${named[1]}`)
+          }
+        }
+      }
+    }
+  }
   const localeNames = fs.existsSync(repoPath(BUNDLE_DIR, 'locale'))
     ? fs.readdirSync(repoPath(BUNDLE_DIR, 'locale')).filter((name) => name.endsWith('.json')).sort()
     : []
@@ -182,8 +228,13 @@ if (!fs.existsSync(patchPath)) {
 } else {
   try {
     const patchText: string = fs.readFileSync(patchPath, 'utf8')
-    if (bundle && !patchText.includes(`name: '${bundle.name}'`)) {
-      problems.push(`${BUNDLE_DIR}/cordis.patch.yml does not insert a row named ${JSON.stringify(bundle.name)}`)
+    if (bundle) {
+      // Anchored to a real `name:` line so a comment that quotes the row cannot satisfy it.
+      const escapedName = bundle.name!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const nameLine = new RegExp(`^\\s*name:\\s*['"]?${escapedName}['"]?\\s*(?:#.*)?$`, 'm')
+      if (!nameLine.test(patchText)) {
+        problems.push(`${BUNDLE_DIR}/cordis.patch.yml does not insert a row named ${JSON.stringify(bundle.name)}`)
+      }
     }
     if (!/^\s*-\s+id:\s*dsh-vi-pack\s*(?:#.*)?$/m.test(patchText)) {
       problems.push(`${BUNDLE_DIR}/cordis.patch.yml does not insert a row with id dsh-vi-pack`)

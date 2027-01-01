@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { formatHelp, parseCli, reportCliError } from '../lib/cli.ts'
 import type { CliDefinition, ParsedCli } from '../lib/cli.ts'
-import { hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
+import { formatMetaProblem, hostTextCoverage, loadMetaSource, metaCoverage, readMetaTranslations } from '../lib/meta.ts'
 import { compareText, enPath, loadFileManifest, packsPath, readJsonObject, repoPath, writeFileAtomic } from '../lib/repo.ts'
 import { placeholderKey } from '../lib/text.ts'
 
@@ -15,6 +15,7 @@ interface NamespaceReport {
   missing: number
   extra: number
   placeholderMismatches: number
+  errors: string[]
 }
 
 const DEFINITION: CliDefinition = {
@@ -43,21 +44,39 @@ if (cli.flags.has('json') && cli.flags.has('markdown')) {
 
 const manifest = loadFileManifest()
 const namespaces: NamespaceReport[] = []
+const readErrors: string[] = []
 let keyTotal = 0
 let missingTotal = 0
 let extraTotal = 0
 let mismatchTotal = 0
 for (const entry of manifest) {
-  const en = readJsonObject<Record<string, string>>(enPath(entry.file))
+  let en: Record<string, string>
+  try {
+    en = readJsonObject<Record<string, string>>(enPath(entry.file))
+  } catch (error) {
+    const message = `${entry.ns}: ${(error as Error).message}`
+    readErrors.push(message)
+    namespaces.push({ ns: entry.ns, file: entry.file, keys: 0, missing: 0, extra: 0, placeholderMismatches: 0, errors: [message] })
+    continue
+  }
   const enKeys = Object.keys(en)
   keyTotal += enKeys.length
   const viPath = packsPath(entry.file)
   if (!fs.existsSync(viPath)) {
-    namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing: enKeys.length, extra: 0, placeholderMismatches: 0 })
+    namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing: enKeys.length, extra: 0, placeholderMismatches: 0, errors: [] })
     missingTotal += enKeys.length
     continue
   }
-  const vi = readJsonObject<Record<string, unknown>>(viPath)
+  let vi: Record<string, unknown>
+  try {
+    vi = readJsonObject<Record<string, unknown>>(viPath)
+  } catch (error) {
+    const message = `${entry.ns}: ${(error as Error).message}`
+    readErrors.push(message)
+    namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing: enKeys.length, extra: 0, placeholderMismatches: 0, errors: [message] })
+    missingTotal += enKeys.length
+    continue
+  }
   const viKeySet = new Set(Object.keys(vi))
   let missing = 0
   let mismatches = 0
@@ -65,7 +84,7 @@ for (const entry of manifest) {
     if (
       !Object.hasOwn(vi, key) ||
       typeof vi[key] !== 'string' ||
-      (vi[key].trim() === '' && en[key].trim() !== '')
+      ((vi[key] as string).trim() === '' && en[key].trim() !== '')
     ) {
       missing++
       continue
@@ -76,7 +95,7 @@ for (const entry of manifest) {
   missingTotal += missing
   extraTotal += extra
   mismatchTotal += mismatches
-  namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing, extra, placeholderMismatches: mismatches })
+  namespaces.push({ ns: entry.ns, file: entry.file, keys: enKeys.length, missing, extra, placeholderMismatches: mismatches, errors: [] })
 }
 namespaces.sort((a, b) => compareText(a.ns, b.ns))
 
@@ -84,6 +103,7 @@ const metaSource = loadMetaSource()
 const packages = metaSource.packages ?? []
 const byName = new Map(packages.map((pkg) => [pkg.name, pkg] as const))
 const readMeta = readMetaTranslations(byName)
+const metaProblems = readMeta.problems.map(formatMetaProblem)
 const coverage = metaCoverage(packages, readMeta.entries)
 const host = hostTextCoverage()
 const hostSource = host.source.filter((entry) => !entry.computable)
@@ -94,10 +114,12 @@ const gaps =
   missingTotal +
   extraTotal +
   mismatchTotal +
+  readErrors.length +
   coverage.missingTitles.length +
   coverage.missingDescriptions.length +
   coverage.extraFields.length +
   coverage.conflicts.length +
+  coverage.collisions.length +
   host.missing.length +
   host.stale.length +
   host.errors.length +
@@ -108,19 +130,29 @@ const report = {
   ok: gaps === 0,
   namespaces: {
     total: namespaces.length,
-    complete: namespaces.filter((row) => row.missing === 0 && row.extra === 0 && row.placeholderMismatches === 0).length,
+    complete: namespaces.filter(
+      (row) => row.missing === 0 && row.extra === 0 && row.placeholderMismatches === 0 && row.errors.length === 0,
+    ).length,
     keys: keyTotal,
     missing: missingTotal,
     extra: extraTotal,
     placeholderMismatches: mismatchTotal,
-    detail: namespaces.filter((row) => row.missing > 0 || row.extra > 0 || row.placeholderMismatches > 0),
+    detail: namespaces.filter(
+      (row) => row.missing > 0 || row.extra > 0 || row.placeholderMismatches > 0 || row.errors.length > 0,
+    ),
+    errors: readErrors,
   },
   packages: {
     total: packages.length,
     titles: { total: packageTitles, covered: packageTitles - coverage.missingTitles.length },
     descriptions: { total: packageDescriptions, covered: packageDescriptions - coverage.missingDescriptions.length },
     extraFields: coverage.extraFields,
-    problems: readMeta.problems.length + coverage.conflicts.length,
+    problems: readMeta.problems.length + coverage.conflicts.length + coverage.collisions.length,
+    missingTitles: coverage.missingTitles.map((pkg) => pkg.name),
+    missingDescriptions: coverage.missingDescriptions.map((pkg) => pkg.name),
+    conflicts: coverage.conflicts,
+    collisions: coverage.collisions,
+    readProblems: metaProblems,
   },
   host: {
     total: hostSource.length,
@@ -129,6 +161,7 @@ const report = {
     stale: host.stale,
     errors: host.errors,
   },
+  errors: readErrors,
   gaps,
 }
 
@@ -147,10 +180,82 @@ if (cli.flags.has('json')) {
     `- Gaps: ${gaps}`,
   ]
   if (report.namespaces.detail.length > 0) {
-    lines.push('', '## Incomplete namespaces', '', '| Namespace | Missing | Extra | Placeholder mismatches |', '|---|---:|---:|---:|')
+    lines.push(
+      '',
+      '## Incomplete namespaces',
+      '',
+      '| Namespace | Missing | Extra | Placeholder mismatches | Errors |',
+      '|---|---:|---:|---:|---:|',
+    )
     for (const row of report.namespaces.detail) {
-      lines.push(`| ${row.ns} | ${row.missing} | ${row.extra} | ${row.placeholderMismatches} |`)
+      lines.push(
+        `| ${row.ns} | ${row.missing} | ${row.extra} | ${row.placeholderMismatches} | ${row.errors.length} |`,
+      )
     }
+  }
+  lines.push('', '## Parser failures', '')
+  if (readErrors.length === 0) lines.push('- None')
+  else for (const error of readErrors) lines.push(`- ${error}`)
+  lines.push('', '## Package gaps', '')
+  lines.push(
+    `- Missing titles: ${coverage.missingTitles.length}`,
+    `- Missing descriptions: ${coverage.missingDescriptions.length}`,
+    `- Extra fields: ${coverage.extraFields.length}`,
+    `- Conflicts: ${coverage.conflicts.length}`,
+    `- Cross-role collisions: ${coverage.collisions.length}`,
+    `- Overlay read problems: ${metaProblems.length}`,
+  )
+  if (coverage.missingTitles.length > 0) {
+    lines.push('', '### Missing titles', '')
+    for (const pkg of coverage.missingTitles) lines.push(`- ${pkg.name}`)
+  }
+  if (coverage.missingDescriptions.length > 0) {
+    lines.push('', '### Missing descriptions', '')
+    for (const pkg of coverage.missingDescriptions) lines.push(`- ${pkg.name}`)
+  }
+  if (coverage.extraFields.length > 0) {
+    lines.push('', '### Extra fields', '')
+    for (const extra of coverage.extraFields) lines.push(`- ${extra.pkg}: ${extra.role}`)
+  }
+  if (coverage.conflicts.length > 0) {
+    lines.push('', '### Conflicts', '')
+    for (const conflict of coverage.conflicts) {
+      lines.push(
+        `- ${conflict.pkg}: ${conflict.role} ${JSON.stringify(conflict.english)} — ` +
+          `${JSON.stringify(conflict.kept)} / ${JSON.stringify(conflict.other)}`,
+      )
+    }
+  }
+  if (coverage.collisions.length > 0) {
+    lines.push('', '### Cross-role collisions', '')
+    for (const collision of coverage.collisions) {
+      lines.push(
+        `- ${JSON.stringify(collision.english)} — title ${JSON.stringify(collision.title)}, ` +
+          `description ${JSON.stringify(collision.description)}`,
+      )
+    }
+  }
+  if (metaProblems.length > 0) {
+    lines.push('', '### Overlay read problems', '')
+    for (const problem of metaProblems) lines.push(`- ${problem}`)
+  }
+  lines.push('', '## Host copy', '')
+  lines.push(
+    `- Missing: ${host.missing.length}`,
+    `- Stale: ${host.stale.length}`,
+    `- Errors: ${host.errors.length}`,
+  )
+  if (host.missing.length > 0) {
+    lines.push('', '### Missing Host texts', '')
+    for (const template of host.missing) lines.push(`- ${JSON.stringify(template)}`)
+  }
+  if (host.stale.length > 0) {
+    lines.push('', '### Stale Host texts', '')
+    for (const key of host.stale) lines.push(`- ${JSON.stringify(key)}`)
+  }
+  if (host.errors.length > 0) {
+    lines.push('', '### Host read errors', '')
+    for (const error of host.errors) lines.push(`- ${error}`)
   }
   output = lines.join('\n') + '\n'
 } else {

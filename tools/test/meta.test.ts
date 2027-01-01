@@ -56,3 +56,35 @@ test('metaCoverage handles description-only packages and shared English text saf
   assert.equal(coverage.descriptions.get('Only description'), 'Chỉ mô tả thôi')
   assert.equal(coverage.conflicts.length, 0)
 })
+
+test('metaCoverage reports wrong-type optional fields even when the source has no such field', () => {
+  const packages: MetaPackage[] = [{ name: 'bare' }, { name: 'with-title', title: { en: 'Title' } }]
+  const entries = new Map([
+    ['bare', { file: 'p1.json', entry: { title: 42 as unknown as string, description: null as unknown as string } }],
+    ['with-title', { file: 'p1.json', entry: { title: 7 as unknown as string } }],
+  ])
+  const coverage = metaCoverage(packages, entries)
+  assert.deepEqual(
+    coverage.extraFields.map((item) => `${item.pkg}:${item.role}`),
+    ['bare:title', 'bare:description'],
+  )
+  assert.deepEqual(coverage.missingTitles.map((pkg) => pkg.name), ['with-title'])
+})
+
+test('metaCoverage detects English strings used as both title and description with different wording', () => {
+  const packages: MetaPackage[] = [
+    pkg('title-owner', 'Shared label'),
+    { name: 'description-owner', description: { en: 'Shared label' } },
+  ]
+  const entries = new Map([
+    ['title-owner', { file: 'p1.json', entry: { title: 'Nhãn' } }],
+    ['description-owner', { file: 'p1.json', entry: { title: 'Chủ mô tả', description: 'Mô tả' } }],
+  ])
+  const coverage = metaCoverage(packages, entries)
+  assert.deepEqual(coverage.collisions, [{ english: 'Shared label', title: 'Nhãn', description: 'Mô tả' }])
+  const same = new Map([
+    ['title-owner', { file: 'p1.json', entry: { title: 'Nhãn' } }],
+    ['description-owner', { file: 'p1.json', entry: { title: 'Chủ mô tả', description: 'Nhãn' } }],
+  ])
+  assert.deepEqual(metaCoverage(packages, same).collisions, [])
+})

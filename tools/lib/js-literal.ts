@@ -28,6 +28,20 @@ export interface ArgRange {
   end: number
 }
 
+/** One lexical token outside comments and literals; used by the declaration and call-site scanners. */
+interface CodeToken {
+  type: 'ident' | 'punct' | 'literal'
+  start: number
+  end: number
+  value: string
+}
+
+/** One call site of a dotted callee, with the index of its opening parenthesis. */
+export interface CallSite {
+  start: number
+  openParen: number
+}
+
 const IDENT_START = /[A-Za-z_$]/
 const IDENT_CHAR = /[A-Za-z0-9_$]/
 const declIndexCache = new WeakMap<Decl[], Map<string, Decl[]>>()
@@ -54,7 +68,7 @@ function isIdentChar(c: string): boolean {
 }
 
 /** Decode one JavaScript escape sequence starting at its backslash. */
-function decodeEscape(text: string, start: number): { value: string; end: number } {
+export function decodeEscape(text: string, start: number): { value: string; end: number } {
   const c = text[start + 1]
   if (c === undefined) return { value: '', end: start + 1 }
   const simple: Record<string, string> = {
@@ -292,15 +306,153 @@ export function readCallArgs(text: string, openParen: number): { args: ArgRange[
   return null
 }
 
+/**
+ * Yield code tokens with comments, strings, templates and regex literals skipped. Literals become one
+ * opaque token so declarations or calls written inside them are never mistaken for code.
+ */
+function* scanCode(text: string): Generator<CodeToken> {
+  let i = 0
+  let previous = ''
+  let previousWord = ''
+  while (i < text.length) {
+    const c = text[i]
+    if (/\s/.test(c)) {
+      i++
+      continue
+    }
+    if (c === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
+      i = skipComment(text, i)
+      continue
+    }
+    if (c === '"' || c === "'") {
+      const end = skipQuoted(text, i)
+      yield { type: 'literal', start: i, end, value: '' }
+      previous = c
+      previousWord = ''
+      i = end
+      continue
+    }
+    if (c === '`') {
+      const end = skipTemplate(text, i)
+      yield { type: 'literal', start: i, end, value: '' }
+      previous = '`'
+      previousWord = ''
+      i = end
+      continue
+    }
+    if (c === '/' && regexAllowed(previous, previousWord)) {
+      const end = skipRegex(text, i)
+      yield { type: 'literal', start: i, end, value: '' }
+      previous = '/'
+      previousWord = ''
+      i = end
+      continue
+    }
+    if (isIdentStart(c)) {
+      let end = i + 1
+      while (end < text.length && isIdentChar(text[end])) end++
+      const value = text.slice(i, end)
+      yield { type: 'ident', start: i, end, value }
+      previous = c
+      previousWord = value
+      i = end
+      continue
+    }
+    yield { type: 'punct', start: i, end: i + 1, value: c }
+    previous = c
+    previousWord = ''
+    i++
+  }
+}
+
 /** Find the simple top-level `const|let|var NAME =` declarations in a bundle. */
 export function collectDeclarations(text: string): Decl[] {
   const decls: Decl[] = []
-  const re = /(?:^|[;{}\n])\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g
-  let match: RegExpExecArray | null
-  while ((match = re.exec(text))) {
-    decls.push({ id: match[1], start: match.index, valueStart: match.index + match[0].length })
+  const iterator = scanCode(text)
+  const buffer: CodeToken[] = []
+  const next = (): CodeToken | undefined => buffer.pop() ?? iterator.next().value
+  const pushBack = (...tokens: (CodeToken | undefined)[]): void => {
+    for (let index = tokens.length - 1; index >= 0; index--) {
+      const token = tokens[index]
+      if (token) buffer.push(token)
+    }
+  }
+  let previous: CodeToken | undefined
+  let current = next()
+  while (current) {
+    if (current.type === 'ident' && (current.value === 'const' || current.value === 'let' || current.value === 'var')) {
+      const gap = previous ? text.slice(previous.end, current.start) : ''
+      const boundary =
+        !previous ||
+        (previous.type === 'punct' && (previous.value === ';' || previous.value === '{' || previous.value === '}')) ||
+        gap.includes('\n')
+      if (boundary) {
+        const name = next()
+        if (name?.type === 'ident') {
+          const equals = next()
+          if (equals?.type === 'punct' && equals.value === '=') {
+            decls.push({ id: name.value, start: current.start, valueStart: equals.end })
+            previous = equals
+            current = next()
+            continue
+          }
+          pushBack(name, equals)
+        } else pushBack(name)
+      }
+    }
+    previous = current
+    current = next()
   }
   return decls
+}
+
+/** Find calls of a dotted callee such as `locale.register`, ignoring literals and comments. */
+export function findCallSites(text: string, callee: string): CallSite[] {
+  const parts = callee.split('.').filter((part) => part.length > 0)
+  if (parts.length === 0) return []
+  const sites: CallSite[] = []
+  const iterator = scanCode(text)
+  const buffer: CodeToken[] = []
+  const next = (): CodeToken | undefined => buffer.pop() ?? iterator.next().value
+  const pushBack = (...tokens: (CodeToken | undefined)[]): void => {
+    for (let index = tokens.length - 1; index >= 0; index--) {
+      const token = tokens[index]
+      if (token) buffer.push(token)
+    }
+  }
+  let current = next()
+  while (current) {
+    if (current.type === 'ident' && current.value === parts[0]) {
+      const consumed: (CodeToken | undefined)[] = []
+      let matched = true
+      for (let part = 1; part < parts.length; part++) {
+        const dot = next()
+        consumed.push(dot)
+        if (dot?.type !== 'punct' || dot.value !== '.') {
+          matched = false
+          break
+        }
+        const name = next()
+        consumed.push(name)
+        if (name?.type !== 'ident' || name.value !== parts[part]) {
+          matched = false
+          break
+        }
+      }
+      if (matched) {
+        const open = next()
+        consumed.push(open)
+        if (open?.type === 'punct' && open.value === '(') {
+          sites.push({ start: current.start, openParen: open.start })
+          current = next()
+          continue
+        }
+      }
+      pushBack(...consumed)
+    }
+    current = next()
+  }
+  return sites
 }
 
 /** Read one literal expression, resolving identifiers against earlier declarations. */
@@ -426,7 +578,8 @@ export class LiteralParser {
       return value
     }
     if (c === '-' || /[0-9]/.test(c || '')) {
-      const match = /^-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?/.exec(text.slice(this.pos))
+      NUMERIC.lastIndex = this.pos
+      const match = NUMERIC.exec(text)
       if (match) {
         this.pos += match[0].length
         return Number(match[0])
@@ -601,6 +754,9 @@ export class LiteralParser {
     }
   }
 }
+
+/** Sticky numeric literal scanner: matches at `lastIndex` without slicing the rest of the bundle. */
+const NUMERIC = /-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?/y
 
 /** Parse one standalone literal, resolving declarations in the same text. */
 export function parseLiteral(text: string): ParsedValue {

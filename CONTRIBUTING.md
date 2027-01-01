@@ -9,21 +9,26 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
   glossary that all packs must follow.
 - Read [`AGENTS.md`](AGENTS.md) — it explains which files are generated, which are hand-written, and
   the documentation language policy.
-- You need **Node.js 22.18+** (any 24.x/26.x release) to run the tools. The tools are TypeScript and
-  Node executes them directly through native type stripping, so `node tools/validate/vi.ts` works in a
-  fresh checkout.
+- You need **Node.js 22.18+** (any 24.x/26.x release) to run the tools. Both manifests declare
+  `engines.node: ">=22.18"`; CI runs Ubuntu with Node 22.18, 24 and 26 plus one Windows leg (Node 24).
+  The tools are TypeScript and Node executes them directly through native type stripping, so
+  `node tools/validate/vi.ts` works in a fresh checkout.
 - The bundle is the exception: run `npm install` once (it installs the `typescript` and `@types/node`
   devDependencies), then `node tools/build/client.ts` compiles `src/*.ts` and regenerates
   `plugin/client.js`, the `plugin/client.data.<revision>.js` chunk it loads, and `plugin/index.js`.
 - Typecheck the whole repository with `npm run typecheck` (`tsc --noEmit` over `tools/` and `src/`).
-- Run `npm test` for the `tools/lib` unit tests plus the generated-artifact smoke test. Every CLI
-  tool accepts `--help`; validators, audits and reports also accept `--json`.
+- Run `npm test` for the unit suite under `tools/test/*.test.ts` (shared libraries, parsers, build
+  safety, reports/release, commit messages, upstream snapshots and CLI behavior) plus the
+  generated-artifact smoke test. `npm run verify` is the canonical pre-push check: it runs typecheck,
+  validate, build, test and audit, and CI runs the same script before checking the worktree is clean
+  (`git status --porcelain`, so untracked generated files fail too). Every CLI tool accepts `--help`;
+  validators, audits and reports also accept `--json`.
 - Re-extracting upstream strings additionally needs a local DSH installation, because the
   `tools/extract/dicts.ts`, `tools/extract/packages.ts` and `tools/extract/host-text.ts` scripts read
   their data directly out of the DSH `app.asar`. They run under plain Node, auto-detect the default
   Windows/macOS/Linux installs, and accept `--asar <path>` or `DSH_APP_ASAR` for other locations.
 
-## The six kinds of files
+## The seven kinds of files
 
 | Path | Policy |
 |---|---|
@@ -32,7 +37,8 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
 | `vi-meta/` | Overlay text for the plugin list and the approval card: package titles/descriptions (keyed by package name) and Host approval prompts (keyed by their English wording). Hand-written. |
 | `src/` | The TypeScript source of the bundle: `client.ts` (browser half), `index.ts` (Host half), `types.d.ts` (global declarations). **This is where bundle behaviour changes go.** |
 | `plugin/` | The installable bundle. `client.js`, `client.data.<revision>.js` and `index.js` are generated; the rest is hand-maintained. |
-| `package.json` | The bundle manifest at the repository root, used when someone installs the plain Git URL. Keep it identical in name, version, and description to `plugin/package.json`. |
+| `package.json` | The bundle manifest at the repository root, used when someone installs the plain Git URL. Keep it identical in name, version, description, `type`, `keywords`, `dsh.client` and `engines.node` to `plugin/package.json`; `tools/validate/manifest.ts` checks the identity fields up to `dsh.client`, exports, `files`, module entries, patch and locale files (keep `engines.node` aligned by hand). |
+| `translation-variants.json` | Hand-written audit policy: each entry approves contextual Vietnamese renderings of one English source string and records why they differ. `tools/audit/consistency.ts --strict` fails on a new unapproved rendering; review a variant before adding it. |
 
 ## Translating or fixing strings
 
@@ -61,9 +67,13 @@ size are welcome: fixing one awkward string, translating a new namespace, or imp
    npm test
    ```
 
-All must succeed before you send a change. `tools/build/client.ts` refuses to build when a namespace is
-missing, a key is missing or extra, a value is empty, placeholders differ from English, or Host/package
-copy breaks the translator rules that `tools/validate/meta.ts` checks.
+All must succeed before you send a change (or run `npm run verify` for the whole pre-push sequence).
+`tools/build/client.ts` refuses by default when a namespace is missing, a key is missing or extra, a
+value is empty, placeholders differ from English, or Host/package copy breaks the translator rules that
+`tools/validate/meta.ts` checks. `node tools/build/client.ts --allow-missing` tolerates missing
+namespace pack files (`vi-packs/<ns>.json`) only: those namespaces are skipped and the skipped count is
+reported in the build output, while missing keys, placeholder mismatches, empty values and missing
+package/Host translations still fail the build.
 
 ## Translating package titles and descriptions
 
@@ -141,7 +151,32 @@ check:
    ```
 
 If the namespace or key count changed, update the numbers quoted in `README.md` and
-`plugin/README.md` in the same change.
+`plugin/README.md` **and** `AGENTS.md`, plus the namespace count in the `description` of both
+`package.json` and `plugin/package.json`, in the same change; `node tools/validate/docs.ts` fails when
+any of them drift from `extract/` (it also checks the quoted DSH `appVersion`, distinct
+title/description counts, client-package count and the parallel feature list in `plugin/locale/*.json`).
+
+## npm scripts
+
+`package.json` wires the common sequences; the raw commands are equivalent when running a single tool.
+
+| Script | Runs |
+|---|---|
+| `npm run verify` | `npm run typecheck && npm run validate && npm run build && npm test && npm run audit` — canonical pre-push check, also used by CI |
+| `npm run build` | `node tools/build/client.ts` |
+| `npm test` | `node tools/test/run.ts && node tools/test/client.ts` |
+| `npm run test:unit` | `node tools/test/run.ts` |
+| `npm run validate` | `node tools/validate/vi.ts && node tools/validate/meta.ts && node tools/validate/manifest.ts && node tools/validate/json.ts && node tools/validate/docs.ts` |
+| `npm run validate:commits -- <range>` | `node tools/validate/commits.ts <range>` |
+| `npm run audit` | `node tools/audit/vi.ts --strict && node tools/audit/consistency.ts --strict` |
+| `npm run dataset` | `node tools/extract/dataset.ts` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run upstream:diff` | `node tools/check/upstream.ts` |
+| `npm run coverage` | `node tools/report/coverage.ts` |
+| `npm run release:bump` | `node tools/release/bump.ts` |
+
+CI runs `npm run verify`, then fails when `git status --porcelain` shows any worktree change left by
+the rebuild — modified tracked artifacts and newly generated untracked files alike.
 
 ## Tooling changes
 
@@ -172,12 +207,15 @@ dependency only when the task clearly needs it, and say so in the change.
   are committed.
 
 - `tools/extract/dicts.ts` — parse locale dictionaries out of the installed DSH client bundles (needs the
-  shared plain-Node `app.asar` reader; no Electron-as-node interpreter).
+  shared plain-Node `app.asar` reader; no Electron-as-node interpreter). Accepts `--asar`, `--out <dir>`
+  and `--dry-run`.
 - `tools/extract/packages.ts` — read package titles/descriptions from the same `app.asar` into `extract/meta.json`
   (it also reads the official on-demand catalog, whose bundles are not installed yet but do appear in
-  the Plugin Manager).
+  the Plugin Manager). Accepts `--asar`, `--out <dir>` and `--dry-run`.
 - `tools/extract/host-text.ts` — read the approval prompts the Host localizes into `extract/host-text.json`.
+  Accepts `--asar`, `--out <dir>`, `--dry-run`, `--config <file>` and `--list-unmatched`.
 - `tools/extract/dataset.ts` — split `dicts-v2.json` into per-namespace English sources plus the manifest.
+  Accepts `--out <dir>` and `--dry-run`.
 - `tools/build/client.ts` — compile `src/` with `tsc` and generate `plugin/client.js`, the
   `plugin/client.data.<revision>.js` chunk, and `plugin/index.js` from `vi-packs/` and `vi-meta/`.
 - `tools/validate/vi.ts` — strict structural validation of the dictionaries.
@@ -186,15 +224,20 @@ dependency only when the task clearly needs it, and say so in the change.
 - `tools/validate/json.ts` — check canonical JSON formatting and duplicate keys in translation data.
 - `tools/validate/docs.ts` — check that prose baseline counts match the generated snapshots.
 - `tools/audit/vi.ts` — advisory quality audit (packs and `vi-meta`); `--strict` fails on hard findings.
+  Namespace arguments skip `vi-meta` overlays unless `--meta` is passed; `--no-meta` always skips them.
 - `tools/audit/consistency.ts` — advisory cross-namespace wording audit; `--strict` fails on variants
-  not approved in `translation-variants.json`.
-- `tools/test/run.ts` and `tools/test/*.test.ts` — `node:test` unit suite for shared libraries, parsers,
-  validators and CLI behavior.
+  not approved in `translation-variants.json` and on stale/unused allowlist rules.
+- `tools/test/run.ts` and `tools/test/*.test.ts` — `node:test` unit suite for shared libraries,
+  parsers, build safety, reports/release, commit messages, upstream snapshots and CLI behavior
+  (validator failure-path coverage is still being filled in).
 - `tools/test/client.ts` — load the generated artifacts (the client half and its chunk in `node:vm`, the Host
   half as a module) against a stub locale service, including malformed-chunk fallback, Host-template
   skipping, overlay disposal, re-execution and concurrent instances.
 - `tools/check/upstream.ts` — extract the installed DSH into a temp directory and diff it against
-  `extract/` without modifying the repository.
+  `extract/` without modifying the repository. `.github/workflows/upstream-drift.yml` runs the same
+  diff weekly (Monday 03:00 UTC) and on manual dispatch, alongside `tools/report/coverage.ts`; on a
+  hosted runner without DSH, dispatch it with `asar_url` set to an `https://` URL of an `app.asar`.
+  The JSON/Markdown reports upload as the `upstream-drift-reports` artifact.
 - `tools/report/coverage.ts` — emit human/JSON/Markdown coverage; `--check` fails on gaps.
 - `tools/release/bump.ts` — bump both manifests and `package-lock.json`; `--dry-run` previews.
 
@@ -203,8 +246,9 @@ dependency only when the task clearly needs it, and say so in the change.
 ranges, technical tokens), `meta.ts` (`vi-meta` part files, coverage and shared text checks),
 `bundle-text.ts` (language maps in minified bundles), `js-literal.ts` (literal/argument parser),
 `bundle.ts` (bundle directory/manifests), `asar.ts` (installed-build detection and bounded archive
-reader), `cli.ts` (strict flags/options/help), `json-hygiene.ts`, `variants.ts`, `upstream.ts` and
-`release.ts`. If two scripts start repeating a block, move it there. See `tools/lib/README.md`.
+reader), `cli.ts` (strict flags/options/help), `json-hygiene.ts`, `commits.ts` (Conventional Commit
+subject checks), `variants.ts`, `upstream.ts` and `release.ts`. If two scripts start repeating a block,
+move it there. See `tools/lib/README.md`.
 
 The scripts resolve the repository root from their own location (through `tools/lib/repo.ts`), so
 they run from any working directory and the checkout can live anywhere. The three `tools/extract/`
@@ -249,16 +293,18 @@ update the affected prose in the same change, then run `node tools/validate/docs
 
 ### Review checklist
 
+- [ ] `npm run verify` passes (typecheck → validate → build → test → audit).
 - [ ] `node tools/validate/vi.ts` reports `OK`.
 - [ ] `node tools/validate/meta.ts` reports `OK` when package text changed.
-- [ ] `node tools/validate/json.ts` and `node tools/validate/docs.ts` report `OK`.
+- [ ] `node tools/validate/manifest.ts`, `node tools/validate/json.ts` and `node tools/validate/docs.ts` report `OK`.
 - [ ] `node tools/build/client.ts` and `node tools/test/client.ts` succeed.
 - [ ] `npm test` passes (unit suite + artifact smoke test).
+- [ ] `node tools/validate/commits.ts <range>` passes for the commit range being sent.
 - [ ] `node tools/audit/vi.ts --strict` and `node tools/audit/consistency.ts --strict` pass; any new
   approved contextual variant has a reason in `translation-variants.json`.
 - [ ] Glossary terms match `GUIDE.md`; no new terminology variants.
 - [ ] Placeholders, Markdown markers, line breaks, and key order unchanged.
-- [ ] Quoted counts and commands in the docs still match the repository.
+- [ ] Quoted counts, version, commands and manifest/locale wording in the docs still match the repository.
 - [ ] `npm run typecheck` reports no errors when TypeScript is installed.
 
 ## Respectful collaboration

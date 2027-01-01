@@ -37,3 +37,19 @@ test('checkJsonFile reports invalid JSON with its label', () => {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('checkJsonFile reports a UTF-8 BOM as a hygiene issue instead of invalid JSON', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-vi-pack-hygiene-'))
+  try {
+    const value = { b: 1, a: 'x' }
+    const file = path.join(dir, 'bom.json')
+    fs.writeFileSync(file, '\uFEFF' + JSON.stringify(value, null, 2) + '\n', 'utf8')
+    const issues = checkJsonFile(file, 'bom.json')
+    assert.deepEqual(issues, ['bom.json: contains a UTF-8 BOM'])
+    const hygiene = checkJsonHygiene('\uFEFF' + JSON.stringify(value, null, 2) + '\n', value)
+    assert.deepEqual(hygiene, ['contains a UTF-8 BOM'])
+    assert(!hygiene.some((issue) => /cannot scan duplicate keys/.test(issue)))
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

@@ -4,6 +4,7 @@
 // before exercising the behaviour, including re-execution in one page realm and the English
 // fallback when the chunk cannot be loaded.
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 import vm from 'node:vm'
 import { pathToFileURL } from 'node:url'
 import { BUNDLE_DIR, MODULE_ID, dataChunks } from '../lib/bundle.ts'
@@ -34,10 +35,10 @@ const JSON_OUTPUT: boolean = cli.flags.has('json')
 const source: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'client.js'), 'utf8')
 const hostSource: string = fs.readFileSync(repoPath(BUNDLE_DIR, 'index.js'), 'utf8')
 const manifest = loadFileManifest()
-const expectedKeys = new Map<string, number>(
-  manifest.map((m): [string, number] => [
+const expectedDictKeys = new Map<string, string[]>(
+  manifest.map((m): [string, string[]] => [
     m.ns,
-    Object.keys(readJson<Record<string, unknown>>(enPath(m.file))).length,
+    Object.keys(readJson<Record<string, unknown>>(enPath(m.file))),
   ]),
 )
 
@@ -202,6 +203,22 @@ if (chunkSource !== '') {
   assertOk(chunkRegistration!.id === MODULE_ID, `chunk id is ${chunkRegistration!.id}`)
   assertOk(typeof chunkRegistration!.factory === 'function', 'chunk factory is a function')
   assertOk(warnings.length === 0, 'the chunk registers without warnings')
+  const chunkField: unknown = (chunkRegistration as { chunk?: unknown }).chunk
+  assertOk(
+    chunkField === chunkName,
+    `the chunk definition names ${String(chunkField)} without a ./ prefix`,
+  )
+  assertOk(
+    source.includes('require.async(DATA_CHUNK)'),
+    'client.js loads the chunk through require.async(DATA_CHUNK)',
+  )
+  const embedded = /factory: \(\) => JSON\.parse\(("(?:[^"\\]|\\.)*")\)/.exec(chunkSource)
+  const embeddedJson: string = embedded === null ? '' : (JSON.parse(embedded[1]) as string)
+  const expectedRevision: string = createHash('sha1').update(embeddedJson).digest('hex').slice(0, 12)
+  assertOk(
+    chunkName === `client.data.${expectedRevision}.js`,
+    `the chunk file name carries the sha1 of its data (${chunkName} vs client.data.${expectedRevision}.js)`,
+  )
 }
 const data: BundleData = chunkRegistration?.factory(rejectRequire) ?? {
   DICTIONARIES: {},
@@ -242,8 +259,6 @@ assertOk(exports.LANGUAGE?.label === 'Tiếng Việt', 'language label is Tiến
 assertOk(exports.LANGUAGE?.fallback === 'en', 'language fallback is en')
 
 const builtNamespaces = Object.keys(data.DICTIONARIES)
-const expectedTotal = builtNamespaces.reduce((sum: number, ns: string): number => sum + Object.keys(data.DICTIONARIES[ns]).length, 0)
-
 await exports.apply(ctx)
 
 section('registration effects')
@@ -323,14 +338,18 @@ let keyTotal = 0
 const badNamespaces: string[] = []
 for (const ns of built) {
   const dict = dicts.get(ns)!.get('vi')!
-  const expected = expectedKeys.get(ns)
-  keyTotal += Object.keys(dict).length
-  if (expected !== undefined && Object.keys(dict).length !== expected) {
-    badNamespaces.push(`${ns}: ${Object.keys(dict).length}/${expected}`)
-  }
+  const keys = Object.keys(dict)
+  keyTotal += keys.length
+  const expected = expectedDictKeys.get(ns)
+  if (expected === undefined) badNamespaces.push(`${ns}: not in the manifest`)
+  else if (keys.join('\u0000') !== expected.join('\u0000')) badNamespaces.push(`${ns}: keys differ from extract/en`)
 }
-assertOk(badNamespaces.length === 0, `namespace key counts: ${badNamespaces.join(', ') || 'all match'}`)
-assertOk(keyTotal === expectedTotal, `total keys ${keyTotal}`)
+const expectedKeyTotal = [...expectedDictKeys.values()].reduce((sum, keys) => sum + keys.length, 0)
+assertOk(
+  badNamespaces.length === 0,
+  `dictionary key parity and order: ${badNamespaces.join(', ') || 'all match extract/en'}`,
+)
+assertOk(keyTotal === expectedKeyTotal, `total keys ${keyTotal}/${expectedKeyTotal}`)
 assertOk(Object.values(exports.DICTIONARIES).every((d) => Object.values(d).every((v) => typeof v === 'string')), 'all values are strings')
 
 section('disposal')
@@ -378,6 +397,9 @@ const malformedPayloads: [string, unknown][] = [
   ['wrong dictionary value', { ...data, DICTIONARIES: { bad: { key: 1 } } }],
   ['array host text', { ...data, HOST_TEXT: [] }],
   ['wrong meta title value', { ...data, META_TITLES: { key: 1 } }],
+  ['empty meta title', { ...data, META_TITLES: { key: '' } }],
+  ['blank meta description', { ...data, META_DESCRIPTIONS: { key: '   ' } }],
+  ['empty host text', { ...data, HOST_TEXT: { 'Denied {x}': '' } }],
 ]
 let malformedIndex = 0
 for (const [label, payload] of malformedPayloads) {
@@ -405,6 +427,51 @@ for (const [label, payload] of malformedPayloads) {
     )
   }
 }
+
+section('module face protection')
+const hostileRaw: Record<string, unknown> = JSON.parse(JSON.stringify(data)) as Record<string, unknown>
+Object.defineProperty(hostileRaw, '__proto__', {
+  value: { polluted: true },
+  enumerable: true,
+  configurable: true,
+  writable: true,
+})
+hostileRaw.apply = 'not a function'
+hostileRaw.inject = []
+hostileRaw.LANGUAGE = { id: 'xx', label: 'Hacked', fallback: 'en' }
+const hostileStub = createLocaleStub()
+const hostileApi = loaded!.factory(createRequire(async (): Promise<unknown> => hostileRaw))
+let hostileError: unknown
+try {
+  await hostileApi.apply(hostileStub.ctx)
+} catch (error) {
+  hostileError = error
+}
+assertOk(hostileError === undefined, 'a chunk with extra keys is rejected without throwing')
+assertOk(typeof hostileApi.apply === 'function', 'the chunk cannot replace apply on the module face')
+assertOk(
+  Array.isArray(hostileApi.inject) && hostileApi.inject.join(',') === 'locale',
+  'the chunk cannot replace inject on the module face',
+)
+assertOk(hostileApi.LANGUAGE.id === 'vi', 'the chunk cannot replace LANGUAGE on the module face')
+assertOk(
+  Object.keys(hostileApi.DICTIONARIES).length === 0,
+  'a rejected chunk contributes no dictionaries to the module face',
+)
+assertOk(
+  hostileApi.HOST_TEXT !== null &&
+    typeof hostileApi.HOST_TEXT === 'object' &&
+    Object.keys(hostileApi.HOST_TEXT).length === 0,
+  'a rejected chunk contributes no overlay text to the module face',
+)
+const cleanApi = loaded!.factory(requireStub)
+assertOk(
+  Object.getPrototypeOf(hostileApi) === Object.getPrototypeOf(cleanApi),
+  'the module face keeps its prototype',
+)
+assertOk(!('polluted' in hostileApi), 'the payload did not pollute the module face prototype chain')
+assertOk(hostileStub.catalog.has('vi'), 'the language still registers for a rejected chunk')
+assertOk(hostileStub.registered.length === 0, 'a rejected chunk registers no dictionaries')
 
 section('host template resilience')
 const resilient = createLocaleStub()
@@ -435,6 +502,135 @@ assertOk(
 assertOk(
   resilient.locale.resolveText({ en: autoHostText }) === autoHostVietnamese,
   'valid host templates still work beside a skipped one',
+)
+
+section('overlay lookup')
+const lookupStub = createLocaleStub()
+const baseGetLocale = lookupStub.locale.getLocale
+let getLocaleCalls = 0
+lookupStub.locale.getLocale = () => {
+  getLocaleCalls++
+  return baseGetLocale.call(lookupStub.locale)
+}
+const lookupApi = loaded!.factory(requireStub)
+await lookupApi.apply(lookupStub.ctx)
+const lookupTitle = Object.keys(lookupApi.META_TITLES)[0]
+getLocaleCalls = 0
+assertOk(
+  lookupStub.locale.resolveText({ en: 'An unknown package title' }) === 'An unknown package title',
+  'unknown text still resolves to the English original',
+)
+assertOk(getLocaleCalls === 0, 'unknown text is resolved without querying the active locale')
+assertOk(
+  lookupStub.locale.resolveText({ en: lookupTitle }) === lookupApi.META_TITLES[lookupTitle],
+  'known package text resolves to Vietnamese',
+)
+assertOk(getLocaleCalls === 1, 'a matched translation reads the active locale once')
+getLocaleCalls = 0
+assertOk(
+  lookupStub.locale.resolveText({ en: lookupTitle, vi: 'Bản dịch sẵn' }) === 'Bản dịch sẵn',
+  'a shipped vi key still wins over the overlay',
+)
+assertOk(getLocaleCalls === 0, 'a shipped vi key bypasses the active-locale check')
+
+section('host template specificity')
+const specificStub = createLocaleStub()
+const specificData: BundleData = {
+  ...data,
+  HOST_TEXT: {
+    ...data.HOST_TEXT,
+    'Denied {who}': 'Chung {who}',
+    'Denied {who} twice': 'Hai lần {who}',
+  },
+}
+const specificApi = loaded!.factory(createRequire(async (): Promise<unknown> => specificData))
+let specificError: unknown
+try {
+  await specificApi.apply(specificStub.ctx)
+} catch (error) {
+  specificError = error
+}
+assertOk(specificError === undefined, 'the specificity fixture applies')
+assertOk(
+  specificStub.locale.resolveText({ en: 'Denied ONE twice' }) === 'Hai lần ONE',
+  'the more specific host template wins over a generic one',
+)
+assertOk(
+  specificStub.locale.resolveText({ en: 'Denied ONE' }) === 'Chung ONE',
+  'the generic host template still matches its own text',
+)
+
+section('overlay unsupported shape')
+const unsupportedStub = createLocaleStub()
+Reflect.deleteProperty(unsupportedStub.locale, 'getLocale')
+Reflect.deleteProperty(unsupportedStub.locale, 'resolveText')
+let unsupportedLoaded: ModuleDefinition | undefined
+const unsupportedWarnings = runScript(source, 'client.js', (definition) => {
+  unsupportedLoaded = definition
+})
+let unsupportedError: unknown
+try {
+  await unsupportedLoaded!.factory(requireStub).apply(unsupportedStub.ctx)
+} catch (error) {
+  unsupportedError = error
+}
+assertOk(unsupportedError === undefined, 'apply resolves when the locale service cannot host the overlay')
+assertOk(unsupportedWarnings.length === 1, 'the unsupported locale service is reported once')
+assertOk(unsupportedStub.catalog.has('vi'), 'the language still registers on an unsupported service')
+assertOk(unsupportedStub.registered.length === builtNamespaces.length, 'dictionaries still register on an unsupported service')
+
+section('same-service re-apply')
+const reapplyStub = createLocaleStub()
+const reapplyOriginal = reapplyStub.locale.resolveText
+const reapplyFirst = loaded!.factory(requireStub)
+await reapplyFirst.apply(reapplyStub.ctx)
+const reapplyFirstEffects = reapplyStub.effects.slice()
+const replacementData: BundleData = {
+  DICTIONARIES: data.DICTIONARIES,
+  HOST_TEXT: {},
+  META_TITLES: { 'Replaced Title': 'Tiêu đề thay thế' },
+  META_DESCRIPTIONS: {},
+}
+const reapplySecond = loaded!.factory(createRequire(async (): Promise<unknown> => replacementData))
+let reapplyError: unknown
+try {
+  await reapplySecond.apply(reapplyStub.ctx)
+} catch (error) {
+  reapplyError = error
+}
+assertOk(reapplyError === undefined, 'applying a second instance to the same locale service does not throw')
+assertOk(reapplyStub.catalog.has('vi'), 'the language stays registered after re-apply')
+assertOk(
+  reapplyStub.dicts.size === builtNamespaces.length &&
+    [...reapplyStub.dicts.values()].every((byLocale) => byLocale.size === 1),
+  'each namespace stays registered once after re-apply',
+)
+assertOk(
+  reapplyStub.locale.resolveText({ en: 'Replaced Title' }) === 'Tiêu đề thay thế',
+  'the replacement overlay serves its own data',
+)
+assertOk(
+  reapplyStub.locale.resolveText({ en: firstTitle }) === firstTitle,
+  'the superseded overlay no longer serves stale data',
+)
+for (const dispose of reapplyFirstEffects) dispose()
+assertOk(reapplyStub.catalog.has('vi'), 'disposing the superseded instance keeps the language')
+assertOk(
+  reapplyStub.dicts.size === builtNamespaces.length &&
+    [...reapplyStub.dicts.values()].every((byLocale) => byLocale.size === 1),
+  'disposing the superseded instance keeps the dictionaries',
+)
+assertOk(
+  reapplyStub.locale.resolveText({ en: 'Replaced Title' }) === 'Tiêu đề thay thế',
+  'the replacement overlay survives the old fiber disposal',
+)
+const reapplySecondEffects = reapplyStub.effects.slice(reapplyFirstEffects.length)
+for (const dispose of reapplySecondEffects) dispose()
+assertOk(reapplyStub.locale.resolveText === reapplyOriginal, 'disposing the replacement restores the original resolveText')
+assertOk(!reapplyStub.catalog.has('vi'), 'disposing the replacement removes the language')
+assertOk(
+  reapplyStub.locale.resolveText({ en: 'Replaced Title' }) === 'Replaced Title',
+  'package text falls back to English after the replacement disposes',
 )
 
 section('overlay lifecycle')
